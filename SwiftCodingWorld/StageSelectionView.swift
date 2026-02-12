@@ -54,7 +54,7 @@ struct StageSelectionView: View {
                     .padding(16)
                 }
             }
-            .frame(minWidth: 350, idealWidth: 400)
+            .frame(minWidth: 350, idealWidth: 400, maxWidth: 500)
             .background(Color(nsColor: .textBackgroundColor))
 
             // Right - Stage Detail or Game
@@ -280,6 +280,7 @@ struct StageDetailView: View {
             .padding(16)
             .background(Color(nsColor: .controlBackgroundColor))
         }
+        .frame(minWidth: 500)
         .background(Color(nsColor: .textBackgroundColor))
     }
 }

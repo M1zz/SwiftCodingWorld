@@ -35,11 +35,11 @@ struct CodingWorldGameView: View {
         HSplitView {
             // Left Panel - Instructions + Code Editor
             leftPanel
-                .frame(minWidth: 400, idealWidth: 500)
+                .frame(minWidth: 400, idealWidth: 500, maxWidth: 650)
 
             // Right Panel - 3D World
             rightPanel
-                .frame(minWidth: 500)
+                .frame(minWidth: 500, idealWidth: 700)
         }
         .background(Color(nsColor: .windowBackgroundColor))
         .onChange(of: world.isComplete) { _, newValue in

@@ -19,7 +19,7 @@ struct ProjectsHomeView: View {
                 }
             }
             .navigationTitle("Swift Playground")
-            .navigationSplitViewColumnWidth(min: 250, ideal: 300)
+            .navigationSplitViewColumnWidth(min: 250, ideal: 300, max: 400)
         } detail: {
             if let project = selectedProject {
                 ProjectDetailView(project: project)
@@ -27,6 +27,7 @@ struct ProjectsHomeView: View {
                 WelcomeView()
             }
         }
+        .navigationSplitViewStyle(.balanced)
     }
 
     private func projectsInCategory(_ category: ProjectCategory) -> [Project] {

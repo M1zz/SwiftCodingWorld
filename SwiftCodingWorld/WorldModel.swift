@@ -93,7 +93,7 @@ class WorldModel: ObservableObject {
         // Default level layout (matching Swift Playgrounds "Toggle Switch" level)
         self.width = 5
         self.depth = 5
-        
+
         // Tile layout: character starts bottom-left, gem in middle, switch at end
         self.tiles = [
             [.empty,  .empty,   .empty,      .empty,  .empty],
@@ -102,7 +102,7 @@ class WorldModel: ObservableObject {
             [.empty,  .ground,  .ground,     .ground, .empty],
             [.empty,  .empty,   .empty,      .empty,  .empty],
         ]
-        
+
         self.heights = [
             [0, 0, 0, 0, 0],
             [0, 0, 0, 0, 0],
@@ -110,25 +110,46 @@ class WorldModel: ObservableObject {
             [0, 0, 0, 0, 0],
             [0, 0, 0, 0, 0],
         ]
-        
+
         self.startX = 1
         self.startZ = 3
         self.startDirection = .north
-        
+
         self.characterX = 1
         self.characterZ = 3
         self.characterDirection = .north
-        
+
         self.gems = [
             GemState(x: 1, z: 1)
         ]
-        
+
         self.switches = [
             SwitchState(x: 3, z: 1)
         ]
-        
+
         self.totalGems = 1
         self.totalSwitches = 1
+    }
+
+    init(level: LevelDefinition) {
+        self.width = level.width
+        self.depth = level.depth
+        self.tiles = level.tiles
+        self.heights = level.heights
+
+        self.startX = level.startX
+        self.startZ = level.startZ
+        self.startDirection = level.startDirection
+
+        self.characterX = level.startX
+        self.characterZ = level.startZ
+        self.characterDirection = level.startDirection
+
+        self.gems = level.gems.map { GemState(x: $0.0, z: $0.1) }
+        self.switches = level.switches.map { SwitchState(x: $0.0, z: $0.1) }
+
+        self.totalGems = level.gems.count
+        self.totalSwitches = level.switches.count
     }
     
     func reset() {

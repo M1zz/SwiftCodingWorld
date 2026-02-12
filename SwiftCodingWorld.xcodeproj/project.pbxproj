@@ -12,6 +12,10 @@
 		E80000052B000001 /* WorldModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000042B000001 /* WorldModel.swift */; };
 		E80000072B000001 /* CommandExecutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000062B000001 /* CommandExecutor.swift */; };
 		E80000092B000001 /* SceneManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000082B000001 /* SceneManager.swift */; };
+		E800000B2B000001 /* ProjectModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E800000A2B000001 /* ProjectModel.swift */; };
+		E800000D2B000001 /* ProjectsHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E800000C2B000001 /* ProjectsHomeView.swift */; };
+		E800000F2B000001 /* StageSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E800000E2B000001 /* StageSelectionView.swift */; };
+		E80000112B000001 /* CodingWorldGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000102B000001 /* CodingWorldGameView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -21,6 +25,10 @@
 		E80000042B000001 /* WorldModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldModel.swift; sourceTree = "<group>"; };
 		E80000062B000001 /* CommandExecutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandExecutor.swift; sourceTree = "<group>"; };
 		E80000082B000001 /* SceneManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneManager.swift; sourceTree = "<group>"; };
+		E800000A2B000001 /* ProjectModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectModel.swift; sourceTree = "<group>"; };
+		E800000C2B000001 /* ProjectsHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectsHomeView.swift; sourceTree = "<group>"; };
+		E800000E2B000001 /* StageSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StageSelectionView.swift; sourceTree = "<group>"; };
+		E80000102B000001 /* CodingWorldGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodingWorldGameView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -40,6 +48,11 @@
 				E80000042B000001 /* WorldModel.swift */,
 				E80000062B000001 /* CommandExecutor.swift */,
 				E80000082B000001 /* SceneManager.swift */,
+			
+				E80000122B000001 /* Shared */,
+				E80000142B000001 /* Games */,
+				E800000C2B000001 /* ProjectsHomeView.swift */,
+				E800000E2B000001 /* StageSelectionView.swift */,
 			);
 			path = SwiftCodingWorld;
 			sourceTree = "<group>";
@@ -50,6 +63,38 @@
 				E8000F002B000001 /* SwiftCodingWorld.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		E80000122B000001 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				E80000132B000001 /* Models */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		E80000132B000001 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				E800000A2B000001 /* ProjectModel.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		E80000142B000001 /* Games */ = {
+			isa = PBXGroup;
+			children = (
+				E80000152B000001 /* CodingWorld */,
+			);
+			path = Games;
+			sourceTree = "<group>";
+		};
+		E80000152B000001 /* CodingWorld */ = {
+			isa = PBXGroup;
+			children = (
+				E80000102B000001 /* CodingWorldGameView.swift */,
+			);
+			path = CodingWorld;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -115,6 +160,11 @@
 				E80000052B000001 /* WorldModel.swift in Sources */,
 				E80000072B000001 /* CommandExecutor.swift in Sources */,
 				E80000092B000001 /* SceneManager.swift in Sources */,
+			
+				E800000B2B000001 /* ProjectModel.swift in Sources */,
+				E800000D2B000001 /* ProjectsHomeView.swift in Sources */,
+				E800000F2B000001 /* StageSelectionView.swift in Sources */,
+				E80000112B000001 /* CodingWorldGameView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

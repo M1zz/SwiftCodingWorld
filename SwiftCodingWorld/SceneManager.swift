@@ -574,24 +574,28 @@ class SceneManager: ObservableObject {
         // Find gem node at this position
         for (index, gem) in world.gems.enumerated() {
             if gem.x == x && gem.z == z {
+                print("🎨 Animating gem collection at index \(index)")
                 if let node = gemNodes["gem_\(index)"] {
                     await withCheckedContinuation { continuation in
                         node.removeAllActions()
-                        
+
                         let scaleUp = SCNAction.scale(to: 1.5, duration: 0.2)
                         let fadeOut = SCNAction.fadeOut(duration: 0.3)
                         let moveUp = SCNAction.moveBy(x: 0, y: 0.5, z: 0, duration: 0.4)
-                        
+
                         let group = SCNAction.group([
                             SCNAction.sequence([scaleUp, fadeOut]),
                             moveUp
                         ])
-                        
+
                         node.runAction(group) {
                             node.isHidden = true
                             continuation.resume()
                         }
                     }
+                    print("✅ Gem animation completed")
+                } else {
+                    print("⚠️ Warning: Gem node not found for index \(index)")
                 }
                 break
             }

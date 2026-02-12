@@ -150,15 +150,27 @@ class CommandExecutor: ObservableObject {
     
     @MainActor
     private func executeCollectGem() async -> Bool {
+        // 디버깅: 현재 위치 출력
+        print("🔍 Trying to collect gem at (\(world.characterX), \(world.characterZ))")
+        print("🔍 Available gems: \(world.gems.map { "(\($0.x),\($0.z)) collected:\($0.collected)" })")
+
         if let index = world.gems.firstIndex(where: {
             $0.x == world.characterX && $0.z == world.characterZ && !$0.collected
         }) {
             world.gems[index].collected = true
             world.gemsCollected += 1
+            print("✅ Gem collected successfully at index \(index)")
             await sceneManager?.animateCollectGem(at: world.characterX, z: world.characterZ)
             return true
         } else {
-            world.errorMessage = "이 위치에 수집할 보석이 없습니다."
+            // 더 자세한 에러 메시지
+            let gemsAtPosition = world.gems.filter { $0.x == world.characterX && $0.z == world.characterZ }
+            if !gemsAtPosition.isEmpty && gemsAtPosition.allSatisfy({ $0.collected }) {
+                world.errorMessage = "이 위치의 보석은 이미 수집했습니다."
+            } else {
+                world.errorMessage = "이 위치에 수집할 보석이 없습니다. 현재 위치: (\(world.characterX), \(world.characterZ))"
+            }
+            print("❌ \(world.errorMessage)")
             return false
         }
     }

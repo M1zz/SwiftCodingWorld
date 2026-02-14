@@ -80,6 +80,10 @@ struct MainView: View {
                         onBack: { 
                             selectedEpisode = nil
                             showingGame = false 
+                        },
+                        onNextEpisode: { nextEpisode in
+                            // 다음 에피소드로 이동
+                            selectedEpisode = nextEpisode
                         }
                     )
                 } else {

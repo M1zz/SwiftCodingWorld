@@ -418,6 +418,7 @@ struct EpisodeGamePlayView: View {
     @ObservedObject var chapterManager: ChapterManager
     let onComplete: () -> Void
     let onBack: () -> Void
+    let onNextEpisode: (Episode) -> Void  // 다음 에피소드로 이동
     
     @StateObject private var world: WorldModel
     @StateObject private var executor: CommandExecutor
@@ -427,6 +428,18 @@ struct EpisodeGamePlayView: View {
     
     @State private var isRunning: Bool = false
     @State private var showSuccess: Bool = false
+    
+    // 다음 에피소드 계산
+    var nextEpisode: Episode? {
+        guard let currentIndex = chapter.episodes.firstIndex(where: { $0.id == episode.id }) else {
+            return nil
+        }
+        let nextIndex = currentIndex + 1
+        if nextIndex < chapter.episodes.count {
+            return chapter.episodes[nextIndex]
+        }
+        return nil
+    }
     @State private var showDialogue: Bool = true
     @State private var currentDialogueIndex: Int = 0
     @State private var showHints: Bool = false
@@ -481,12 +494,13 @@ struct EpisodeGamePlayView: View {
         return kinds
     }
     
-    init(episode: Episode, chapter: Chapter, chapterManager: ChapterManager, onComplete: @escaping () -> Void, onBack: @escaping () -> Void) {
+    init(episode: Episode, chapter: Chapter, chapterManager: ChapterManager, onComplete: @escaping () -> Void, onBack: @escaping () -> Void, onNextEpisode: @escaping (Episode) -> Void) {
         self.episode = episode
         self.chapter = chapter
         self.chapterManager = chapterManager
         self.onComplete = onComplete
         self.onBack = onBack
+        self.onNextEpisode = onNextEpisode
         
         let level = episode.toLevelDefinition()
         let w = WorldModel(level: level)
@@ -657,8 +671,15 @@ struct EpisodeGamePlayView: View {
                     EpisodeCompleteOverlay(
                         episode: episode,
                         chapter: chapter,
-                        onNext: {
+                        nextEpisode: nextEpisode,
+                        onClose: {
                             onComplete()
+                        },
+                        onNextEpisode: {
+                            if let next = nextEpisode {
+                                showSuccess = false
+                                onNextEpisode(next)
+                            }
                         }
                     )
                 }
@@ -783,7 +804,9 @@ struct DialogueBox: View {
 struct EpisodeCompleteOverlay: View {
     let episode: Episode
     let chapter: Chapter
-    let onNext: () -> Void
+    let nextEpisode: Episode?
+    let onClose: () -> Void
+    let onNextEpisode: () -> Void
     
     var body: some View {
         ZStack {
@@ -822,10 +845,24 @@ struct EpisodeCompleteOverlay: View {
                     }
                 }
                 
-                Button("계속하기") {
-                    onNext()
+                HStack(spacing: 16) {
+                    Button("목록으로") {
+                        onClose()
+                    }
+                    .buttonStyle(.bordered)
+                    .foregroundColor(.white)
+                    
+                    if let next = nextEpisode {
+                        Button("다음 에피소드: \(next.title)") {
+                            onNextEpisode()
+                        }
+                        .buttonStyle(.borderedProminent)
+                    } else {
+                        Text("🎉 챕터 완료!")
+                            .font(.headline)
+                            .foregroundColor(.yellow)
+                    }
                 }
-                .buttonStyle(.borderedProminent)
                 .controlSize(.large)
             }
             .padding(48)

@@ -70,19 +70,17 @@ struct MainView: View {
                 // Right - Game or Detail
                 if isCustomMode {
                     CustomModeView()
-                } else if showingGame, let episode = selectedEpisode, let chapter = selectedChapter {
+                } else if let episode = selectedEpisode, let chapter = selectedChapter {
+                    // 바로 게임 화면 표시 (프리뷰는 버튼으로 접근)
                     EpisodeGamePlayView(
                         episode: episode,
                         chapter: chapter,
                         chapterManager: chapterManager,
                         onComplete: { handleEpisodeComplete(episode, in: chapter) },
-                        onBack: { showingGame = false }
-                    )
-                } else if let episode = selectedEpisode, let chapter = selectedChapter {
-                    EpisodePreviewView(
-                        episode: episode,
-                        chapter: chapter,
-                        onStart: { showingGame = true }
+                        onBack: { 
+                            selectedEpisode = nil
+                            showingGame = false 
+                        }
                     )
                 } else {
                     SelectChapterPrompt()

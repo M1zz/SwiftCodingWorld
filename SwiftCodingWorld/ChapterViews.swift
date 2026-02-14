@@ -423,15 +423,18 @@ struct EpisodeGamePlayView: View {
     @StateObject private var executor: CommandExecutor
     @StateObject private var sceneManager: SceneManager
     @StateObject private var blockProgram = BlockProgram()
+    @StateObject private var customBlockStore = CustomBlockStore()
     
     @State private var isRunning: Bool = false
     @State private var showSuccess: Bool = false
     @State private var showDialogue: Bool = true
     @State private var currentDialogueIndex: Int = 0
     @State private var showHints: Bool = false
+    @State private var showEpisodeInfo: Bool = false
+    @State private var showCustomBlockEditor: Bool = false
     
     // 에피소드에서 사용 가능한 블록 결정
-    var availableKinds: [BlockKind] {
+    var availableBlocks: [BlockKind] {
         var kinds: [BlockKind] = [.moveForward, .turnLeft]
         
         // 새 명령어에 따라 추가
@@ -500,44 +503,19 @@ struct EpisodeGamePlayView: View {
         HSplitView {
             // Left - Block Editor
             VStack(spacing: 0) {
-                // Header
-                HStack {
-                    Button(action: onBack) {
-                        HStack(spacing: 4) {
-                            Image(systemName: "chevron.left")
-                            Text("뒤로")
-                        }
-                        .font(.system(size: 13))
+                // Header (컴팩트)
+                HStack(spacing: 12) {
+                    // 타이틀 + 목표
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(episode.title)
+                            .font(.system(size: 14, weight: .bold))
+                        
+                        Text(episode.goal)
+                            .font(.system(size: 11))
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
                     }
-                    .buttonStyle(.borderless)
                     
-                    Spacer()
-                    
-                    Text(episode.title)
-                        .font(.headline)
-                    
-                    Spacer()
-                    
-                    Button {
-                        showHints.toggle()
-                    } label: {
-                        Image(systemName: showHints ? "lightbulb.fill" : "lightbulb")
-                            .foregroundColor(showHints ? .yellow : .primary)
-                    }
-                    .buttonStyle(.borderless)
-                    .help("힌트 보기")
-                }
-                .padding()
-                .background(Color(nsColor: .controlBackgroundColor))
-                
-                Divider()
-                
-                // Goal
-                HStack {
-                    Image(systemName: "target")
-                        .foregroundColor(.green)
-                    Text(episode.goal)
-                        .font(.subheadline)
                     Spacer()
                     
                     // 수집 현황
@@ -552,36 +530,63 @@ struct EpisodeGamePlayView: View {
                                 .foregroundColor(.green)
                         }
                     }
+                    
+                    Divider()
+                        .frame(height: 20)
+                    
+                    // 에피소드 정보 버튼
+                    Button {
+                        showEpisodeInfo = true
+                    } label: {
+                        Image(systemName: "book.closed")
+                            .foregroundColor(.primary)
+                    }
+                    .buttonStyle(.borderless)
+                    .help("에피소드 정보")
+                    
+                    Button {
+                        showHints.toggle()
+                    } label: {
+                        Image(systemName: showHints ? "lightbulb.fill" : "lightbulb")
+                            .foregroundColor(showHints ? .yellow : .primary)
+                    }
+                    .buttonStyle(.borderless)
+                    .help("힌트 보기")
                 }
-                .padding(.horizontal)
+                .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(Color.green.opacity(0.1))
+                .background(Color(nsColor: .controlBackgroundColor))
                 
-                // Hints (collapsible)
+                // Hints (collapsible) - 컴팩트
                 if showHints && !episode.hints.isEmpty {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 4) {
                         ForEach(Array(episode.hints.enumerated()), id: \.offset) { idx, hint in
-                            HStack(alignment: .top, spacing: 8) {
+                            HStack(alignment: .top, spacing: 6) {
                                 Text("💡")
+                                    .font(.system(size: 10))
                                 Text(hint)
-                                    .font(.system(size: 12))
+                                    .font(.system(size: 11))
                                     .foregroundColor(.primary.opacity(0.8))
                             }
                         }
                     }
-                    .padding()
+                    .padding(8)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Color.yellow.opacity(0.1))
                 }
                 
                 Divider()
                 
-                // Block Editor V2 (드래그앤드롭 지원)
+                // Block Editor V2 (드래그앤드롭 지원 + 커스텀 블록)
                 BlockEditorV2(
                     program: blockProgram,
-                    availableKinds: availableKinds,
-                    isRunning: isRunning
+                    availableBlocks: availableBlocks,
+                    isRunning: isRunning,
+                    customBlockStore: customBlockStore,
+                    onCreateCustomBlock: { showCustomBlockEditor = true }
                 )
+                .frame(maxHeight: .infinity)
+                .layoutPriority(1)
                 
                 Divider()
                 
@@ -619,7 +624,7 @@ struct EpisodeGamePlayView: View {
                 .padding()
                 .background(Color(nsColor: .windowBackgroundColor))
             }
-            .frame(minWidth: 380, idealWidth: 450)
+            .frame(minWidth: 380, idealWidth: 450, maxHeight: .infinity)
             
             // Right - 3D View
             ZStack {
@@ -658,14 +663,14 @@ struct EpisodeGamePlayView: View {
                     )
                 }
                 
-                // Error Overlay
+                // Error Overlay (3초 후 자동 사라짐)
                 if world.hasError {
                     VStack {
                         Spacer()
                         
                         HStack(spacing: 8) {
                             Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundColor(.red)
+                                .foregroundColor(.white)
                             Text(world.errorMessage)
                                 .font(.system(size: 13))
                         }
@@ -674,9 +679,24 @@ struct EpisodeGamePlayView: View {
                         .foregroundColor(.white)
                         .cornerRadius(10)
                         .padding()
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .onAppear {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                                withAnimation {
+                                    world.clearError()
+                                }
+                            }
+                        }
                     }
+                    .animation(.easeInOut, value: world.hasError)
                 }
             }
+        }
+        .sheet(isPresented: $showEpisodeInfo) {
+            EpisodeInfoSheet(episode: episode, chapter: chapter)
+        }
+        .sheet(isPresented: $showCustomBlockEditor) {
+            CustomBlockEditorView(store: customBlockStore)
         }
     }
     
@@ -710,7 +730,7 @@ struct EpisodeGamePlayView: View {
     }
     
     // 블록 수 (재귀적으로) 세기
-    private func countBlocks(_ blocks: [Block]) -> Int {
+    private func countBlocks(_ blocks: [CommandBlock]) -> Int {
         var count = blocks.count
         for block in blocks {
             count += countBlocks(block.children)
@@ -833,5 +853,181 @@ struct SelectChapterPrompt: View {
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+// MARK: - Episode Info Sheet (에피소드 정보 시트)
+struct EpisodeInfoSheet: View {
+    let episode: Episode
+    let chapter: Chapter
+    @Environment(\.dismiss) private var dismiss
+    
+    var body: some View {
+        VStack(spacing: 0) {
+            // Header
+            HStack {
+                Text("에피소드 정보")
+                    .font(.headline)
+                Spacer()
+                Button("닫기") {
+                    dismiss()
+                }
+                .buttonStyle(.bordered)
+            }
+            .padding()
+            .background(Color(nsColor: .controlBackgroundColor))
+            
+            Divider()
+            
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    // Episode Title
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack {
+                            Text(chapter.type == .prologue ? "프롤로그" : (chapter.type == .epilogue ? "에필로그" : "챕터 \(chapter.number)"))
+                                .font(.subheadline)
+                                .foregroundColor(.secondary)
+                            
+                            Text("•")
+                                .foregroundColor(.secondary)
+                            
+                            Text("에피소드 \(episode.number)")
+                                .font(.subheadline)
+                                .foregroundColor(.secondary)
+                        }
+                        
+                        Text(episode.title)
+                            .font(.largeTitle.bold())
+                        
+                        Text(episode.subtitle)
+                            .font(.title3)
+                            .foregroundColor(.secondary)
+                    }
+                    
+                    Divider()
+                    
+                    // Story
+                    VStack(alignment: .leading, spacing: 12) {
+                        Label("스토리", systemImage: "book")
+                            .font(.headline)
+                        
+                        Text(episode.story)
+                            .font(.body)
+                            .lineSpacing(4)
+                            .padding()
+                            .background(Color(nsColor: .textBackgroundColor))
+                            .cornerRadius(12)
+                    }
+                    
+                    // Dialogue Preview
+                    if let dialogue = episode.dialogue, !dialogue.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Label("대화", systemImage: "bubble.left.and.bubble.right")
+                                .font(.headline)
+                            
+                            VStack(alignment: .leading, spacing: 8) {
+                                ForEach(dialogue.prefix(5)) { line in
+                                    HStack(alignment: .top, spacing: 8) {
+                                        Text(line.speaker)
+                                            .font(.caption.bold())
+                                            .foregroundColor(.accentColor)
+                                            .frame(width: 60, alignment: .leading)
+                                        
+                                        Text(line.text)
+                                            .font(.body)
+                                    }
+                                }
+                                
+                                if dialogue.count > 5 {
+                                    Text("... 외 \(dialogue.count - 5)개")
+                                        .foregroundColor(.secondary)
+                                        .font(.caption)
+                                }
+                            }
+                            .padding()
+                            .background(Color.accentColor.opacity(0.05))
+                            .cornerRadius(12)
+                        }
+                    }
+                    
+                    // Goal
+                    VStack(alignment: .leading, spacing: 12) {
+                        Label("목표", systemImage: "target")
+                            .font(.headline)
+                        
+                        Text(episode.goal)
+                            .font(.body)
+                            .padding()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color.green.opacity(0.1))
+                            .cornerRadius(12)
+                    }
+                    
+                    // New Commands
+                    if !episode.newCommands.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Label("새로운 명령어", systemImage: "terminal")
+                                .font(.headline)
+                            
+                            HStack(spacing: 8) {
+                                ForEach(episode.newCommands, id: \.self) { cmd in
+                                    Text(cmd)
+                                        .font(.system(size: 13, design: .monospaced))
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 6)
+                                        .background(Color.orange.opacity(0.15))
+                                        .foregroundColor(.orange)
+                                        .cornerRadius(6)
+                                }
+                            }
+                        }
+                    }
+                    
+                    // Hints
+                    if !episode.hints.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Label("힌트", systemImage: "lightbulb")
+                                .font(.headline)
+                            
+                            VStack(alignment: .leading, spacing: 8) {
+                                ForEach(Array(episode.hints.enumerated()), id: \.offset) { idx, hint in
+                                    HStack(alignment: .top, spacing: 8) {
+                                        Text("💡")
+                                        Text(hint)
+                                            .font(.body)
+                                    }
+                                }
+                            }
+                            .padding()
+                            .background(Color.yellow.opacity(0.1))
+                            .cornerRadius(12)
+                        }
+                    }
+                    
+                    // Concepts to Learn
+                    if !episode.conceptsToLearn.isEmpty {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Label("배울 개념", systemImage: "graduationcap")
+                                .font(.headline)
+                            
+                            HStack(spacing: 8) {
+                                ForEach(episode.conceptsToLearn, id: \.self) { concept in
+                                    Text(concept)
+                                        .font(.system(size: 13))
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 6)
+                                        .background(Color.purple.opacity(0.15))
+                                        .foregroundColor(.purple)
+                                        .cornerRadius(6)
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding(32)
+            }
+        }
+        .frame(minWidth: 500, minHeight: 400)
+        .frame(idealWidth: 600, idealHeight: 600)
     }
 }

@@ -276,6 +276,11 @@ class WorldModel: ObservableObject {
         }
     }
     
+    func clearError() {
+        hasError = false
+        errorMessage = ""
+    }
+    
     func canMoveTo(x: Int, z: Int) -> Bool {
         guard x >= 0, x < width, z >= 0, z < depth else { return false }
         return tiles[z][x] != .empty

@@ -86,6 +86,7 @@ struct MainView: View {
                             selectedEpisode = nextEpisode
                         }
                     )
+                    .id(episode.id)  // 🔑 에피소드 전환 시 뷰 새로 생성
                 } else {
                     SelectChapterPrompt()
                 }

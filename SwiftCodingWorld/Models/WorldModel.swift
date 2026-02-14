@@ -18,8 +18,13 @@ enum GroundType: String, Codable {
     case grass      // 잔디 - 초록
     case dirt       // 흙 - 갈색
     case stone      // 돌바닥 - 회색
-    case path       // 포장길 - 밝은 돌
+    case path       // 포장길 - 밝은 돌 (룬 발광)
     case water      // 물 - 이동 불가 (유일한 예외)
+    
+    // 🆕 다양한 길 종류
+    case cobblestone  // 자갈길 - 둥근 돌들
+    case brickPath    // 벽돌길 - 붉은 벽돌
+    case woodPath     // 나무길 - 판자
     
     var isWalkable: Bool {
         self != .water
@@ -32,6 +37,9 @@ enum GroundType: String, Codable {
         case .stone: return NSColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1.0)
         case .path:  return NSColor(red: 0.7, green: 0.68, blue: 0.6, alpha: 1.0)
         case .water: return NSColor(red: 0.2, green: 0.5, blue: 0.7, alpha: 1.0)
+        case .cobblestone: return NSColor(red: 0.55, green: 0.52, blue: 0.48, alpha: 1.0)
+        case .brickPath: return NSColor(red: 0.65, green: 0.35, blue: 0.25, alpha: 1.0)
+        case .woodPath: return NSColor(red: 0.55, green: 0.4, blue: 0.25, alpha: 1.0)
         }
     }
 }

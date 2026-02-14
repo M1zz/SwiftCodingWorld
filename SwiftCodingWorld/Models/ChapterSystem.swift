@@ -36,6 +36,9 @@ struct Episode: Identifiable {
     // 🛠️ 개발자 쇼케이스 모드
     let showcaseMode: ShowcaseMode
     
+    // 🎨 커스텀 바닥 타입 맵 (직접 지정)
+    let groundTypes: [[GroundType]]?
+    
     var isCompleted: Bool = false
     var isLocked: Bool = false
     
@@ -60,6 +63,7 @@ struct Episode: Identifiable {
         gems: [(Int, Int)] = [(1, 1)],
         switches: [(Int, Int)] = [],
         showcaseMode: ShowcaseMode = .none,
+        groundTypes: [[GroundType]]? = nil,
         isLocked: Bool = false
     ) {
         self.id = id
@@ -82,6 +86,7 @@ struct Episode: Identifiable {
         self.gems = gems
         self.switches = switches
         self.showcaseMode = showcaseMode
+        self.groundTypes = groundTypes
         self.isLocked = isLocked
     }
     
@@ -1050,6 +1055,49 @@ class ChapterManager: ObservableObject {
                     gems: [(2, 2), (4, 2), (6, 2), (8, 2)],
                     switches: [],
                     showcaseMode: .tiles,
+                    // 🎨 직접 지정: x=1,2 잔디 | x=3,4 흙 | x=5,6 돌 | x=7,8 길
+                    groundTypes: [
+                        [.grass, .grass, .grass, .grass, .grass, .grass, .grass, .grass, .grass, .grass],
+                        [.grass, .grass, .grass, .dirt,  .dirt,  .stone, .stone, .path,  .path,  .grass],
+                        [.grass, .grass, .grass, .dirt,  .dirt,  .stone, .stone, .path,  .path,  .grass],
+                        [.grass, .grass, .grass, .dirt,  .dirt,  .stone, .stone, .path,  .path,  .grass],
+                        [.grass, .grass, .grass, .dirt,  .dirt,  .stone, .stone, .path,  .path,  .grass],
+                        [.grass, .grass, .grass, .grass, .grass, .grass, .grass, .grass, .grass, .grass],
+                    ],
+                    isLocked: false
+                ),
+                
+                // ═══════════════════════════════════════════════════════
+                // 길 쇼케이스 - path 타일 (발광 룬)
+                // ═══════════════════════════════════════════════════════
+                Episode(
+                    id: "dev-path",
+                    number: 2,
+                    title: "✨ 길 쇼케이스",
+                    subtitle: "4가지 길 타입",
+                    goal: "4가지 길 타입을 비교하세요.",
+                    story: """
+                    ═══ 길 종류 (4가지) ═══
+                    
+                    ✨ path - 룬 회로 (발광)
+                    🪨 cobblestone - 자갈길
+                    🧱 brickPath - 벽돌길
+                    🪵 woodPath - 나무길
+                    """,
+                    dialogue: [
+                        DialogueLine(speaker: "바이트", text: "4가지 길이 있어. 비교해봐."),
+                    ],
+                    hints: ["왼쪽부터: 룬→자갈→벽돌→나무"],
+                    width: 4, depth: 1,
+                    tiles: [
+                        [1, 1, 1, 1],
+                    ],
+                    startX: 0, startZ: 0, startDirection: .east,
+                    gems: [],
+                    switches: [],
+                    groundTypes: [
+                        [.path, .cobblestone, .brickPath, .woodPath],
+                    ],
                     isLocked: false
                 ),
                 
@@ -1058,7 +1106,7 @@ class ChapterManager: ObservableObject {
                 // ═══════════════════════════════════════════════════════
                 Episode(
                     id: "dev-objects",
-                    number: 2,
+                    number: 3,
                     title: "📦 오브젝트 쇼케이스",
                     subtitle: "모든 오브젝트 타입",
                     goal: "모든 오브젝트 타입을 확인하세요.",

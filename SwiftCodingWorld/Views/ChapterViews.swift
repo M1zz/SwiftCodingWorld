@@ -537,6 +537,7 @@ struct EpisodeGamePlayView: View {
         let level = episode.toLevelDefinition()
         let w = WorldModel(level: level)
         w.showcaseMode = episode.showcaseMode  // 🛠️ 쇼케이스 모드 전달
+        w.groundTypeMap = episode.groundTypes  // 🎨 커스텀 바닥 타입 맵 전달
         let sm = SceneManager(world: w)
         let ex = CommandExecutor(world: w)
         ex.setSceneManager(sm)

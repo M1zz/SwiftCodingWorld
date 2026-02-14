@@ -23,6 +23,7 @@ enum CommandType: String, CaseIterable {
     case moveForward = "moveForward"
     case turnLeft = "turnLeft"
     case turnRight = "turnRight"
+    case jump = "jump"
     case collectGem = "collectGem"
     case toggleSwitch = "toggleSwitch"
     case chopTree = "chopTree"

@@ -6,6 +6,7 @@ enum BlockKind: String, CaseIterable, Codable {
     case moveForward
     case turnLeft
     case turnRight
+    case jump             // 점프 (장애물 넘기)
     case collectGem
     case toggleSwitch
     
@@ -31,6 +32,7 @@ enum BlockKind: String, CaseIterable, Codable {
         case .moveForward: return "앞으로 가기"
         case .turnLeft: return "왼쪽으로 돌기"
         case .turnRight: return "오른쪽으로 돌기"
+        case .jump: return "점프"
         case .collectGem: return "보석 줍기"
         case .toggleSwitch: return "스위치 누르기"
         case .repeatTimes: return "반복"
@@ -50,6 +52,7 @@ enum BlockKind: String, CaseIterable, Codable {
         case .moveForward: return "arrow.up"
         case .turnLeft: return "arrow.turn.up.left"
         case .turnRight: return "arrow.turn.up.right"
+        case .jump: return "figure.jumprope"
         case .collectGem: return "diamond.fill"
         case .toggleSwitch: return "switch.2"
         case .repeatTimes: return "repeat"
@@ -68,6 +71,7 @@ enum BlockKind: String, CaseIterable, Codable {
         switch self {
         case .moveForward: return .blue
         case .turnLeft, .turnRight: return .cyan
+        case .jump: return .orange
         case .collectGem: return .red
         case .toggleSwitch: return .green
         case .repeatTimes, .repeatWhile: return .orange
@@ -94,7 +98,7 @@ enum BlockKind: String, CaseIterable, Codable {
     
     var category: BlockCategory {
         switch self {
-        case .moveForward, .turnLeft, .turnRight, .collectGem, .toggleSwitch:
+        case .moveForward, .turnLeft, .turnRight, .jump, .collectGem, .toggleSwitch:
             return .action
         case .repeatTimes, .repeatWhile, .ifThen, .ifElse:
             return .control
@@ -272,6 +276,7 @@ class CommandBlock: Identifiable, ObservableObject, Equatable {
         case .moveForward: return "\(pad)moveForward()"
         case .turnLeft: return "\(pad)turnLeft()"
         case .turnRight: return "\(pad)turnRight()"
+        case .jump: return "\(pad)jump()"
         case .collectGem: return "\(pad)collectGem()"
         case .toggleSwitch: return "\(pad)toggleSwitch()"
         case .repeatTimes:

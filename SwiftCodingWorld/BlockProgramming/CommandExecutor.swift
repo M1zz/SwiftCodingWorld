@@ -6,6 +6,8 @@ import Combine
 enum Command: Equatable {
     case moveForward
     case turnLeft
+    case turnRight
+    case jump
     case collectGem
     case toggleSwitch
     // 자원 명령어
@@ -21,6 +23,8 @@ enum Command: Equatable {
         switch self {
         case .moveForward: return "moveForward()"
         case .turnLeft: return "turnLeft()"
+        case .turnRight: return "turnRight()"
+        case .jump: return "jump()"
         case .collectGem: return "collectGem()"
         case .toggleSwitch: return "toggleSwitch()"
         case .chopTree: return "chopTree()"
@@ -49,6 +53,10 @@ class CommandParser {
                 commands.append(.moveForward)
             } else if trimmed.contains("turnLeft") {
                 commands.append(.turnLeft)
+            } else if trimmed.contains("turnRight") {
+                commands.append(.turnRight)
+            } else if trimmed.contains("jump") {
+                commands.append(.jump)
             } else if trimmed.contains("collectGem") {
                 commands.append(.collectGem)
             } else if trimmed.contains("toggleSwitch") {
@@ -201,7 +209,8 @@ class CommandExecutor: ObservableObject {
         switch cmdType {
         case .moveForward: return .moveForward
         case .turnLeft: return .turnLeft
-        case .turnRight: return .turnLeft // turnRight 추가 필요
+        case .turnRight: return .turnRight
+        case .jump: return .jump
         case .collectGem: return .collectGem
         case .toggleSwitch: return .toggleSwitch
         case .chopTree: return .chopTree
@@ -266,6 +275,10 @@ class CommandExecutor: ObservableObject {
             return await executeMoveForward()
         case .turnLeft:
             return await executeTurnLeft()
+        case .turnRight:
+            return await executeTurnRight()
+        case .jump:
+            return await executeJump()
         case .collectGem:
             return await executeCollectGem()
         case .toggleSwitch:
@@ -310,6 +323,34 @@ class CommandExecutor: ObservableObject {
     private func executeTurnLeft() async -> Bool {
         world.characterDirection = world.characterDirection.left
         await sceneManager?.animateTurn(to: world.characterDirection)
+        return true
+    }
+    
+    @MainActor
+    private func executeTurnRight() async -> Bool {
+        world.characterDirection = world.characterDirection.right
+        await sceneManager?.animateTurn(to: world.characterDirection)
+        return true
+    }
+    
+    @MainActor
+    private func executeJump() async -> Bool {
+        // 점프는 앞으로 2칸 이동 (중간 장애물 무시)
+        let (nx, nz) = world.nextPosition()
+        let (nnx, nnz) = world.positionInDirection(world.characterDirection, from: (nx, nz))
+        
+        // 착지 지점이 유효한지 확인
+        guard world.canMoveTo(x: nnx, z: nnz) else {
+            world.errorMessage = "점프할 수 없습니다! 착지 지점에 타일이 없습니다."
+            await sceneManager?.animateBump(direction: world.characterDirection)
+            return false
+        }
+        
+        world.characterX = nnx
+        world.characterZ = nnz
+        
+        // 점프 애니메이션 (일단 일반 이동으로 대체)
+        await sceneManager?.animateMove(toX: nnx, toZ: nnz)
         return true
     }
     

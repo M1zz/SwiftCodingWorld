@@ -295,6 +295,11 @@ class WorldModel: ObservableObject {
         let (dx, dz) = direction.vector
         return (characterX + dx, characterZ + dz)
     }
+    
+    func positionInDirection(_ direction: Direction, from position: (Int, Int)) -> (Int, Int) {
+        let (dx, dz) = direction.vector
+        return (position.0 + dx, position.1 + dz)
+    }
 }
 
 // MARK: - Level Definitions

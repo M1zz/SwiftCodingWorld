@@ -286,12 +286,17 @@ struct EditCustomBlockSheet: View {
                 // 오른쪽: 블록 에디터
                 BlockEditorV2(
                     program: program,
-                    availableBlocks: [.moveForward, .turnLeft, .turnRight, .collectGem, .toggleSwitch, .repeatTimes, .ifThen],
+                    availableBlocks: [
+                        // 동작
+                        .moveForward, .turnLeft, .jump, .collectGem, .toggleSwitch,
+                        // 제어
+                        .repeatTimes, .repeatWhile, .ifThen, .ifElse
+                    ],
                     isRunning: false
                 )
             }
         }
-        .frame(width: 750, height: 500)
+        .frame(width: 750, height: 520)
         .onAppear {
             program.blocks = definition.blocks.map { $0.toCommandBlock() }
         }
@@ -364,29 +369,29 @@ struct CreateCustomBlockSheet: View {
             HStack(spacing: 0) {
                 // 왼쪽: 설정
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 24) {
                         // 이름
-                        VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: 8) {
                             Text("이름")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.system(size: 13, weight: .semibold))
                                 .foregroundColor(.secondary)
                             TextField("블록 이름", text: $name)
                                 .textFieldStyle(.roundedBorder)
                         }
                         
                         // 아이콘
-                        VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: 10) {
                             Text("아이콘")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.system(size: 13, weight: .semibold))
                                 .foregroundColor(.secondary)
-                            LazyVGrid(columns: Array(repeating: GridItem(.fixed(40)), count: 5), spacing: 8) {
+                            LazyVGrid(columns: Array(repeating: GridItem(.fixed(44)), count: 5), spacing: 10) {
                                 ForEach(availableIcons, id: \.self) { iconName in
                                     Button(action: { icon = iconName }) {
                                         Image(systemName: iconName)
                                             .font(.system(size: 18))
-                                            .frame(width: 36, height: 36)
+                                            .frame(width: 40, height: 40)
                                             .background(icon == iconName ? colorValue.opacity(0.3) : Color.secondary.opacity(0.1))
-                                            .cornerRadius(8)
+                                            .cornerRadius(10)
                                     }
                                     .buttonStyle(.plain)
                                 }
@@ -394,17 +399,17 @@ struct CreateCustomBlockSheet: View {
                         }
                         
                         // 색상
-                        VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: 10) {
                             Text("색상")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.system(size: 13, weight: .semibold))
                                 .foregroundColor(.secondary)
-                            LazyVGrid(columns: Array(repeating: GridItem(.fixed(40)), count: 4), spacing: 8) {
+                            LazyVGrid(columns: Array(repeating: GridItem(.fixed(44)), count: 4), spacing: 10) {
                                 ForEach(availableColors, id: \.self) { colorName in
                                     let c = colorForName(colorName)
                                     Button(action: { color = colorName }) {
                                         Circle()
                                             .fill(c)
-                                            .frame(width: 32, height: 32)
+                                            .frame(width: 36, height: 36)
                                             .overlay(
                                                 Circle()
                                                     .stroke(color == colorName ? Color.primary : Color.clear, lineWidth: 3)
@@ -416,33 +421,34 @@ struct CreateCustomBlockSheet: View {
                         }
                         
                         Divider()
+                            .padding(.vertical, 4)
                         
                         // 미리보기
-                        VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: 10) {
                             Text("미리보기")
-                                .font(.system(size: 12, weight: .semibold))
+                                .font(.system(size: 13, weight: .semibold))
                                 .foregroundColor(.secondary)
                             
-                            HStack(spacing: 10) {
+                            HStack(spacing: 12) {
                                 Image(systemName: icon)
-                                    .font(.system(size: 16, weight: .bold))
+                                    .font(.system(size: 18, weight: .bold))
                                     .foregroundColor(.white)
-                                    .frame(width: 32, height: 32)
+                                    .frame(width: 36, height: 36)
                                     .background(colorValue)
-                                    .cornerRadius(8)
+                                    .cornerRadius(10)
                                 
                                 Text(name.isEmpty ? "새 블록" : name)
-                                    .font(.system(size: 15, weight: .semibold))
+                                    .font(.system(size: 16, weight: .semibold))
                             }
-                            .padding(12)
+                            .padding(14)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(colorValue.opacity(0.1))
-                            .cornerRadius(10)
+                            .cornerRadius(12)
                         }
                     }
-                    .padding(16)
+                    .padding(20)
                 }
-                .frame(width: 240)
+                .frame(width: 260)
                 .background(Color(nsColor: .controlBackgroundColor))
                 
                 Divider()
@@ -450,12 +456,17 @@ struct CreateCustomBlockSheet: View {
                 // 블록 에디터
                 BlockEditorV2(
                     program: program,
-                    availableBlocks: [.moveForward, .turnLeft, .turnRight, .collectGem, .toggleSwitch, .repeatTimes, .ifThen],
+                    availableBlocks: [
+                        // 동작
+                        .moveForward, .turnLeft, .jump, .collectGem, .toggleSwitch,
+                        // 제어
+                        .repeatTimes, .repeatWhile, .ifThen, .ifElse
+                    ],
                     isRunning: false
                 )
             }
         }
-        .frame(width: 700, height: 500)
+        .frame(width: 750, height: 520)
     }
     
     func colorForName(_ name: String) -> Color {
@@ -577,7 +588,12 @@ struct CustomBlockDetailView: View {
                 // 블록 에디터
                 BlockEditorV2(
                     program: program,
-                    availableBlocks: [.moveForward, .turnLeft, .turnRight, .collectGem, .toggleSwitch, .repeatTimes, .ifThen],
+                    availableBlocks: [
+                        // 동작
+                        .moveForward, .turnLeft, .jump, .collectGem, .toggleSwitch,
+                        // 제어
+                        .repeatTimes, .repeatWhile, .ifThen, .ifElse
+                    ],
                     isRunning: false
                 )
             }

@@ -7,11 +7,6 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0B277E4A04A087B9143A341C /* StorySystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1BCF8091A8BB0C32B6D3B05 /* StorySystem.swift */; };
-		7C48DF56ECA1BC377B817D39 /* StoryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C52ADB30A4B5CE400EDD7A2 /* StoryViews.swift */; };
-		A9689EA0488C13BFCD91F8E3 /* WorldEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D76C3ED7DC8135F0D5592598 /* WorldEditor.swift */; };
-		2625598F445FC6AC5A30EBA8 /* LessonSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8329FE868FA6936F2B279118 /* LessonSystem.swift */; };
-		D488C93B58718D8096B2DFAC /* LessonViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69EDF216D36649E1E55A64D2 /* LessonViews.swift */; };
 		E80000012B000001 /* SwiftCodingWorldApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000002B000001 /* SwiftCodingWorldApp.swift */; };
 		E80000032B000001 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000022B000001 /* ContentView.swift */; };
 		E80000052B000001 /* WorldModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000042B000001 /* WorldModel.swift */; };
@@ -28,16 +23,21 @@
 		E800001F2B000001 /* AdminMapSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = E800001E2B000001 /* AdminMapSelector.swift */; };
 		E80000212B000001 /* ChapterSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000202B000001 /* ChapterSystem.swift */; };
 		E80000232B000001 /* ChapterViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000222B000001 /* ChapterViews.swift */; };
-		E80000252B000001 /* BlockSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000242B000001 /* BlockSystem.swift */; };
 		E80000272B000001 /* Interpreter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000262B000001 /* Interpreter.swift */; };
+		0B277E4A04A087B9143A341C /* StorySystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1BCF8091A8BB0C32B6D3B05 /* StorySystem.swift */; };
+		7C48DF56ECA1BC377B817D39 /* StoryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C52ADB30A4B5CE400EDD7A2 /* StoryViews.swift */; };
+		A9689EA0488C13BFCD91F8E3 /* WorldEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D76C3ED7DC8135F0D5592598 /* WorldEditor.swift */; };
+		2625598F445FC6AC5A30EBA8 /* LessonSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8329FE868FA6936F2B279118 /* LessonSystem.swift */; };
+		D488C93B58718D8096B2DFAC /* LessonViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69EDF216D36649E1E55A64D2 /* LessonViews.swift */; };
+		E80000292B000001 /* CustomLevelModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000282B000001 /* CustomLevelModel.swift */; };
+		E8B00001 /* BlockModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8B00010 /* BlockModels.swift */; };
+		E8B00002 /* BlockState.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8B00011 /* BlockState.swift */; };
+		E8B00003 /* BlockViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8B00012 /* BlockViews.swift */; };
+		E8B00004 /* BlockEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8B00013 /* BlockEditorView.swift */; };
+		E8B00005 /* CustomBlockViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8B00014 /* CustomBlockViews.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		E1BCF8091A8BB0C32B6D3B05 /* StorySystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorySystem.swift; sourceTree = "<group>"; };
-		5C52ADB30A4B5CE400EDD7A2 /* StoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryViews.swift; sourceTree = "<group>"; };
-		D76C3ED7DC8135F0D5592598 /* WorldEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldEditor.swift; sourceTree = "<group>"; };
-		8329FE868FA6936F2B279118 /* LessonSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonSystem.swift; sourceTree = "<group>"; };
-		69EDF216D36649E1E55A64D2 /* LessonViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonViews.swift; sourceTree = "<group>"; };
 		E8000F002B000001 /* SwiftCodingWorld.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwiftCodingWorld.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E80000002B000001 /* SwiftCodingWorldApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftCodingWorldApp.swift; sourceTree = "<group>"; };
 		E80000022B000001 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -55,8 +55,18 @@
 		E800001E2B000001 /* AdminMapSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdminMapSelector.swift; sourceTree = "<group>"; };
 		E80000202B000001 /* ChapterSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChapterSystem.swift; sourceTree = "<group>"; };
 		E80000222B000001 /* ChapterViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChapterViews.swift; sourceTree = "<group>"; };
-		E80000242B000001 /* BlockSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockSystem.swift; sourceTree = "<group>"; };
 		E80000262B000001 /* Interpreter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Interpreter.swift; sourceTree = "<group>"; };
+		E80000282B000001 /* CustomLevelModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomLevelModel.swift; sourceTree = "<group>"; };
+		E1BCF8091A8BB0C32B6D3B05 /* StorySystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorySystem.swift; sourceTree = "<group>"; };
+		5C52ADB30A4B5CE400EDD7A2 /* StoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryViews.swift; sourceTree = "<group>"; };
+		D76C3ED7DC8135F0D5592598 /* WorldEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldEditor.swift; sourceTree = "<group>"; };
+		8329FE868FA6936F2B279118 /* LessonSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonSystem.swift; sourceTree = "<group>"; };
+		69EDF216D36649E1E55A64D2 /* LessonViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonViews.swift; sourceTree = "<group>"; };
+		E8B00010 /* BlockModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockModels.swift; sourceTree = "<group>"; };
+		E8B00011 /* BlockState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockState.swift; sourceTree = "<group>"; };
+		E8B00012 /* BlockViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockViews.swift; sourceTree = "<group>"; };
+		E8B00013 /* BlockEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockEditorView.swift; sourceTree = "<group>"; };
+		E8B00014 /* CustomBlockViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomBlockViews.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -71,29 +81,12 @@
 		E8FFF0012B000001 /* SwiftCodingWorld */ = {
 			isa = PBXGroup;
 			children = (
-				E1BCF8091A8BB0C32B6D3B05 /* StorySystem.swift */,
-				5C52ADB30A4B5CE400EDD7A2 /* StoryViews.swift */,
-				D76C3ED7DC8135F0D5592598 /* WorldEditor.swift */,
-				8329FE868FA6936F2B279118 /* LessonSystem.swift */,
-				69EDF216D36649E1E55A64D2 /* LessonViews.swift */,
-				E80000002B000001 /* SwiftCodingWorldApp.swift */,
-				E80000162B000001 /* MainView.swift */,
-				E80000182B000001 /* SkillSystem.swift */,
-				E800001A2B000001 /* ResourceSystem.swift */,
-				E800001C2B000001 /* MapTemplate.swift */,
-				E800001E2B000001 /* AdminMapSelector.swift */,
-				E80000202B000001 /* ChapterSystem.swift */,
-				E80000222B000001 /* ChapterViews.swift */,
-				E80000242B000001 /* BlockSystem.swift */,
-				E80000262B000001 /* Interpreter.swift */,
-				E80000022B000001 /* ContentView.swift */,
-				E80000042B000001 /* WorldModel.swift */,
-				E80000062B000001 /* CommandExecutor.swift */,
-				E80000082B000001 /* SceneManager.swift */,
-				E800000C2B000001 /* ProjectsHomeView.swift */,
-				E800000E2B000001 /* StageSelectionView.swift */,
-				E80000122B000001 /* Shared */,
-				E80000142B000001 /* Games */,
+				E8G00001 /* App */,
+				E8G00002 /* Models */,
+				E8G00003 /* Views */,
+				E8G00004 /* BlockProgramming */,
+				E8G00005 /* Scene */,
+				E8G00006 /* Admin */,
 			);
 			path = SwiftCodingWorld;
 			sourceTree = "<group>";
@@ -106,36 +99,74 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		E80000122B000001 /* Shared */ = {
+		E8G00001 /* App */ = {
 			isa = PBXGroup;
 			children = (
-				E80000132B000001 /* Models */,
+				E80000002B000001 /* SwiftCodingWorldApp.swift */,
 			);
-			path = Shared;
+			path = App;
 			sourceTree = "<group>";
 		};
-		E80000132B000001 /* Models */ = {
+		E8G00002 /* Models */ = {
 			isa = PBXGroup;
 			children = (
+				E80000042B000001 /* WorldModel.swift */,
+				E80000202B000001 /* ChapterSystem.swift */,
+				8329FE868FA6936F2B279118 /* LessonSystem.swift */,
+				E1BCF8091A8BB0C32B6D3B05 /* StorySystem.swift */,
+				E80000182B000001 /* SkillSystem.swift */,
+				E800001A2B000001 /* ResourceSystem.swift */,
 				E800000A2B000001 /* ProjectModel.swift */,
+				E80000282B000001 /* CustomLevelModel.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
 		};
-		E80000142B000001 /* Games */ = {
+		E8G00003 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				E80000152B000001 /* CodingWorld */,
-			);
-			path = Games;
-			sourceTree = "<group>";
-		};
-		E80000152B000001 /* CodingWorld */ = {
-			isa = PBXGroup;
-			children = (
+				E80000162B000001 /* MainView.swift */,
+				E80000022B000001 /* ContentView.swift */,
+				E800000C2B000001 /* ProjectsHomeView.swift */,
+				E80000222B000001 /* ChapterViews.swift */,
+				69EDF216D36649E1E55A64D2 /* LessonViews.swift */,
+				E800000E2B000001 /* StageSelectionView.swift */,
+				5C52ADB30A4B5CE400EDD7A2 /* StoryViews.swift */,
 				E80000102B000001 /* CodingWorldGameView.swift */,
 			);
-			path = CodingWorld;
+			path = Views;
+			sourceTree = "<group>";
+		};
+		E8G00004 /* BlockProgramming */ = {
+			isa = PBXGroup;
+			children = (
+				E8B00010 /* BlockModels.swift */,
+				E8B00011 /* BlockState.swift */,
+				E8B00012 /* BlockViews.swift */,
+				E8B00013 /* BlockEditorView.swift */,
+				E8B00014 /* CustomBlockViews.swift */,
+				E80000262B000001 /* Interpreter.swift */,
+				E80000062B000001 /* CommandExecutor.swift */,
+			);
+			path = BlockProgramming;
+			sourceTree = "<group>";
+		};
+		E8G00005 /* Scene */ = {
+			isa = PBXGroup;
+			children = (
+				E80000082B000001 /* SceneManager.swift */,
+			);
+			path = Scene;
+			sourceTree = "<group>";
+		};
+		E8G00006 /* Admin */ = {
+			isa = PBXGroup;
+			children = (
+				E800001E2B000001 /* AdminMapSelector.swift */,
+				D76C3ED7DC8135F0D5592598 /* WorldEditor.swift */,
+				E800001C2B000001 /* MapTemplate.swift */,
+			);
+			path = Admin;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -196,29 +227,34 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				0B277E4A04A087B9143A341C /* StorySystem.swift in Sources */,
-				7C48DF56ECA1BC377B817D39 /* StoryViews.swift in Sources */,
-				A9689EA0488C13BFCD91F8E3 /* WorldEditor.swift in Sources */,
-				2625598F445FC6AC5A30EBA8 /* LessonSystem.swift in Sources */,
-				D488C93B58718D8096B2DFAC /* LessonViews.swift in Sources */,
 				E80000012B000001 /* SwiftCodingWorldApp.swift in Sources */,
-				E80000172B000001 /* MainView.swift in Sources */,
+				E80000052B000001 /* WorldModel.swift in Sources */,
+				E80000212B000001 /* ChapterSystem.swift in Sources */,
+				2625598F445FC6AC5A30EBA8 /* LessonSystem.swift in Sources */,
+				0B277E4A04A087B9143A341C /* StorySystem.swift in Sources */,
 				E80000192B000001 /* SkillSystem.swift in Sources */,
 				E800001B2B000001 /* ResourceSystem.swift in Sources */,
+				E800000B2B000001 /* ProjectModel.swift in Sources */,
+				E80000292B000001 /* CustomLevelModel.swift in Sources */,
+				E80000172B000001 /* MainView.swift in Sources */,
 				E80000032B000001 /* ContentView.swift in Sources */,
-				E80000052B000001 /* WorldModel.swift in Sources */,
+				E800000D2B000001 /* ProjectsHomeView.swift in Sources */,
+				E80000232B000001 /* ChapterViews.swift in Sources */,
+				D488C93B58718D8096B2DFAC /* LessonViews.swift in Sources */,
+				E800000F2B000001 /* StageSelectionView.swift in Sources */,
+				7C48DF56ECA1BC377B817D39 /* StoryViews.swift in Sources */,
+				E80000112B000001 /* CodingWorldGameView.swift in Sources */,
+				E8B00001 /* BlockModels.swift in Sources */,
+				E8B00002 /* BlockState.swift in Sources */,
+				E8B00003 /* BlockViews.swift in Sources */,
+				E8B00004 /* BlockEditorView.swift in Sources */,
+				E8B00005 /* CustomBlockViews.swift in Sources */,
+				E80000272B000001 /* Interpreter.swift in Sources */,
 				E80000072B000001 /* CommandExecutor.swift in Sources */,
 				E80000092B000001 /* SceneManager.swift in Sources */,
-				E800000B2B000001 /* ProjectModel.swift in Sources */,
-				E800000D2B000001 /* ProjectsHomeView.swift in Sources */,
-				E800000F2B000001 /* StageSelectionView.swift in Sources */,
-				E80000112B000001 /* CodingWorldGameView.swift in Sources */,
-				E800001D2B000001 /* MapTemplate.swift in Sources */,
 				E800001F2B000001 /* AdminMapSelector.swift in Sources */,
-				E80000212B000001 /* ChapterSystem.swift in Sources */,
-				E80000232B000001 /* ChapterViews.swift in Sources */,
-				E80000252B000001 /* BlockSystem.swift in Sources */,
-				E80000272B000001 /* Interpreter.swift in Sources */,
+				A9689EA0488C13BFCD91F8E3 /* WorldEditor.swift in Sources */,
+				E800001D2B000001 /* MapTemplate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -33,6 +33,9 @@ struct Episode: Identifiable {
     let gems: [(Int, Int)]
     let switches: [(Int, Int)]
     
+    // 🛠️ 개발자 쇼케이스 모드
+    let showcaseMode: ShowcaseMode
+    
     var isCompleted: Bool = false
     var isLocked: Bool = false
     
@@ -56,6 +59,7 @@ struct Episode: Identifiable {
         startDirection: Direction = .north,
         gems: [(Int, Int)] = [(1, 1)],
         switches: [(Int, Int)] = [],
+        showcaseMode: ShowcaseMode = .none,
         isLocked: Bool = false
     ) {
         self.id = id
@@ -77,6 +81,7 @@ struct Episode: Identifiable {
         self.startDirection = startDirection
         self.gems = gems
         self.switches = switches
+        self.showcaseMode = showcaseMode
         self.isLocked = isLocked
     }
     
@@ -195,6 +200,7 @@ class ChapterManager: ObservableObject {
             createChapter6(),
             createChapter7(),
             createEpilogue(),
+            createDevShowcase(),  // 개발자용 쇼케이스
         ]
     }
     
@@ -206,103 +212,144 @@ class ChapterManager: ObservableObject {
             type: .prologue,
             title: "깨어남",
             subtitle: "잊힌 코드의 시작",
-            description: "1000년의 잠에서 깨어난 주인공이 바이트를 만나 세계의 비밀을 알게 됩니다.",
+            description: "눈을 떴다. 어디인지 모르겠다. 흐릿한 기억 속에서, 희미한 빛이 보인다.",
             icon: "sunrise.fill",
             color: "orange",
             episodes: [
+                // ═══════════════════════════════════════════════════════
+                // EP 0-1: 눈을 뜨다 - 블록 드래그 + moveForward
+                // ═══════════════════════════════════════════════════════
                 Episode(
                     id: "prologue-1",
                     number: 1,
                     title: "눈을 뜨다",
-                    goal: "앞으로 이동하여 빛나는 물체에 다가가세요.",
-                    story: "눈을 떴다. 낯선 곳이다.\n\n주변은 돌과 이끼로 가득하고, 저 멀리 무언가 빛나고 있다.",
+                    subtitle: "첫 발걸음",
+                    goal: "앞으로 이동해 빛에 다가가세요.",
+                    story: "어둠 속에서 의식이 돌아온다.\n\n눈을 떴다. 낯선 곳이다.\n주변은 무너진 돌기둥과 이끼로 가득하다.\n\n저 멀리... 무언가 희미하게 빛나고 있다.",
                     dialogue: [
-                        DialogueLine(speaker: "나레이션", text: "어둠 속에서 의식이 돌아온다."),
-                        DialogueLine(speaker: "나레이션", text: "눈을 떴다. 낯선 곳이다."),
-                        DialogueLine(speaker: "나레이션", text: "주변은 무너진 돌기둥과 이끼로 가득하다."),
-                        DialogueLine(speaker: "나레이션", text: "저 멀리... 무언가 희미하게 빛나고 있다."),
-                        DialogueLine(speaker: "???", text: "..."),
-                        DialogueLine(speaker: "???", text: "...드디어 일어났구나."),
-                        DialogueLine(speaker: "나레이션", text: "어디선가 목소리가 들린다."),
-                        DialogueLine(speaker: "???", text: "오래 기다렸어. 정말 오래."),
-                        DialogueLine(speaker: "???", text: "저기 빛나는 게 보이지? 가까이 가봐."),
-                        DialogueLine(speaker: "???", text: "moveForward()라고 입력하면 앞으로 갈 수 있어."),
+                        DialogueLine(speaker: "", text: "..."),
+                        DialogueLine(speaker: "", text: "...들려?"),
+                        DialogueLine(speaker: "", text: "드디어 깨어났구나."),
+                        DialogueLine(speaker: "", text: "오래 기다렸어. 정말 오래."),
+                        DialogueLine(speaker: "", text: "여기가 어딘지 궁금하겠지."),
+                        DialogueLine(speaker: "", text: "나도 잘 모르겠어. 기억이... 흐릿해."),
+                        DialogueLine(speaker: "", text: "일단 움직여봐."),
+                        DialogueLine(speaker: "", text: "왼쪽에 있는 '앞으로 가기' 블록을 코드 영역으로 드래그해봐."),
                     ],
-                    hints: ["moveForward()를 사용해서 앞으로 이동하세요."],
+                    hints: [
+                        "왼쪽 블록 팔레트에서 '앞으로 가기' 블록을 찾으세요.",
+                        "블록을 클릭하거나 드래그해서 오른쪽 코드 영역에 추가하세요.",
+                        "▶ 실행 버튼을 눌러 코드를 실행하세요."
+                    ],
                     newCommands: ["moveForward()"],
-                    width: 5, depth: 5,
+                    conceptsToLearn: ["블록 드래그", "코드 실행"],
+                    width: 3, depth: 4,
                     tiles: [
-                        [0, 0, 0, 0, 0],
-                        [0, 1, 0, 0, 0],
-                        [0, 1, 0, 0, 0],
-                        [0, 1, 0, 0, 0],
-                        [0, 0, 0, 0, 0],
+                        [0, 0, 0],
+                        [0, 1, 0],
+                        [0, 1, 0],
+                        [0, 1, 0],
                     ],
-                    startX: 1, startZ: 3,
+                    startX: 1, startZ: 3, startDirection: .north,
                     gems: [(1, 1)],
                     isLocked: false
                 ),
+                
+                // ═══════════════════════════════════════════════════════
+                // EP 0-2: 빛나는 것 - 블록 조합 + collectGem
+                // ═══════════════════════════════════════════════════════
                 Episode(
                     id: "prologue-2",
                     number: 2,
-                    title: "바이트",
-                    goal: "바이트를 따라 코어 조각을 수집하세요.",
-                    story: "작고 동그란 존재가 내 앞에 떠 있다.\n\n\"난 바이트. 널 기다리고 있었어.\"",
+                    title: "빛나는 것",
+                    subtitle: "코어 조각",
+                    goal: "코어 조각에 다가가 수집하세요.",
+                    story: "빛나는 것에 다가갔다.\n\n작고 따뜻한 빛. 손을 뻗으면 닿을 것 같다.",
                     dialogue: [
-                        DialogueLine(speaker: "바이트", text: "난 바이트야. 이 세계의 안내자지."),
-                        DialogueLine(speaker: "바이트", text: "넌 1000년 동안 잠들어 있었어."),
-                        DialogueLine(speaker: "바이트", text: "저 빛나는 건 코어 조각이야. collectGem()으로 주워봐!"),
+                        DialogueLine(speaker: "바이트", text: "저기 빛나는 게 보여?"),
+                        DialogueLine(speaker: "바이트", text: "코어 조각이야. 이 세계의... 기억 같은 거랄까."),
+                        DialogueLine(speaker: "바이트", text: "코어를 모으면 무언가 알 수 있을지도 몰라."),
+                        DialogueLine(speaker: "바이트", text: "앞으로 가서 '보석 줍기' 블록으로 주워봐."),
+                        DialogueLine(speaker: "바이트", text: "블록 여러 개를 순서대로 놓으면 차례로 실행돼."),
                     ],
-                    hints: ["collectGem()으로 코어 조각을 수집하세요."],
+                    hints: [
+                        "'앞으로 가기' 블록 2개를 추가하세요.",
+                        "마지막에 '보석 줍기' 블록을 추가하세요.",
+                        "블록은 위에서 아래로 순서대로 실행됩니다."
+                    ],
                     newCommands: ["collectGem()"],
-                    width: 5, depth: 5,
+                    conceptsToLearn: ["순차 실행", "블록 조합"],
+                    width: 3, depth: 5,
                     tiles: [
-                        [0, 0, 0, 0, 0],
-                        [0, 1, 0, 0, 0],
-                        [0, 1, 0, 0, 0],
-                        [0, 1, 0, 0, 0],
-                        [0, 0, 0, 0, 0],
+                        [0, 0, 0],
+                        [0, 1, 0],
+                        [0, 1, 0],
+                        [0, 1, 0],
+                        [0, 1, 0],
                     ],
-                    startX: 1, startZ: 3,
+                    startX: 1, startZ: 4, startDirection: .north,
                     gems: [(1, 1)],
                     isLocked: true
                 ),
+                
+                // ═══════════════════════════════════════════════════════
+                // EP 0-3: 방향을 잃다 - turnLeft / turnRight
+                // ═══════════════════════════════════════════════════════
                 Episode(
                     id: "prologue-3",
                     number: 3,
-                    title: "첫 번째 조각",
-                    goal: "방향을 바꿔 숨겨진 코어 조각을 찾으세요.",
-                    story: "바이트가 말한다.\n\n\"길이 꺾여 있어. turnLeft()로 방향을 바꿀 수 있어.\"",
+                    title: "방향을 잃다",
+                    subtitle: "회전",
+                    goal: "방향을 바꿔 코어 조각을 찾으세요.",
+                    story: "길이 꺾여 있다.\n\n직진만으로는 갈 수 없는 곳이 있다.",
                     dialogue: [
-                        DialogueLine(speaker: "바이트", text: "이 세계에는 더 많은 코어 조각이 숨겨져 있어."),
-                        DialogueLine(speaker: "바이트", text: "turnLeft()로 왼쪽으로 돌 수 있어!"),
+                        DialogueLine(speaker: "바이트", text: "길이 꺾여있네."),
+                        DialogueLine(speaker: "바이트", text: "그냥 앞으로만 갈 순 없어."),
+                        DialogueLine(speaker: "바이트", text: "'왼쪽으로 돌기'를 써봐."),
+                        DialogueLine(speaker: "바이트", text: "방향을 바꿀 수 있어."),
                     ],
-                    hints: ["turnLeft()로 방향을 바꾸세요."],
-                    newCommands: ["turnLeft()"],
-                    width: 5, depth: 5,
+                    hints: [
+                        "앞으로 간 후 '왼쪽으로 돌기'로 방향을 바꾸세요.",
+                        "방향을 바꾼 후 다시 앞으로 가세요.",
+                        "마지막에 '보석 줍기'를 잊지 마세요."
+                    ],
+                    newCommands: ["turnLeft()", "turnRight()"],
+                    conceptsToLearn: ["방향 전환"],
+                    width: 4, depth: 4,
                     tiles: [
-                        [0, 0, 0, 0, 0],
-                        [0, 1, 1, 0, 0],
-                        [0, 1, 0, 0, 0],
-                        [0, 1, 0, 0, 0],
-                        [0, 0, 0, 0, 0],
+                        [0, 0, 0, 0],
+                        [0, 1, 1, 0],
+                        [0, 1, 0, 0],
+                        [0, 1, 0, 0],
                     ],
-                    startX: 1, startZ: 3,
+                    startX: 1, startZ: 3, startDirection: .north,
                     gems: [(2, 1)],
                     isLocked: true
                 ),
+                
+                // ═══════════════════════════════════════════════════════
+                // EP 0-4: 잊힌 문 - toggleSwitch
+                // ═══════════════════════════════════════════════════════
                 Episode(
                     id: "prologue-4",
                     number: 4,
-                    title: "잊힌 길",
-                    goal: "스위치를 작동시켜 문을 열고 코어 조각을 수집하세요.",
-                    story: "오래된 장치가 보인다. 1000년 동안 아무도 건드리지 않았을 것이다.",
+                    title: "잊힌 문",
+                    subtitle: "스위치",
+                    goal: "코어 조각을 수집하고 게이트를 활성화하세요.",
+                    story: "오래된 장치가 보인다.\n\n1000년 동안 아무도 건드리지 않았을 것이다.",
                     dialogue: [
-                        DialogueLine(speaker: "바이트", text: "저건 고대의 스위치야."),
-                        DialogueLine(speaker: "바이트", text: "toggleSwitch()로 작동시킬 수 있어."),
+                        DialogueLine(speaker: "바이트", text: "저건... 게이트야."),
+                        DialogueLine(speaker: "바이트", text: "옛날엔 이 세계 곳곳을 연결했던 문이지."),
+                        DialogueLine(speaker: "바이트", text: "지금은 꺼져있어."),
+                        DialogueLine(speaker: "바이트", text: "'스위치 누르기' 블록으로 다시 켤 수 있을 거야."),
                     ],
-                    hints: ["toggleSwitch()로 스위치를 켜세요."],
+                    hints: [
+                        "먼저 코어 조각을 수집하세요.",
+                        "그 다음 게이트(스위치) 위치로 이동하세요.",
+                        "'스위치 누르기' 블록으로 게이트를 활성화하세요."
+                    ],
                     newCommands: ["toggleSwitch()"],
+                    conceptsToLearn: ["상호작용"],
                     width: 5, depth: 5,
                     tiles: [
                         [0, 0, 0, 0, 0],
@@ -311,8 +358,174 @@ class ChapterManager: ObservableObject {
                         [0, 1, 1, 1, 0],
                         [0, 0, 0, 0, 0],
                     ],
-                    startX: 1, startZ: 3,
+                    startX: 1, startZ: 3, startDirection: .north,
                     gems: [(1, 1)],
+                    switches: [(3, 1)],
+                    isLocked: true
+                ),
+                
+                // ═══════════════════════════════════════════════════════
+                // EP 0-5: 반복되는 길 - repeatTimes (for문)
+                // ═══════════════════════════════════════════════════════
+                Episode(
+                    id: "prologue-5",
+                    number: 5,
+                    title: "반복되는 길",
+                    subtitle: "반복",
+                    goal: "반복 블록을 사용해 긴 길을 효율적으로 이동하세요.",
+                    story: "긴 길이 펼쳐져 있다.\n\n같은 동작을 계속 반복하는 건... 비효율적이야.",
+                    dialogue: [
+                        DialogueLine(speaker: "바이트", text: "긴 길이네."),
+                        DialogueLine(speaker: "바이트", text: "같은 블록을 여러 번 놓는 건 비효율적이야."),
+                        DialogueLine(speaker: "바이트", text: "'반복' 블록을 써봐."),
+                        DialogueLine(speaker: "바이트", text: "안에 넣은 명령을 여러 번 실행해줘."),
+                        DialogueLine(speaker: "바이트", text: "반복 블록을 놓고, 그 안에 다른 블록을 드래그해봐."),
+                    ],
+                    hints: [
+                        "'반복' 블록을 코드 영역에 추가하세요.",
+                        "반복 횟수를 5로 설정하세요.",
+                        "'앞으로 가기' 블록을 반복 블록 안에 드래그하세요.",
+                        "마지막에 '보석 줍기' 블록을 추가하세요."
+                    ],
+                    newCommands: ["repeat(n) { }"],
+                    conceptsToLearn: ["반복문", "for문"],
+                    width: 3, depth: 8,
+                    tiles: [
+                        [0, 0, 0],
+                        [0, 1, 0],
+                        [0, 1, 0],
+                        [0, 1, 0],
+                        [0, 1, 0],
+                        [0, 1, 0],
+                        [0, 1, 0],
+                        [0, 1, 0],
+                    ],
+                    startX: 1, startZ: 7, startDirection: .north,
+                    gems: [(1, 1)],
+                    isLocked: true
+                ),
+                
+                // ═══════════════════════════════════════════════════════
+                // EP 0-6: 갈림길 - ifThen (조건문)
+                // ═══════════════════════════════════════════════════════
+                Episode(
+                    id: "prologue-6",
+                    number: 6,
+                    title: "갈림길",
+                    subtitle: "조건",
+                    goal: "조건에 따라 다르게 행동하세요.",
+                    story: "여러 개의 코어 조각이 흩어져 있다.\n\n어떤 곳에는 있고, 어떤 곳에는 없다.",
+                    dialogue: [
+                        DialogueLine(speaker: "바이트", text: "여기서 어디로 가야 하지?"),
+                        DialogueLine(speaker: "바이트", text: "코어가 있는 곳... 감지할 수 있어."),
+                        DialogueLine(speaker: "바이트", text: "'만약 ~라면' 블록을 써봐."),
+                        DialogueLine(speaker: "바이트", text: "보석 위에 있을 때만 줍도록 할 수 있어."),
+                        DialogueLine(speaker: "바이트", text: "조건이 맞을 때만 안의 명령이 실행돼."),
+                    ],
+                    hints: [
+                        "'반복' 블록으로 여러 칸을 이동하세요.",
+                        "'만약 ~라면' 블록을 반복 안에 넣으세요.",
+                        "조건을 '보석 위에 있으면'으로 설정하세요.",
+                        "'보석 줍기' 블록을 조건 안에 넣으세요."
+                    ],
+                    newCommands: ["if (condition) { }"],
+                    conceptsToLearn: ["조건문", "if문"],
+                    width: 3, depth: 6,
+                    tiles: [
+                        [0, 0, 0],
+                        [0, 1, 0],
+                        [0, 1, 0],
+                        [0, 1, 0],
+                        [0, 1, 0],
+                        [0, 1, 0],
+                    ],
+                    startX: 1, startZ: 5, startDirection: .north,
+                    gems: [(1, 1), (1, 3)],  // 두 곳에 보석
+                    isLocked: true
+                ),
+                
+                // ═══════════════════════════════════════════════════════
+                // EP 0-7: 패턴의 기억 - 커스텀 블록 만들기
+                // ═══════════════════════════════════════════════════════
+                Episode(
+                    id: "prologue-7",
+                    number: 7,
+                    title: "패턴의 기억",
+                    subtitle: "나만의 블록",
+                    goal: "반복되는 패턴을 '내 블록'으로 만들어 사용하세요.",
+                    story: "잠깐, 뭔가 스쳐지나갔다.\n\n무너지는 건물... 도망치는 사람들...\n\n이 세계에 무슨 일이 있었던 걸까.",
+                    dialogue: [
+                        DialogueLine(speaker: "바이트", text: "...!"),
+                        DialogueLine(speaker: "바이트", text: "지금 뭘 본 거야? 나도 봤어."),
+                        DialogueLine(speaker: "바이트", text: "이 세계에 무슨 일이 있었던 걸까."),
+                        DialogueLine(speaker: "바이트", text: "같은 동작을 계속 반복하고 있네."),
+                        DialogueLine(speaker: "바이트", text: "'내 블록'으로 묶어서 저장해둬."),
+                        DialogueLine(speaker: "바이트", text: "나중에 다시 쓸 수 있을 거야."),
+                        DialogueLine(speaker: "바이트", text: "팔레트 맨 위의 '내 블록' 섹션에서 + 버튼을 눌러봐."),
+                    ],
+                    hints: [
+                        "같은 패턴이 3번 반복됩니다: 앞으로 → 왼쪽 돌기 → 앞으로 → 오른쪽 돌기",
+                        "'내 블록' 섹션의 + 버튼을 눌러 새 블록을 만드세요.",
+                        "패턴을 구성하는 블록들을 조합하세요.",
+                        "저장한 후 내 블록을 사용해 문제를 해결하세요."
+                    ],
+                    newCommands: ["커스텀 블록"],
+                    conceptsToLearn: ["추상화", "함수", "재사용"],
+                    width: 5, depth: 7,
+                    tiles: [
+                        [0, 0, 0, 0, 0],
+                        [0, 0, 0, 1, 0],
+                        [0, 0, 1, 1, 0],
+                        [0, 0, 1, 0, 0],
+                        [0, 1, 1, 0, 0],
+                        [0, 1, 0, 0, 0],
+                        [0, 1, 0, 0, 0],
+                    ],
+                    startX: 1, startZ: 6, startDirection: .north,
+                    gems: [(3, 1)],
+                    isLocked: true
+                ),
+                
+                // ═══════════════════════════════════════════════════════
+                // EP 0-8: 첫 번째 목소리 - 종합 + 스토리 훅
+                // ═══════════════════════════════════════════════════════
+                Episode(
+                    id: "prologue-8",
+                    number: 8,
+                    title: "첫 번째 목소리",
+                    subtitle: "새로운 시작",
+                    goal: "모든 기술을 활용해 게이트를 활성화하세요.",
+                    story: "게이트가 켜지면서 희미한 목소리가 들려온다.\n\n\"...아직... 있어...?\"\n\"...도와줘...\"",
+                    dialogue: [
+                        DialogueLine(speaker: "바이트", text: "저기 봐. 게이트가 반응하고 있어."),
+                        DialogueLine(speaker: "바이트", text: "코어 조각을 모아서 활성화해보자."),
+                        DialogueLine(speaker: "", text: ""),
+                        DialogueLine(speaker: "???", text: "...아직... 있어...?"),
+                        DialogueLine(speaker: "???", text: "...도와줘..."),
+                        DialogueLine(speaker: "", text: ""),
+                        DialogueLine(speaker: "바이트", text: "누군가 있어."),
+                        DialogueLine(speaker: "바이트", text: "이 신호를 따라가야 해."),
+                        DialogueLine(speaker: "바이트", text: "가자. 이제 시작이야."),
+                    ],
+                    hints: [
+                        "지금까지 배운 모든 것을 활용하세요.",
+                        "반복과 조건을 적절히 사용하세요.",
+                        "모든 코어 조각을 수집하고 게이트를 활성화하세요."
+                    ],
+                    newCommands: [],
+                    conceptsToLearn: ["종합"],
+                    width: 7, depth: 7,
+                    tiles: [
+                        [0, 0, 0, 0, 0, 0, 0],
+                        [0, 1, 1, 1, 1, 1, 0],
+                        [0, 1, 0, 0, 0, 1, 0],
+                        [0, 1, 0, 0, 0, 1, 0],
+                        [0, 1, 0, 0, 0, 1, 0],
+                        [0, 1, 1, 1, 1, 1, 0],
+                        [0, 0, 0, 0, 0, 0, 0],
+                    ],
+                    startX: 1, startZ: 5, startDirection: .north,
+                    gems: [(1, 1), (5, 1), (5, 5)],
                     switches: [(3, 1)],
                     isLocked: true
                 ),
@@ -784,6 +997,273 @@ class ChapterManager: ObservableObject {
                     subtitle: "엔딩",
                     goal: "세계를 복원하세요.",
                     story: "빛이 돌아온다. 세계가 다시 움직이기 시작한다.\n\n바이트: \"고마워. 네 덕분에 세계가 돌아왔어.\"\n\n하지만 이것은 끝이 아니라 새로운 시작이다..."
+                ),
+            ]
+        )
+    }
+    
+    // MARK: - 🛠️ 개발자 쇼케이스
+    private static func createDevShowcase() -> Chapter {
+        Chapter(
+            id: "dev-showcase",
+            number: 99,
+            type: .bonus,
+            title: "🛠️ 개발자 모드",
+            subtitle: "타일 & 오브젝트 쇼케이스",
+            description: "모든 타일 타입과 오브젝트를 한눈에 확인할 수 있는 개발자용 맵입니다.",
+            icon: "hammer.fill",
+            color: "gray",
+            episodes: [
+                // ═══════════════════════════════════════════════════════
+                // 타일 쇼케이스 - 모든 바닥 타입
+                // ═══════════════════════════════════════════════════════
+                Episode(
+                    id: "dev-tiles",
+                    number: 1,
+                    title: "🎨 타일 쇼케이스",
+                    subtitle: "모든 바닥 타입",
+                    goal: "모든 바닥 타입을 확인하세요.",
+                    story: """
+                    ═══ 바닥 타입 (GroundType) ═══
+                    
+                    🟩 grass (잔디) - 자연 지형
+                    🟫 dirt (흙) - 길/땅
+                    ⬜ stone (돌바닥) - 고대 유적
+                    ✨ path (포장길) - 발광 룬
+                    🌊 water (물) - 이동 불가
+                    """,
+                    dialogue: [
+                        DialogueLine(speaker: "시스템", text: "바닥 타입 쇼케이스입니다."),
+                        DialogueLine(speaker: "시스템", text: "왼쪽부터: grass → dirt → stone → path"),
+                    ],
+                    hints: ["각 열이 다른 바닥 타입입니다. 걸어다녀 보세요."],
+                    width: 10, depth: 6,
+                    tiles: [
+                        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    ],
+                    startX: 1, startZ: 4, startDirection: .north,
+                    gems: [(2, 2), (4, 2), (6, 2), (8, 2)],
+                    switches: [],
+                    showcaseMode: .tiles,
+                    isLocked: false
+                ),
+                
+                // ═══════════════════════════════════════════════════════
+                // 오브젝트 쇼케이스 - 모든 오브젝트 타입
+                // ═══════════════════════════════════════════════════════
+                Episode(
+                    id: "dev-objects",
+                    number: 2,
+                    title: "📦 오브젝트 쇼케이스",
+                    subtitle: "모든 오브젝트 타입",
+                    goal: "모든 오브젝트 타입을 확인하세요.",
+                    story: """
+                    ═══ 오브젝트 타입 (ObjectType) ═══
+                    
+                    🚫 장애물 (Blocking):
+                    🪨 rock (바위) - 이동 불가
+                    🌳 tree (나무) - 이동 불가
+                    
+                    🎨 장식 (Non-blocking):
+                    🌿 grassTuft (풀숲)
+                    🌸 flower (꽃)
+                    
+                    ⚡ 상호작용:
+                    💎 gem (보석/코어) - collectGem()
+                    🔘 switchObj (스위치) - toggleSwitch()
+                    
+                    🪜 계단 (높이 이동):
+                    ⬆️ stairNorth, stairEast, stairSouth, stairWest
+                    """,
+                    dialogue: [
+                        DialogueLine(speaker: "시스템", text: "오브젝트 타입 쇼케이스입니다."),
+                        DialogueLine(speaker: "시스템", text: "rock, tree, grassTuft, flower, gem, switch, stairs 등이 있습니다."),
+                    ],
+                    hints: ["각 오브젝트와 상호작용해보세요."],
+                    width: 12, depth: 10,
+                    tiles: [
+                        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    ],
+                    heights: [
+                        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0],
+                        [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0],
+                        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    ],
+                    startX: 1, startZ: 8, startDirection: .north,
+                    gems: [
+                        (2, 2), (3, 2), (4, 2),  // 보석 줄
+                        (8, 2), (9, 2),          // 높은 곳 보석
+                    ],
+                    switches: [(2, 4), (4, 4), (6, 4)],
+                    isLocked: false
+                ),
+                
+                // ═══════════════════════════════════════════════════════
+                // 맵 크기 테스트
+                // ═══════════════════════════════════════════════════════
+                Episode(
+                    id: "dev-sizes",
+                    number: 3,
+                    title: "📐 맵 크기 테스트",
+                    subtitle: "3x3 ~ 10x10",
+                    goal: "다양한 맵 크기를 테스트하세요.",
+                    story: """
+                    ═══ 맵 크기 가이드 ═══
+                    
+                    📱 작은 맵 (3x3 ~ 4x4):
+                    - 튜토리얼, 간단한 퍼즐
+                    - 블록 1-3개로 해결
+                    
+                    📺 중간 맵 (5x5 ~ 7x7):
+                    - 일반 스테이지
+                    - 반복문, 조건문 활용
+                    
+                    🖥️ 큰 맵 (8x8 ~ 10x10):
+                    - 복잡한 퍼즐, 보스전
+                    - 함수, 알고리즘 활용
+                    
+                    현재 맵: 8x8
+                    """,
+                    hints: ["반복문을 활용해 이동하세요."],
+                    width: 8, depth: 8,
+                    tiles: [
+                        [0, 0, 0, 0, 0, 0, 0, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 1, 0, 0, 0, 0, 1, 0],
+                        [0, 1, 0, 1, 1, 0, 1, 0],
+                        [0, 1, 0, 1, 1, 0, 1, 0],
+                        [0, 1, 0, 0, 0, 0, 1, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 0, 0, 0, 0, 0, 0, 0],
+                    ],
+                    startX: 1, startZ: 6, startDirection: .north,
+                    gems: [(1, 1), (6, 1), (3, 3), (4, 4), (6, 6)],
+                    switches: [(3, 4)],
+                    isLocked: false
+                ),
+                
+                // ═══════════════════════════════════════════════════════
+                // 블록 테스트 - 모든 명령어
+                // ═══════════════════════════════════════════════════════
+                Episode(
+                    id: "dev-blocks",
+                    number: 4,
+                    title: "🧱 블록 테스트",
+                    subtitle: "모든 명령어",
+                    goal: "모든 블록 타입을 테스트하세요.",
+                    story: """
+                    ═══ 사용 가능한 블록 ═══
+                    
+                    🔵 동작 (Action):
+                    • moveForward() - 앞으로 이동
+                    • turnLeft() - 왼쪽 회전
+                    • turnRight() - 오른쪽 회전
+                    • jump() - 2칸 점프
+                    • collectGem() - 보석 수집
+                    • toggleSwitch() - 스위치 토글
+                    
+                    🟠 제어 (Control):
+                    • repeat(n) { } - n번 반복
+                    • while(조건) { } - 조건 반복
+                    • forever { } - 무한 반복
+                    • if(조건) { } - 조건문
+                    • if-else { } - 조건-아니면
+                    • break - 반복 중단
+                    
+                    🟣 변수 (Variable):
+                    • setVariable - 변수 설정
+                    • changeVariable - 변수 변경
+                    • randomNumber - 랜덤 숫자
+                    
+                    🟢 기타 (Utility):
+                    • say("메시지") - 말풍선
+                    • wait(초) - 대기
+                    • print("메시지") - 콘솔 출력
+                    """,
+                    hints: ["다양한 블록 조합을 테스트하세요."],
+                    width: 10, depth: 8,
+                    tiles: [
+                        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+                        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                    ],
+                    startX: 1, startZ: 6, startDirection: .north,
+                    gems: [
+                        (1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 1), (7, 1), (8, 1),
+                        (1, 3), (8, 3),
+                        (1, 5), (8, 5),
+                    ],
+                    switches: [(4, 3), (5, 3), (4, 5), (5, 5)],
+                    isLocked: false
+                ),
+                
+                // ═══════════════════════════════════════════════════════
+                // 조건 테스트
+                // ═══════════════════════════════════════════════════════
+                Episode(
+                    id: "dev-conditions",
+                    number: 5,
+                    title: "❓ 조건 테스트",
+                    subtitle: "모든 조건 타입",
+                    goal: "다양한 조건을 테스트하세요.",
+                    story: """
+                    ═══ 사용 가능한 조건 (ConditionType) ═══
+                    
+                    📍 위치 감지:
+                    • isOnGem - 보석 위에 있음
+                    • isOnSwitch - 스위치 위에 있음
+                    
+                    🚧 장애물 감지:
+                    • isBlocked - 앞이 막혔음
+                    • isBlockedLeft - 왼쪽이 막혔음
+                    • isBlockedRight - 오른쪽이 막혔음
+                    • !isBlocked (notBlocked) - 앞이 안 막혔음
+                    
+                    💡 활용 예시:
+                    while(!isBlocked) { moveForward() }
+                    if(isOnGem) { collectGem() }
+                    """,
+                    hints: ["조건문과 반복문을 조합해보세요."],
+                    width: 7, depth: 7,
+                    tiles: [
+                        [0, 0, 0, 0, 0, 0, 0],
+                        [0, 1, 1, 1, 1, 1, 0],
+                        [0, 1, 0, 1, 0, 1, 0],
+                        [0, 1, 1, 1, 1, 1, 0],
+                        [0, 1, 0, 1, 0, 1, 0],
+                        [0, 1, 1, 1, 1, 1, 0],
+                        [0, 0, 0, 0, 0, 0, 0],
+                    ],
+                    startX: 1, startZ: 5, startDirection: .north,
+                    gems: [(1, 1), (3, 1), (5, 1), (3, 3), (1, 5), (5, 5)],
+                    switches: [(5, 3)],
+                    isLocked: false
                 ),
             ]
         )

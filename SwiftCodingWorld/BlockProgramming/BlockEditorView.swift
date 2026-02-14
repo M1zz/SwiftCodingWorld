@@ -27,6 +27,37 @@ struct BlockPaletteV2: View {
             // 블록 목록 (스크롤)
             ScrollView {
                 VStack(alignment: .leading, spacing: 6) {
+                    // 🌟 내 블록 (최상단)
+                    if let store = customBlockStore {
+                        HStack {
+                            CategoryHeader(title: "내 블록", color: .teal)
+                            Spacer()
+                            if let onCreate = onCreateCustomBlock {
+                                Button(action: onCreate) {
+                                    Image(systemName: "plus.circle.fill")
+                                        .foregroundColor(.teal)
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        
+                        if store.definitions.isEmpty {
+                            Text("블록을 조합해 나만의 블록을 만들어보세요")
+                                .font(.system(size: 11))
+                                .foregroundColor(.secondary)
+                                .padding(.vertical, 8)
+                        } else {
+                            ForEach(store.definitions) { definition in
+                                CustomBlockPaletteItem(
+                                    definition: definition,
+                                    onTap: { onCustomBlockTap?(definition) }
+                                )
+                            }
+                        }
+                        
+                        Divider().padding(.vertical, 4)
+                    }
+                    
                     // 동작 블록
                     let actionBlocks = availableBlocks.filter { $0.category == .action }
                     if !actionBlocks.isEmpty {
@@ -73,37 +104,6 @@ struct BlockPaletteV2: View {
                         CategoryHeader(title: "기타", color: .mint)
                         ForEach(utilityBlocks, id: \.rawValue) { kind in
                             PaletteBlockV2(kind: kind) { onBlockTap(kind) }
-                        }
-                    }
-                    
-                    // 커스텀 블록
-                    if let store = customBlockStore {
-                        Divider().padding(.vertical, 4)
-                        
-                        HStack {
-                            CategoryHeader(title: "내 블록", color: .teal)
-                            Spacer()
-                            if let onCreate = onCreateCustomBlock {
-                                Button(action: onCreate) {
-                                    Image(systemName: "plus.circle.fill")
-                                        .foregroundColor(.teal)
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                        
-                        if store.definitions.isEmpty {
-                            Text("커스텀 블록이 없습니다")
-                                .font(.system(size: 11))
-                                .foregroundColor(.secondary)
-                                .padding(.vertical, 8)
-                        } else {
-                            ForEach(store.definitions) { definition in
-                                CustomBlockPaletteItem(
-                                    definition: definition,
-                                    onTap: { onCustomBlockTap?(definition) }
-                                )
-                            }
                         }
                     }
                 }

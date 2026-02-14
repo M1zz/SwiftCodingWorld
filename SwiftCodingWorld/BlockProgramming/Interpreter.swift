@@ -24,7 +24,6 @@ enum CommandType: String, CaseIterable {
     case moveForward = "moveForward"
     case turnLeft = "turnLeft"
     case turnRight = "turnRight"
-    case turnAround = "turnAround"
     case jump = "jump"
     // 상호작용
     case collectGem = "collectGem"

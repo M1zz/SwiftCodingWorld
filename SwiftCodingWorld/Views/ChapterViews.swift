@@ -445,50 +445,82 @@ struct EpisodeGamePlayView: View {
     @State private var showHints: Bool = false
     @State private var showEpisodeInfo: Bool = false
     @State private var showCustomBlockEditor: Bool = false
+    @State private var showFlashback: Bool = false
+    @State private var flashbackTexts: [String] = []
     
-    // 에피소드에서 사용 가능한 블록 결정
+    // 에피소드에서 사용 가능한 블록 결정 (점진적 해금)
     var availableBlocks: [BlockKind] {
-        var kinds: [BlockKind] = [.moveForward, .turnLeft]
+        // 프롤로그: 에피소드별 세밀 조정
+        if chapter.id == "prologue" {
+            switch episode.id {
+            case "prologue-1":
+                // EP1: 첫 발걸음 - moveForward만
+                return [.moveForward]
+                
+            case "prologue-2":
+                // EP2: 코어 조각 - collectGem 추가
+                return [.moveForward, .collectGem]
+                
+            case "prologue-3":
+                // EP3: 방향 전환 - turnLeft, turnRight 추가
+                return [.moveForward, .turnLeft, .turnRight, .collectGem]
+                
+            case "prologue-4":
+                // EP4: 스위치 - toggleSwitch 추가
+                return [.moveForward, .turnLeft, .turnRight, .collectGem, .toggleSwitch]
+                
+            case "prologue-5":
+                // EP5: 반복 - repeatTimes 추가
+                return [.moveForward, .turnLeft, .turnRight, .collectGem, .toggleSwitch, .repeatTimes]
+                
+            case "prologue-6":
+                // EP6: 조건 - ifThen 추가
+                return [.moveForward, .turnLeft, .turnRight, .collectGem, .toggleSwitch, .repeatTimes, .ifThen]
+                
+            case "prologue-7":
+                // EP7: 커스텀 블록 - 모든 기본 블록 (커스텀 블록 만들기 강조)
+                return [.moveForward, .turnLeft, .turnRight, .collectGem, .toggleSwitch, .repeatTimes, .ifThen]
+                
+            case "prologue-8":
+                // EP8: 종합 - 모든 기본 블록 + ifElse
+                return [.moveForward, .turnLeft, .turnRight, .collectGem, .toggleSwitch, .repeatTimes, .ifThen, .ifElse]
+                
+            default:
+                return [.moveForward, .turnLeft, .turnRight, .collectGem]
+            }
+        }
         
-        // 새 명령어에 따라 추가
-        if episode.newCommands.contains("collectGem()") || chapterManager.isEpisodeCompleted(episode.id) {
-            kinds.append(.collectGem)
-        }
-        if episode.newCommands.contains("toggleSwitch()") {
-            kinds.append(.toggleSwitch)
-        }
-        if episode.newCommands.contains("turnRight()") {
-            kinds.append(.turnRight)
+        // 다른 챕터: 챕터 기반 해금
+        var kinds: [BlockKind] = [.moveForward, .turnLeft, .turnRight, .collectGem, .toggleSwitch]
+        
+        // 챕터 2+: 반복문
+        if chapter.number >= 2 {
+            kinds.append(contentsOf: [.repeatTimes, .repeatWhile])
         }
         
-        // 이전 에피소드에서 배운 명령어도 포함
-        if !kinds.contains(.collectGem) {
-            kinds.append(.collectGem)
-        }
-        
-        // 챕터에 따라 제어문 블록 추가
-        // 챕터 2부터 반복문
-        if chapter.number >= 2 || episode.conceptsToLearn.contains("반복문") {
-            kinds.append(.repeatTimes)
-        }
-        
-        // 챕터 3부터 조건문
-        if chapter.number >= 3 || episode.conceptsToLearn.contains("조건문") {
+        // 챕터 3+: 조건문
+        if chapter.number >= 3 {
             kinds.append(contentsOf: [.ifThen, .ifElse])
         }
         
-        // 챕터 4부터 while
-        if chapter.number >= 4 || episode.conceptsToLearn.contains("while") {
-            kinds.append(.repeatWhile)
+        // 챕터 4+: 변수
+        if chapter.number >= 4 {
+            kinds.append(contentsOf: [.setVariable, .changeVariable])
         }
         
-        // 테스트용: 모든 에피소드에서 제어문 사용 가능
-        // TODO: 나중에 제거
-        if !kinds.contains(.repeatTimes) {
-            kinds.append(.repeatTimes)
+        // 챕터 5+: 함수
+        if chapter.number >= 5 {
+            kinds.append(contentsOf: [.defineFunction, .callFunction])
         }
-        if !kinds.contains(.ifThen) {
-            kinds.append(contentsOf: [.ifThen, .ifElse])
+        
+        // 챕터 6+: 고급 제어
+        if chapter.number >= 6 {
+            kinds.append(contentsOf: [.repeatForever, .breakLoop])
+        }
+        
+        // 챕터 7+: 유틸리티
+        if chapter.number >= 7 {
+            kinds.append(contentsOf: [.wait, .say, .printMessage])
         }
         
         return kinds
@@ -504,6 +536,7 @@ struct EpisodeGamePlayView: View {
         
         let level = episode.toLevelDefinition()
         let w = WorldModel(level: level)
+        w.showcaseMode = episode.showcaseMode  // 🛠️ 쇼케이스 모드 전달
         let sm = SceneManager(world: w)
         let ex = CommandExecutor(world: w)
         ex.setSceneManager(sm)
@@ -644,15 +677,44 @@ struct EpisodeGamePlayView: View {
             ZStack {
                 LimitedCameraSceneView(scene: sceneManager.scene)
                 
+                // Flashback Overlay (비전 효과)
+                if showFlashback {
+                    FlashbackOverlay(
+                        texts: flashbackTexts,
+                        onComplete: {
+                            showFlashback = false
+                            // 플래시백 후 다음 대화로
+                            if let dialogue = episode.dialogue, currentDialogueIndex < dialogue.count - 1 {
+                                currentDialogueIndex += 1
+                            } else {
+                                showDialogue = false
+                            }
+                        }
+                    )
+                }
+                
                 // Dialogue Overlay
-                if showDialogue, let dialogue = episode.dialogue, currentDialogueIndex < dialogue.count {
+                if showDialogue && !showFlashback, let dialogue = episode.dialogue, currentDialogueIndex < dialogue.count {
                     VStack {
                         Spacer()
                         
-                        DialogueBox(
-                            line: dialogue[currentDialogueIndex],
+                        // EP 0-7에서 플래시백 트리거 체크
+                        let currentLine = dialogue[currentDialogueIndex]
+                        let isFlashbackLine = episode.id == "prologue-7" && currentLine.text == "...!"
+                        
+                        EnhancedDialogueBox(
+                            line: currentLine,
                             onNext: {
-                                if currentDialogueIndex < dialogue.count - 1 {
+                                // EP 0-7: "...!" 대화에서 플래시백 트리거
+                                if episode.id == "prologue-7" && currentLine.text == "...!" {
+                                    flashbackTexts = [
+                                        "무너지는 건물...",
+                                        "도망치는 사람들...",
+                                        "비명... 빛... 그리고...",
+                                        "... 어둠."
+                                    ]
+                                    showFlashback = true
+                                } else if currentDialogueIndex < dialogue.count - 1 {
                                     currentDialogueIndex += 1
                                 } else {
                                     showDialogue = false
@@ -660,7 +722,8 @@ struct EpisodeGamePlayView: View {
                             },
                             onSkip: {
                                 showDialogue = false
-                            }
+                            },
+                            isFlashbackTrigger: isFlashbackLine
                         )
                         .padding()
                     }
@@ -1064,5 +1127,220 @@ struct EpisodeInfoSheet: View {
         }
         .frame(minWidth: 500, minHeight: 400)
         .frame(idealWidth: 600, idealHeight: 600)
+    }
+}
+
+// MARK: - Flashback Overlay (EP 0-7 비전 효과)
+struct FlashbackOverlay: View {
+    let texts: [String]
+    let onComplete: () -> Void
+    
+    @State private var phase: Int = 0
+    @State private var opacity: Double = 0
+    @State private var textOpacity: Double = 0
+    @State private var glitchOffset: CGFloat = 0
+    
+    var body: some View {
+        ZStack {
+            // 배경 - 번쩍이는 효과
+            Color.white
+                .opacity(opacity * 0.8)
+            
+            // 검은 플래시
+            Color.black
+                .opacity(phase % 2 == 1 ? 0.6 : 0)
+            
+            // 비전 텍스트
+            VStack(spacing: 20) {
+                ForEach(Array(texts.enumerated()), id: \.offset) { index, text in
+                    if phase >= index {
+                        Text(text)
+                            .font(.system(size: 18, weight: .medium, design: .serif))
+                            .foregroundColor(.white)
+                            .shadow(color: .cyan, radius: 10)
+                            .shadow(color: .cyan, radius: 20)
+                            .opacity(textOpacity)
+                            .offset(x: glitchOffset * CGFloat(index % 2 == 0 ? 1 : -1))
+                    }
+                }
+            }
+            .multilineTextAlignment(.center)
+            .padding(40)
+            
+            // 글리치 라인
+            if phase > 0 {
+                VStack(spacing: 0) {
+                    ForEach(0..<8, id: \.self) { i in
+                        Rectangle()
+                            .fill(Color.cyan.opacity(Double.random(in: 0.1...0.3)))
+                            .frame(height: CGFloat.random(in: 1...3))
+                            .offset(x: CGFloat.random(in: -50...50))
+                    }
+                }
+                .opacity(0.5)
+            }
+        }
+        .ignoresSafeArea()
+        .onAppear {
+            runFlashbackSequence()
+        }
+    }
+    
+    private func runFlashbackSequence() {
+        // Phase 1: 하얀 번쩍임
+        withAnimation(.easeIn(duration: 0.15)) {
+            opacity = 1.0
+        }
+        
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+            withAnimation(.easeOut(duration: 0.3)) {
+                opacity = 0.3
+            }
+            
+            // 텍스트 표시
+            withAnimation(.easeIn(duration: 0.5)) {
+                textOpacity = 1.0
+                phase = texts.count
+            }
+            
+            // 글리치 효과
+            startGlitchEffect()
+        }
+        
+        // Phase 2: 텍스트 유지
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+            // Phase 3: 페이드 아웃
+            withAnimation(.easeOut(duration: 0.8)) {
+                textOpacity = 0
+                opacity = 0
+            }
+            
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
+                onComplete()
+            }
+        }
+    }
+    
+    private func startGlitchEffect() {
+        Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { timer in
+            if textOpacity < 0.1 {
+                timer.invalidate()
+                return
+            }
+            glitchOffset = CGFloat.random(in: -2...2)
+        }
+    }
+}
+
+// MARK: - Enhanced Dialogue Box (플래시백 지원)
+struct EnhancedDialogueBox: View {
+    let line: DialogueLine
+    let onNext: () -> Void
+    let onSkip: () -> Void
+    let isFlashbackTrigger: Bool
+    
+    @State private var typewriterText: String = ""
+    @State private var isTyping: Bool = true
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            // 화자
+            HStack {
+                if line.speaker.isEmpty {
+                    Text("???")
+                        .font(.headline)
+                        .foregroundColor(.gray)
+                } else {
+                    Text(line.speaker)
+                        .font(.headline)
+                        .foregroundColor(speakerColor)
+                }
+                
+                Spacer()
+                
+                Button("건너뛰기") {
+                    onSkip()
+                }
+                .font(.caption)
+                .buttonStyle(.borderless)
+            }
+            
+            // 대사 (타자 효과)
+            Text(typewriterText)
+                .font(.body)
+                .foregroundColor(isFlashbackTrigger ? .cyan : .primary)
+                .shadow(color: isFlashbackTrigger ? .cyan.opacity(0.5) : .clear, radius: 5)
+                .onAppear {
+                    startTypewriter()
+                }
+            
+            HStack {
+                // 플래시백 인디케이터
+                if isFlashbackTrigger {
+                    HStack(spacing: 4) {
+                        Image(systemName: "eye.trianglebadge.exclamationmark")
+                            .foregroundColor(.cyan)
+                        Text("비전")
+                            .font(.caption)
+                            .foregroundColor(.cyan)
+                    }
+                }
+                
+                Spacer()
+                
+                Button(isTyping ? "스킵" : "다음") {
+                    if isTyping {
+                        typewriterText = line.text
+                        isTyping = false
+                    } else {
+                        onNext()
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding()
+        .background(
+            Group {
+                if isFlashbackTrigger {
+                    Color(nsColor: .windowBackgroundColor).opacity(0.95)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(Color.cyan.opacity(0.5), lineWidth: 1)
+                        )
+                } else {
+                    Color(nsColor: .windowBackgroundColor).opacity(0.95)
+                }
+            }
+        )
+        .cornerRadius(12)
+        .shadow(radius: 10)
+        .frame(maxWidth: 450)
+    }
+    
+    var speakerColor: Color {
+        switch line.speaker {
+        case "바이트": return .cyan
+        case "???": return .gray
+        default: return .accentColor
+        }
+    }
+    
+    private func startTypewriter() {
+        typewriterText = ""
+        isTyping = true
+        
+        let characters = Array(line.text)
+        var index = 0
+        
+        Timer.scheduledTimer(withTimeInterval: 0.03, repeats: true) { timer in
+            if index < characters.count {
+                typewriterText += String(characters[index])
+                index += 1
+            } else {
+                timer.invalidate()
+                isTyping = false
+            }
+        }
     }
 }

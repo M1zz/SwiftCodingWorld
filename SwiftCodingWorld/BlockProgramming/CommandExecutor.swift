@@ -8,7 +8,6 @@ enum Command: Equatable {
     case moveForward
     case turnLeft
     case turnRight
-    case turnAround
     case jump
     // 상호작용
     case collectGem
@@ -34,7 +33,6 @@ enum Command: Equatable {
         case .moveForward: return "moveForward()"
         case .turnLeft: return "turnLeft()"
         case .turnRight: return "turnRight()"
-        case .turnAround: return "turnAround()"
         case .jump: return "jump()"
         case .collectGem: return "collectGem()"
         case .toggleSwitch: return "toggleSwitch()"
@@ -67,8 +65,6 @@ class CommandParser {
             // 기본 명령어
             if trimmed.contains("moveForward") {
                 commands.append(.moveForward)
-            } else if trimmed.contains("turnAround") {
-                commands.append(.turnAround)
             } else if trimmed.contains("turnLeft") {
                 commands.append(.turnLeft)
             } else if trimmed.contains("turnRight") {
@@ -193,8 +189,6 @@ class CommandExecutor: ObservableObject {
             return await executeTurnLeft()
         case .turnRight:
             return await executeTurnRight()
-        case .turnAround:
-            return await executeTurnAround()
         case .jump:
             return await executeJump()
             
@@ -287,8 +281,10 @@ class CommandExecutor: ObservableObject {
         // 출력
         case .say:
             world.speechBubble = block.message
+            sceneManager?.showSpeechBubble(text: block.message)
             print("💬 \(block.message)")
-            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            sceneManager?.hideSpeechBubble()
             world.speechBubble = nil
             return true
             
@@ -412,7 +408,6 @@ class CommandExecutor: ObservableObject {
         case .moveForward: return .moveForward
         case .turnLeft: return .turnLeft
         case .turnRight: return .turnRight
-        case .turnAround: return .turnAround
         case .jump: return .jump
         case .collectGem: return .collectGem
         case .toggleSwitch: return .toggleSwitch
@@ -487,8 +482,6 @@ class CommandExecutor: ObservableObject {
             return await executeTurnLeft()
         case .turnRight:
             return await executeTurnRight()
-        case .turnAround:
-            return await executeTurnAround()
         case .jump:
             return await executeJump()
         case .collectGem:
@@ -579,20 +572,16 @@ class CommandExecutor: ObservableObject {
     }
     
     @MainActor
-    private func executeTurnAround() async -> Bool {
-        // 180도 회전 (뒤돌기)
-        world.characterDirection = world.characterDirection.left.left
-        await sceneManager?.animateTurn(to: world.characterDirection)
-        return true
-    }
-    
-    @MainActor
     private func executeSay(message: String) async -> Bool {
-        // 캐릭터 말풍선
+        // 캐릭터 말풍선 표시
         world.speechBubble = message
+        sceneManager?.showSpeechBubble(text: message)
         print("💬 Byte: \(message)")
+        
         // 2초 후 말풍선 제거
         try? await Task.sleep(nanoseconds: 2_000_000_000)
+        
+        sceneManager?.hideSpeechBubble()
         world.speechBubble = nil
         return true
     }

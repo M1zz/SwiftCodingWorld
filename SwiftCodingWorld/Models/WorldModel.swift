@@ -146,6 +146,14 @@ enum Direction: Int, CaseIterable, Codable {
     }
 }
 
+// MARK: - Showcase Mode (개발자 모드용)
+enum ShowcaseMode {
+    case none           // 일반 모드
+    case tiles          // 타일 쇼케이스
+    case objects        // 오브젝트 쇼케이스
+    case blocks         // 블록 쇼케이스
+}
+
 // MARK: - Game Object State
 struct GemState: Identifiable {
     let id = UUID()
@@ -191,6 +199,10 @@ class WorldModel: ObservableObject {
     @Published var worldObjects: [WorldObject] = []
     @Published var buildSites: [BuildSite] = []
     let inventory = Inventory()
+    
+    // 🛠️ 개발자 쇼케이스 모드
+    var showcaseMode: ShowcaseMode = .none
+    var groundTypeMap: [[GroundType]]? = nil  // 커스텀 바닥 타입 맵
     
     let width: Int
     let depth: Int

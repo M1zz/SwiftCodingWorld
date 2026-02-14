@@ -6,6 +6,7 @@ class SceneManager: ObservableObject {
     private var world: WorldModel
     
     private var characterNode: SCNNode!
+    private var speechBubbleNode: SCNNode?
     private var gemNodes: [String: SCNNode] = [:]
     private var switchNodes: [String: SCNNode] = [:]
     private var switchLightNodes: [String: SCNNode] = [:]
@@ -206,14 +207,42 @@ class SceneManager: ObservableObject {
             for x in 0..<world.width {
                 guard world.tiles[z][x] != .empty else { continue }
                 
-                // 기존 TileType을 새 Tile로 변환
-                let tile = Tile.from(legacy: world.tiles[z][x])
+                // 🛠️ 쇼케이스 모드: 다양한 타일 타입 표시
+                let tile: Tile
+                if world.showcaseMode == .tiles {
+                    tile = getShowcaseTile(x: x, z: z)
+                } else if let customMap = world.groundTypeMap, z < customMap.count, x < customMap[z].count {
+                    tile = Tile(ground: customMap[z][x], object: .none)
+                } else {
+                    tile = Tile.from(legacy: world.tiles[z][x])
+                }
+                
                 createTile(x: x, z: z, height: world.heights[z][x], tile: tile)
             }
         }
         
         // 섬 가장자리 경사면 추가
         setupIslandEdges()
+    }
+    
+    // 🛠️ 타일 쇼케이스용 - X 좌표에 따라 다른 바닥 타입
+    private func getShowcaseTile(x: Int, z: Int) -> Tile {
+        // 열(x)에 따라 다른 GroundType 적용
+        // x=1,2: grass | x=3,4: dirt | x=5,6: stone | x=7,8: path
+        let groundType: GroundType
+        switch x {
+        case 1, 2:
+            groundType = .grass
+        case 3, 4:
+            groundType = .dirt
+        case 5, 6:
+            groundType = .stone
+        case 7, 8:
+            groundType = .path
+        default:
+            groundType = .grass
+        }
+        return Tile(ground: groundType, object: .none)
     }
     
     // MARK: - 섬 가장자리 (부드럽게 물로 이어짐)
@@ -367,77 +396,182 @@ class SceneManager: ObservableObject {
         scene.rootNode.addChildNode(tileNode)
     }
     
-    // MARK: - Ground Materials by Type
+    // MARK: - Ground Materials by Type (Enhanced)
     private func createGroundMaterial(for groundType: GroundType) -> SCNMaterial {
         let material = SCNMaterial()
-        material.roughness.contents = 0.75
         material.lightingModel = .physicallyBased
-        material.metalness.contents = 0.05
         
         switch groundType {
         case .grass:
-            material.diffuse.contents = NSColor(red: 0.35, green: 0.5, blue: 0.25, alpha: 1.0)
+            material.diffuse.contents = NSColor(red: 0.32, green: 0.48, blue: 0.22, alpha: 1.0)
+            material.roughness.contents = 0.85
+            material.metalness.contents = 0.0
             material.shaderModifiers = [
                 .surface: """
                     float2 uv = _surface.diffuseTexcoord;
-                    float noise = fract(sin(dot(uv * 30.0, float2(12.9898, 78.233))) * 43758.5453);
-                    float3 grassBase = float3(0.3, 0.5, 0.22);
-                    float3 grassLight = float3(0.45, 0.6, 0.3);
-                    _surface.diffuse.rgb = mix(grassBase, grassLight, noise * 0.5);
+                    float3 pos = _surface.position;
+                    
+                    // Multi-layer noise for organic look
+                    float noise1 = fract(sin(dot(uv * 40.0, float2(12.9898, 78.233))) * 43758.5453);
+                    float noise2 = fract(sin(dot(uv * 80.0, float2(39.346, 11.135))) * 43758.5453);
+                    float noise3 = fract(sin(dot(uv * 20.0, float2(73.156, 52.235))) * 43758.5453);
+                    float combinedNoise = noise1 * 0.5 + noise2 * 0.3 + noise3 * 0.2;
+                    
+                    // Grass color variation
+                    float3 grassDark = float3(0.22, 0.38, 0.15);
+                    float3 grassMid = float3(0.32, 0.52, 0.22);
+                    float3 grassLight = float3(0.45, 0.62, 0.28);
+                    float3 grassYellow = float3(0.55, 0.58, 0.25);
+                    
+                    float3 grassColor = mix(grassDark, grassMid, combinedNoise);
+                    grassColor = mix(grassColor, grassLight, noise2 * 0.4);
+                    grassColor = mix(grassColor, grassYellow, noise3 * 0.15);
+                    
+                    // Subtle grass blade pattern
+                    float blade = smoothstep(0.4, 0.6, fract(uv.y * 50.0 + noise1 * 5.0));
+                    grassColor = mix(grassColor, grassColor * 1.15, blade * 0.2);
+                    
+                    // Normal perturbation for depth
+                    float3 normal = _surface.normal;
+                    normal.x += (noise1 - 0.5) * 0.15;
+                    normal.z += (noise2 - 0.5) * 0.15;
+                    _surface.normal = normalize(normal);
+                    
+                    _surface.diffuse.rgb = grassColor;
+                    _surface.roughness = 0.8 + noise1 * 0.15;
                 """
             ]
             
         case .dirt:
-            material.diffuse.contents = NSColor(red: 0.45, green: 0.35, blue: 0.25, alpha: 1.0)
+            material.diffuse.contents = NSColor(red: 0.42, green: 0.32, blue: 0.22, alpha: 1.0)
+            material.roughness.contents = 0.92
+            material.metalness.contents = 0.0
             material.shaderModifiers = [
                 .surface: """
                     float2 uv = _surface.diffuseTexcoord;
-                    float noise = fract(sin(dot(uv * 25.0, float2(12.9898, 78.233))) * 43758.5453);
-                    float3 dirtBase = float3(0.42, 0.32, 0.22);
-                    float3 dirtDark = float3(0.32, 0.24, 0.16);
-                    _surface.diffuse.rgb = mix(dirtBase, dirtDark, noise * 0.4);
+                    
+                    // Voronoi-like pattern for dirt chunks
+                    float noise1 = fract(sin(dot(uv * 30.0, float2(12.9898, 78.233))) * 43758.5453);
+                    float noise2 = fract(sin(dot(uv * 60.0, float2(39.346, 11.135))) * 43758.5453);
+                    float noise3 = fract(sin(dot(uv * 15.0, float2(73.156, 52.235))) * 43758.5453);
+                    
+                    // Dirt color palette
+                    float3 dirtDark = float3(0.28, 0.2, 0.14);
+                    float3 dirtMid = float3(0.42, 0.32, 0.22);
+                    float3 dirtLight = float3(0.52, 0.42, 0.3);
+                    float3 dirtRed = float3(0.48, 0.3, 0.2);
+                    
+                    float combined = noise1 * 0.6 + noise2 * 0.3 + noise3 * 0.1;
+                    float3 dirtColor = mix(dirtDark, dirtMid, combined);
+                    dirtColor = mix(dirtColor, dirtLight, noise2 * 0.3);
+                    dirtColor = mix(dirtColor, dirtRed, noise3 * 0.2);
+                    
+                    // Pebble highlights
+                    float pebble = smoothstep(0.7, 0.75, noise1) * smoothstep(0.6, 0.65, noise2);
+                    dirtColor = mix(dirtColor, dirtLight * 1.2, pebble * 0.4);
+                    
+                    // Normal variation
+                    float3 normal = _surface.normal;
+                    normal.x += (noise1 - 0.5) * 0.2;
+                    normal.z += (noise2 - 0.5) * 0.2;
+                    _surface.normal = normalize(normal);
+                    
+                    _surface.diffuse.rgb = dirtColor;
+                    _surface.roughness = 0.88 + noise1 * 0.1;
                 """
             ]
             
         case .stone:
-            material.diffuse.contents = NSColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1.0)
+            material.diffuse.contents = NSColor(red: 0.48, green: 0.48, blue: 0.5, alpha: 1.0)
+            material.roughness.contents = 0.7
+            material.metalness.contents = 0.1
             material.shaderModifiers = [
                 .surface: """
                     float2 uv = _surface.diffuseTexcoord;
-                    float noise = fract(sin(dot(uv * 20.0, float2(12.9898, 78.233))) * 43758.5453);
-                    float3 stoneBase = float3(0.5, 0.48, 0.5);
-                    float3 stoneDark = float3(0.38, 0.36, 0.38);
-                    _surface.diffuse.rgb = mix(stoneBase, stoneDark, noise * 0.35);
+                    
+                    // Multi-scale noise for stone texture
+                    float noise1 = fract(sin(dot(uv * 25.0, float2(12.9898, 78.233))) * 43758.5453);
+                    float noise2 = fract(sin(dot(uv * 50.0, float2(39.346, 11.135))) * 43758.5453);
+                    float noise3 = fract(sin(dot(uv * 100.0, float2(73.156, 52.235))) * 43758.5453);
+                    
+                    // Stone color with moss hints
+                    float3 stoneDark = float3(0.35, 0.35, 0.38);
+                    float3 stoneMid = float3(0.5, 0.5, 0.52);
+                    float3 stoneLight = float3(0.62, 0.6, 0.58);
+                    float3 moss = float3(0.35, 0.45, 0.3);
+                    
+                    float combined = noise1 * 0.5 + noise2 * 0.35 + noise3 * 0.15;
+                    float3 stoneColor = mix(stoneDark, stoneMid, combined);
+                    stoneColor = mix(stoneColor, stoneLight, noise3 * 0.3);
+                    
+                    // Ancient moss in crevices
+                    float mossPattern = smoothstep(0.3, 0.5, noise1) * smoothstep(0.7, 0.5, noise2);
+                    stoneColor = mix(stoneColor, moss, mossPattern * 0.25);
+                    
+                    // Crack lines
+                    float crack1 = smoothstep(0.48, 0.5, fract(uv.x * 8.0 + noise1 * 2.0));
+                    float crack2 = smoothstep(0.48, 0.5, fract(uv.y * 6.0 + noise2 * 2.0));
+                    float cracks = max(crack1, crack2) * noise3;
+                    stoneColor = mix(stoneColor, stoneDark * 0.7, cracks * 0.4);
+                    
+                    // Normal for depth
+                    float3 normal = _surface.normal;
+                    normal.x += (noise1 - 0.5) * 0.25 + cracks * 0.1;
+                    normal.z += (noise2 - 0.5) * 0.25;
+                    _surface.normal = normalize(normal);
+                    
+                    _surface.diffuse.rgb = stoneColor;
+                    _surface.roughness = 0.65 + noise1 * 0.2;
+                    _surface.metalness = 0.05 + noise3 * 0.08;
                 """
             ]
             
         case .path:
-            material.diffuse.contents = NSColor(red: 0.68, green: 0.65, blue: 0.58, alpha: 1.0)
+            material.diffuse.contents = NSColor(red: 0.65, green: 0.6, blue: 0.52, alpha: 1.0)
+            material.roughness.contents = 0.6
+            material.metalness.contents = 0.15
             material.shaderModifiers = [
                 .surface: """
                     float2 uv = _surface.diffuseTexcoord;
                     float time = scn_frame.time;
-                    float noise = fract(sin(dot(uv * 15.0, float2(12.9898, 78.233))) * 43758.5453);
                     
-                    float3 pathBase = float3(0.65, 0.62, 0.55);
-                    float3 pathLight = float3(0.75, 0.72, 0.65);
-                    float3 pathColor = mix(pathBase, pathLight, noise * 0.3);
+                    // Ancient tile pattern
+                    float noise1 = fract(sin(dot(uv * 20.0, float2(12.9898, 78.233))) * 43758.5453);
+                    float noise2 = fract(sin(dot(uv * 40.0, float2(39.346, 11.135))) * 43758.5453);
                     
-                    // 미묘한 빛나는 라인
-                    float lineX = smoothstep(0.48, 0.5, fract(uv.x * 3.0)) * smoothstep(0.52, 0.5, fract(uv.x * 3.0));
-                    float lineY = smoothstep(0.48, 0.5, fract(uv.y * 3.0)) * smoothstep(0.52, 0.5, fract(uv.y * 3.0));
-                    float line = max(lineX, lineY) * 0.5;
+                    // Base stone colors
+                    float3 pathDark = float3(0.5, 0.48, 0.42);
+                    float3 pathMid = float3(0.65, 0.62, 0.55);
+                    float3 pathLight = float3(0.78, 0.75, 0.68);
                     
-                    float pulse = sin(time * 1.5) * 0.3 + 0.7;
-                    float3 glowColor = float3(0.3, 0.7, 0.65) * pulse;
+                    float combined = noise1 * 0.6 + noise2 * 0.4;
+                    float3 pathColor = mix(pathDark, pathMid, combined);
+                    pathColor = mix(pathColor, pathLight, noise2 * 0.25);
+                    
+                    // Glowing rune circuit pattern
+                    float circuit1 = smoothstep(0.47, 0.5, fract(uv.x * 4.0)) * smoothstep(0.53, 0.5, fract(uv.x * 4.0));
+                    float circuit2 = smoothstep(0.47, 0.5, fract(uv.y * 4.0)) * smoothstep(0.53, 0.5, fract(uv.y * 4.0));
+                    float circuit = max(circuit1, circuit2);
+                    
+                    // Node points where circuits meet
+                    float nodeX = smoothstep(0.4, 0.5, fract(uv.x * 4.0)) * smoothstep(0.6, 0.5, fract(uv.x * 4.0));
+                    float nodeY = smoothstep(0.4, 0.5, fract(uv.y * 4.0)) * smoothstep(0.6, 0.5, fract(uv.y * 4.0));
+                    float node = nodeX * nodeY;
+                    
+                    // Pulsing glow
+                    float pulse = sin(time * 2.0 + uv.x * 3.0 + uv.y * 3.0) * 0.3 + 0.7;
+                    float3 glowColor = float3(0.3, 0.85, 0.8);
+                    
+                    float glowIntensity = (circuit * 0.6 + node * 1.5) * pulse;
                     
                     _surface.diffuse.rgb = pathColor;
-                    _surface.emission.rgb = glowColor * line * 0.25;
+                    _surface.emission.rgb = glowColor * glowIntensity * 0.4;
+                    _surface.metalness = 0.1 + glowIntensity * 0.15;
+                    _surface.roughness = 0.55 - glowIntensity * 0.1;
                 """
             ]
             
         case .water:
-            // 물은 별도 처리되므로 여기선 투명하게
             material.diffuse.contents = NSColor.clear
             material.transparency = 0.0
         }
@@ -471,46 +605,59 @@ class SceneManager: ObservableObject {
     private func createGemNode() -> SCNNode {
         let container = SCNNode()
         
-        // Diamond shape (two pyramids)
-        let topPyramid = SCNPyramid(width: 0.2, height: 0.15, length: 0.2)
+        // 코어 조각 - 청록빛 크리스탈 (세계관에 맞게)
+        let topPyramid = SCNPyramid(width: 0.18, height: 0.14, length: 0.18)
         let gemMaterial = SCNMaterial()
-        gemMaterial.diffuse.contents = NSColor(red: 0.9, green: 0.15, blue: 0.25, alpha: 1.0)
+        gemMaterial.diffuse.contents = NSColor(red: 0.2, green: 0.85, blue: 0.8, alpha: 1.0)
         gemMaterial.specular.contents = NSColor.white
         gemMaterial.shininess = 1.0
-        gemMaterial.transparency = 0.85
-        gemMaterial.emission.contents = NSColor(red: 0.4, green: 0.08, blue: 0.12, alpha: 1.0)
+        gemMaterial.transparency = 0.75
+        gemMaterial.emission.contents = NSColor(red: 0.15, green: 0.5, blue: 0.48, alpha: 1.0)
         gemMaterial.lightingModel = .physicallyBased
-        gemMaterial.metalness.contents = 0.3
-        gemMaterial.roughness.contents = 0.05
-        gemMaterial.fresnelExponent = 3.0
+        gemMaterial.metalness.contents = 0.25
+        gemMaterial.roughness.contents = 0.02
+        gemMaterial.fresnelExponent = 4.0
+        gemMaterial.isDoubleSided = true
         
-        // Metal 셰이더로 보석 반짝임 효과
+        // 코어 조각 셰이더 - 내부 에너지 흐름
         gemMaterial.shaderModifiers = [
             .surface: """
                 float time = scn_frame.time;
                 float3 viewDir = normalize(_surface.view);
+                float3 pos = _surface.position;
                 
-                // 프레넬 효과 (가장자리 하이라이트)
-                float fresnel = pow(1.0 - saturate(dot(_surface.normal, viewDir)), 4.0);
+                // 강화된 프레넬
+                float fresnel = pow(1.0 - saturate(dot(_surface.normal, viewDir)), 5.0);
                 
-                // 내부 반짝임
-                float sparkle1 = sin(time * 5.0 + _surface.position.x * 20.0) * 0.5 + 0.5;
-                float sparkle2 = sin(time * 7.0 + _surface.position.y * 25.0) * 0.5 + 0.5;
-                float sparkle = sparkle1 * sparkle2;
+                // 내부 에너지 흐름 패턴
+                float energy1 = sin(time * 4.0 + pos.y * 15.0 + pos.x * 10.0) * 0.5 + 0.5;
+                float energy2 = sin(time * 3.0 - pos.y * 12.0 + pos.z * 8.0) * 0.5 + 0.5;
+                float energy3 = sin(time * 5.0 + pos.x * 20.0) * 0.5 + 0.5;
+                float energyFlow = energy1 * 0.4 + energy2 * 0.4 + energy3 * 0.2;
                 
-                // 무지개빛 굴절 시뮬레이션
-                float3 rainbow = float3(
-                    sin(time * 3.0 + fresnel * 6.28) * 0.3 + 0.7,
-                    sin(time * 3.0 + fresnel * 6.28 + 2.09) * 0.3 + 0.7,
-                    sin(time * 3.0 + fresnel * 6.28 + 4.19) * 0.3 + 0.7
+                // 심장 박동 효과
+                float heartbeat = sin(time * 2.5) * 0.15 + 0.85;
+                
+                // 코어 색상 (청록 + 골드 하이라이트)
+                float3 coreBase = float3(0.15, 0.75, 0.72);
+                float3 coreGlow = float3(0.3, 0.95, 0.9);
+                float3 goldHighlight = float3(1.0, 0.85, 0.4);
+                
+                // 색상 혼합
+                float3 coreColor = mix(coreBase, coreGlow, energyFlow * heartbeat);
+                coreColor = mix(coreColor, goldHighlight, fresnel * 0.35);
+                
+                // 프리즘 효과
+                float3 prism = float3(
+                    sin(fresnel * 6.28 + time * 2.0) * 0.2 + 0.8,
+                    sin(fresnel * 6.28 + time * 2.0 + 2.09) * 0.2 + 0.8,
+                    sin(fresnel * 6.28 + time * 2.0 + 4.18) * 0.2 + 0.8
                 );
                 
-                // 기본 보석 색상
-                float3 gemColor = float3(0.95, 0.15, 0.25);
-                
-                _surface.diffuse.rgb = gemColor * (0.6 + sparkle * 0.4);
-                _surface.emission.rgb = gemColor * (0.3 + sparkle * 0.5) + rainbow * fresnel * 0.3;
-                _surface.metalness = fresnel * 0.5 + 0.3;
+                _surface.diffuse.rgb = coreColor * 0.6;
+                _surface.emission.rgb = coreColor * (0.5 + energyFlow * 0.5) * heartbeat + prism * fresnel * 0.25;
+                _surface.metalness = 0.2 + fresnel * 0.4;
+                _surface.roughness = 0.02;
             """
         ]
         
@@ -608,6 +755,9 @@ class SceneManager: ObservableObject {
         characterNode.eulerAngles.y = world.characterDirection.angle
         scene.rootNode.addChildNode(characterNode)
         
+        // 말풍선 초기화
+        setupSpeechBubble()
+        
         // Idle bounce animation
         let bounce = SCNAction.sequence([
             SCNAction.moveBy(x: 0, y: 0.03, z: 0, duration: 0.6),
@@ -624,27 +774,72 @@ class SceneManager: ObservableObject {
         // 바디 - 고대 유물 느낌의 부드러운 큐브
         let body = SCNBox(width: 0.28, height: 0.32, length: 0.24, chamferRadius: 0.1)
         let bodyMaterial = SCNMaterial()
-        bodyMaterial.diffuse.contents = NSColor(red: 0.85, green: 0.82, blue: 0.75, alpha: 1.0) // 상아색
-        bodyMaterial.roughness.contents = 0.6
+        bodyMaterial.diffuse.contents = NSColor(red: 0.88, green: 0.85, blue: 0.78, alpha: 1.0)
+        bodyMaterial.roughness.contents = 0.55
         bodyMaterial.lightingModel = .physicallyBased
-        bodyMaterial.metalness.contents = 0.15
+        bodyMaterial.metalness.contents = 0.12
         
-        // 바디에 고대 룬 패턴 셰이더
+        // 바디에 고대 룬 패턴 셰이더 (강화 v2)
         bodyMaterial.shaderModifiers = [
             .surface: """
                 float time = scn_frame.time;
                 float2 uv = _surface.diffuseTexcoord;
+                float3 pos = _surface.position;
                 
-                // 고대 룬 문양
-                float runeX = smoothstep(0.45, 0.5, fract(uv.y * 3.0)) * smoothstep(0.55, 0.5, fract(uv.y * 3.0));
-                float runeY = smoothstep(0.45, 0.5, fract(uv.x * 3.0)) * smoothstep(0.55, 0.5, fract(uv.x * 3.0));
-                float rune = (runeX + runeY) * 0.5;
+                // 기본 표면 질감 - 세라믹/도자기 느낌
+                float noise = fract(sin(dot(uv * 50.0, float2(12.9898, 78.233))) * 43758.5453);
+                float3 baseColor = float3(0.88, 0.85, 0.78);
+                float3 warmTint = float3(0.92, 0.88, 0.82);
+                baseColor = mix(baseColor, warmTint, noise * 0.15);
                 
-                // 펄스 애니메이션
-                float pulse = sin(time * 2.5) * 0.5 + 0.5;
-                float3 runeColor = float3(0.2, 0.75, 0.7); // 청록빛 룬
+                // === 강화된 룬 패턴 ===
+                // 메인 그리드 (두껍고 선명)
+                float runeH1 = smoothstep(0.42, 0.5, fract(uv.y * 3.0)) * smoothstep(0.58, 0.5, fract(uv.y * 3.0));
+                float runeV1 = smoothstep(0.42, 0.5, fract(uv.x * 3.0)) * smoothstep(0.58, 0.5, fract(uv.x * 3.0));
                 
-                _surface.emission.rgb = runeColor * rune * (0.3 + pulse * 0.4);
+                // 세컨더리 그리드 (가는 선)
+                float runeH2 = smoothstep(0.46, 0.5, fract(uv.y * 6.0 + 0.25)) * smoothstep(0.54, 0.5, fract(uv.y * 6.0 + 0.25));
+                float runeV2 = smoothstep(0.46, 0.5, fract(uv.x * 6.0 + 0.25)) * smoothstep(0.54, 0.5, fract(uv.x * 6.0 + 0.25));
+                
+                // 노드 포인트 (회로 교차점 - 더 크고 밝게)
+                float nodeX = smoothstep(0.3, 0.5, fract(uv.x * 3.0)) * smoothstep(0.7, 0.5, fract(uv.x * 3.0));
+                float nodeY = smoothstep(0.3, 0.5, fract(uv.y * 3.0)) * smoothstep(0.7, 0.5, fract(uv.y * 3.0));
+                float nodes = nodeX * nodeY;
+                
+                // 대각선 룬 문양 (고대 문자 느낌)
+                float diag1 = smoothstep(0.47, 0.5, fract((uv.x + uv.y) * 4.0)) * smoothstep(0.53, 0.5, fract((uv.x + uv.y) * 4.0));
+                float diag2 = smoothstep(0.47, 0.5, fract((uv.x - uv.y) * 4.0 + 0.5)) * smoothstep(0.53, 0.5, fract((uv.x - uv.y) * 4.0 + 0.5));
+                
+                float runePattern = max(runeH1, runeV1) * 1.0 + max(runeH2, runeV2) * 0.4 + nodes * 0.8 + max(diag1, diag2) * 0.3;
+                runePattern = saturate(runePattern);
+                
+                // 에너지 흐름 애니메이션 (더 역동적)
+                float flow1 = sin(time * 4.0 + uv.x * 6.28 * 2.0) * 0.5 + 0.5;
+                float flow2 = sin(time * 3.0 - uv.y * 6.28 * 2.0 + 1.57) * 0.5 + 0.5;
+                float flow3 = sin(time * 2.0 + (uv.x + uv.y) * 6.28) * 0.5 + 0.5;
+                float energyFlow = flow1 * 0.35 + flow2 * 0.35 + flow3 * 0.3;
+                
+                // 심장 박동 효과 (강화)
+                float heartbeat = pow(sin(time * 2.5) * 0.5 + 0.5, 1.5) * 0.5 + 0.5;
+                
+                // 룬 색상 - 청록빛에서 골드로 그라데이션
+                float3 runeColor1 = float3(0.25, 0.9, 0.85);   // 청록 (더 밝게)
+                float3 runeColor2 = float3(1.0, 0.85, 0.45);   // 골드 (더 밝게)
+                float3 runeColor = mix(runeColor1, runeColor2, energyFlow * 0.35);
+                
+                // 최종 발광 (강도 증가)
+                float glowIntensity = runePattern * (0.6 + energyFlow * 0.5) * heartbeat;
+                
+                // 룬 발광 영역 하이라이트
+                float3 runeGlow = runeColor * glowIntensity * 1.5;
+                
+                // 룬이 새겨진 부분은 약간 어둡게 (각인 느낌)
+                float3 finalBase = mix(baseColor, baseColor * 0.85, runePattern * 0.3);
+                
+                _surface.diffuse.rgb = finalBase;
+                _surface.emission.rgb = runeGlow;
+                _surface.roughness = 0.45 - glowIntensity * 0.2;
+                _surface.metalness = 0.12 + glowIntensity * 0.15;
             """
         ]
         body.materials = [bodyMaterial]
@@ -654,18 +849,38 @@ class SceneManager: ObservableObject {
         bodyNode.castsShadow = true
         container.addChildNode(bodyNode)
         
-        // 눈 - 빛나는 청록색 눈
-        let eyeGeometry = SCNSphere(radius: 0.045)
+        // 눈 - 빛나는 청록색 눈 (강화)
+        let eyeGeometry = SCNSphere(radius: 0.048)
         let eyeMaterial = SCNMaterial()
-        eyeMaterial.diffuse.contents = NSColor(red: 0.15, green: 0.2, blue: 0.25, alpha: 1.0)
-        eyeMaterial.emission.contents = NSColor(red: 0.2, green: 0.7, blue: 0.65, alpha: 1.0)
+        eyeMaterial.diffuse.contents = NSColor(red: 0.08, green: 0.12, blue: 0.15, alpha: 1.0)
+        eyeMaterial.emission.contents = NSColor(red: 0.2, green: 0.75, blue: 0.7, alpha: 1.0)
         eyeMaterial.shininess = 1.0
+        eyeMaterial.lightingModel = .physicallyBased
+        eyeMaterial.metalness.contents = 0.3
+        eyeMaterial.roughness.contents = 0.1
         eyeMaterial.shaderModifiers = [
             .surface: """
                 float time = scn_frame.time;
-                float pulse = sin(time * 3.0) * 0.3 + 0.7;
-                float3 eyeGlow = float3(0.2, 0.8, 0.75);
-                _surface.emission.rgb = eyeGlow * pulse;
+                float3 viewDir = normalize(_surface.view);
+                
+                // 프레넬로 가장자리 글로우
+                float fresnel = pow(1.0 - saturate(dot(_surface.normal, viewDir)), 3.0);
+                
+                // 부드러운 맥동
+                float pulse = sin(time * 2.5) * 0.2 + 0.8;
+                float quickPulse = sin(time * 8.0) * 0.1 + 0.9;
+                
+                // 눈 색상
+                float3 eyeCore = float3(0.1, 0.6, 0.55);
+                float3 eyeGlow = float3(0.25, 0.95, 0.9);
+                float3 eyeRim = float3(0.4, 1.0, 0.95);
+                
+                float3 eyeColor = mix(eyeCore, eyeGlow, pulse);
+                eyeColor = mix(eyeColor, eyeRim, fresnel * 0.6);
+                
+                _surface.diffuse.rgb = eyeCore * 0.3;
+                _surface.emission.rgb = eyeColor * pulse * quickPulse;
+                _surface.metalness = 0.2 + fresnel * 0.3;
             """
         ]
         eyeGeometry.materials = [eyeMaterial]
@@ -690,20 +905,55 @@ class SceneManager: ObservableObject {
         eyeLightNode.position = SCNVector3(0, 0.05, -0.15)
         container.addChildNode(eyeLightNode)
         
-        // 코어 크리스탈 (안테나 대신) - 머리 위의 빛나는 크리스탈
-        let crystal = SCNPyramid(width: 0.08, height: 0.12, length: 0.08)
+        // 코어 크리스탈 (안테나 대신) - 머리 위의 빛나는 크리스탈 (강화)
+        let crystal = SCNPyramid(width: 0.09, height: 0.14, length: 0.09)
         let crystalMaterial = SCNMaterial()
-        crystalMaterial.diffuse.contents = NSColor(red: 0.3, green: 0.85, blue: 0.8, alpha: 1.0)
-        crystalMaterial.emission.contents = NSColor(red: 0.15, green: 0.6, blue: 0.55, alpha: 1.0)
-        crystalMaterial.transparency = 0.9
+        crystalMaterial.diffuse.contents = NSColor(red: 0.25, green: 0.9, blue: 0.85, alpha: 1.0)
+        crystalMaterial.emission.contents = NSColor(red: 0.2, green: 0.7, blue: 0.65, alpha: 1.0)
+        crystalMaterial.transparency = 0.85
         crystalMaterial.shininess = 1.0
-        crystalMaterial.fresnelExponent = 3.0
+        crystalMaterial.fresnelExponent = 4.0
+        crystalMaterial.lightingModel = .physicallyBased
+        crystalMaterial.metalness.contents = 0.2
+        crystalMaterial.roughness.contents = 0.05
+        crystalMaterial.isDoubleSided = true
         crystalMaterial.shaderModifiers = [
             .surface: """
                 float time = scn_frame.time;
-                float pulse = sin(time * 4.0) * 0.4 + 0.6;
-                float3 crystalGlow = float3(0.25, 0.9, 0.85);
-                _surface.emission.rgb = crystalGlow * pulse;
+                float3 viewDir = normalize(_surface.view);
+                float3 pos = _surface.position;
+                
+                // 프레넬 - 가장자리 글로우
+                float fresnel = pow(1.0 - saturate(dot(_surface.normal, viewDir)), 4.0);
+                
+                // 내부 에너지 흐름
+                float energy = sin(time * 5.0 + pos.y * 20.0) * 0.5 + 0.5;
+                float spiral = sin(time * 3.0 + atan2(pos.x, pos.z) * 3.0) * 0.5 + 0.5;
+                
+                // 심장 박동 (바이트의 "생명")
+                float heartbeat = pow(sin(time * 2.0) * 0.5 + 0.5, 1.5) * 0.5 + 0.5;
+                
+                // 크리스탈 색상
+                float3 crystalCore = float3(0.2, 0.85, 0.8);
+                float3 crystalBright = float3(0.4, 1.0, 0.95);
+                float3 crystalGold = float3(1.0, 0.9, 0.5);
+                
+                float3 crystalColor = mix(crystalCore, crystalBright, energy * heartbeat);
+                crystalColor = mix(crystalColor, crystalGold, fresnel * 0.3);
+                
+                // 프리즘 효과
+                float3 prism = float3(
+                    sin(fresnel * 6.28 + time) * 0.15 + 0.85,
+                    sin(fresnel * 6.28 + time + 2.09) * 0.15 + 0.85,
+                    sin(fresnel * 6.28 + time + 4.18) * 0.15 + 0.85
+                );
+                
+                float glowIntensity = (0.6 + energy * 0.3 + spiral * 0.1) * heartbeat;
+                
+                _surface.diffuse.rgb = crystalCore * 0.4;
+                _surface.emission.rgb = crystalColor * glowIntensity + prism * fresnel * 0.2;
+                _surface.metalness = 0.15 + fresnel * 0.25;
+                _surface.roughness = 0.03;
             """
         ]
         crystal.materials = [crystalMaterial]
@@ -1015,6 +1265,110 @@ class SceneManager: ObservableObject {
             characterNode.runAction(sequence) {
                 continuation.resume()
             }
+        }
+    }
+    
+    // MARK: - Speech Bubble (말풍선)
+    private func setupSpeechBubble() {
+        speechBubbleNode = createSpeechBubbleNode(text: "")
+        speechBubbleNode?.isHidden = true
+        speechBubbleNode?.position = SCNVector3(0, 0.55, 0)
+        characterNode.addChildNode(speechBubbleNode!)
+    }
+    
+    private func createSpeechBubbleNode(text: String) -> SCNNode {
+        let container = SCNNode()
+        container.name = "speechBubble"
+        
+        // 말풍선 배경 (둥근 사각형)
+        let bubbleWidth: CGFloat = max(0.5, CGFloat(text.count) * 0.06 + 0.2)
+        let bubbleHeight: CGFloat = 0.22
+        
+        let bubbleGeometry = SCNBox(width: bubbleWidth, height: bubbleHeight, length: 0.02, chamferRadius: 0.05)
+        let bubbleMaterial = SCNMaterial()
+        bubbleMaterial.diffuse.contents = NSColor.white
+        bubbleMaterial.emission.contents = NSColor(white: 0.95, alpha: 1.0)
+        bubbleMaterial.lightingModel = .constant
+        bubbleGeometry.materials = [bubbleMaterial]
+        
+        let bubbleNode = SCNNode(geometry: bubbleGeometry)
+        bubbleNode.name = "bubbleBackground"
+        container.addChildNode(bubbleNode)
+        
+        // 말풍선 꼬리 (삼각형)
+        let tailGeometry = SCNPyramid(width: 0.08, height: 0.06, length: 0.02)
+        let tailMaterial = SCNMaterial()
+        tailMaterial.diffuse.contents = NSColor.white
+        tailMaterial.emission.contents = NSColor(white: 0.95, alpha: 1.0)
+        tailMaterial.lightingModel = .constant
+        tailGeometry.materials = [tailMaterial]
+        
+        let tailNode = SCNNode(geometry: tailGeometry)
+        tailNode.eulerAngles.x = .pi  // 뒤집기
+        tailNode.position = SCNVector3(0, -bubbleHeight / 2 - 0.03, 0)
+        container.addChildNode(tailNode)
+        
+        // 텍스트
+        let textGeometry = SCNText(string: text, extrusionDepth: 0.01)
+        textGeometry.font = NSFont.systemFont(ofSize: 0.1, weight: .semibold)
+        textGeometry.flatness = 0.1
+        textGeometry.alignmentMode = CATextLayerAlignmentMode.center.rawValue
+        
+        let textMaterial = SCNMaterial()
+        textMaterial.diffuse.contents = NSColor(red: 0.2, green: 0.2, blue: 0.25, alpha: 1.0)
+        textMaterial.lightingModel = .constant
+        textGeometry.materials = [textMaterial]
+        
+        let textNode = SCNNode(geometry: textGeometry)
+        textNode.name = "bubbleText"
+        
+        // 텍스트 중앙 정렬
+        let (min, max) = textGeometry.boundingBox
+        let textWidth = CGFloat(max.x - min.x)
+        let textHeight = CGFloat(max.y - min.y)
+        textNode.position = SCNVector3(-textWidth / 2, -textHeight / 2, 0.02)
+        container.addChildNode(textNode)
+        
+        // 말풍선이 항상 카메라를 향하도록 (Billboard)
+        let constraint = SCNBillboardConstraint()
+        constraint.freeAxes = .Y
+        container.constraints = [constraint]
+        
+        return container
+    }
+    
+    @MainActor
+    func showSpeechBubble(text: String) {
+        // 기존 말풍선 제거
+        speechBubbleNode?.removeFromParentNode()
+        
+        // 새 말풍선 생성
+        speechBubbleNode = createSpeechBubbleNode(text: text)
+        speechBubbleNode?.position = SCNVector3(0, 0.55, 0)
+        speechBubbleNode?.isHidden = false
+        speechBubbleNode?.opacity = 0
+        characterNode.addChildNode(speechBubbleNode!)
+        
+        // 팝업 애니메이션
+        speechBubbleNode?.scale = SCNVector3(0.5, 0.5, 0.5)
+        let fadeIn = SCNAction.fadeIn(duration: 0.2)
+        let scaleUp = SCNAction.scale(to: 1.0, duration: 0.3)
+        scaleUp.timingMode = .easeInEaseOut
+        speechBubbleNode?.runAction(SCNAction.group([fadeIn, scaleUp]))
+        
+        print("💬 말풍선 표시: \(text)")
+    }
+    
+    @MainActor
+    func hideSpeechBubble() {
+        guard let bubble = speechBubbleNode else { return }
+        
+        // 사라지는 애니메이션
+        let fadeOut = SCNAction.fadeOut(duration: 0.2)
+        let scaleDown = SCNAction.scale(to: 0.8, duration: 0.2)
+        
+        bubble.runAction(SCNAction.group([fadeOut, scaleDown])) { [weak self] in
+            self?.speechBubbleNode?.isHidden = true
         }
     }
     

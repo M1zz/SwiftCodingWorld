@@ -6,7 +6,6 @@ enum BlockKind: String, CaseIterable, Codable {
     case moveForward      // 앞으로 이동
     case turnLeft         // 왼쪽으로 90도 회전
     case turnRight        // 오른쪽으로 90도 회전
-    case turnAround       // 180도 회전 (뒤돌기)
     case jump             // 점프 (장애물 넘기)
     
     // 상호작용 (Interaction)
@@ -42,7 +41,6 @@ enum BlockKind: String, CaseIterable, Codable {
         case .moveForward: return "앞으로 가기"
         case .turnLeft: return "왼쪽으로 돌기"
         case .turnRight: return "오른쪽으로 돌기"
-        case .turnAround: return "뒤돌기"
         case .jump: return "점프"
         case .collectGem: return "보석 줍기"
         case .toggleSwitch: return "스위치 누르기"
@@ -68,7 +66,6 @@ enum BlockKind: String, CaseIterable, Codable {
         case .moveForward: return "arrow.up"
         case .turnLeft: return "arrow.turn.up.left"
         case .turnRight: return "arrow.turn.up.right"
-        case .turnAround: return "arrow.uturn.down"
         case .jump: return "figure.jumprope"
         case .collectGem: return "diamond.fill"
         case .toggleSwitch: return "switch.2"
@@ -93,7 +90,7 @@ enum BlockKind: String, CaseIterable, Codable {
         switch self {
         // 동작 - 파란 계열
         case .moveForward: return .blue
-        case .turnLeft, .turnRight, .turnAround: return .cyan
+        case .turnLeft, .turnRight: return .cyan
         case .jump: return Color(red: 0.3, green: 0.5, blue: 0.9)
         // 상호작용 - 초록/빨강
         case .collectGem: return .red
@@ -130,7 +127,7 @@ enum BlockKind: String, CaseIterable, Codable {
     
     var category: BlockCategory {
         switch self {
-        case .moveForward, .turnLeft, .turnRight, .turnAround, .jump:
+        case .moveForward, .turnLeft, .turnRight, .jump:
             return .action
         case .collectGem, .toggleSwitch:
             return .action
@@ -352,8 +349,6 @@ class CommandBlock: Identifiable, ObservableObject, Equatable {
             }
             code += "\(pad)}"
             return code
-        case .turnAround:
-            return "\(pad)turnAround()"
         case .repeatForever:
             var code = "\(pad)while true {\n"
             for child in children {

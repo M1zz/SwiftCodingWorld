@@ -31,6 +31,29 @@ struct CodingWorldGameView: View {
         _sceneManager = StateObject(wrappedValue: sm)
     }
 
+    init(levelDefinition: LevelDefinition, onComplete: @escaping () -> Void, onBack: @escaping () -> Void) {
+        self.stage = Stage(
+            id: "custom-test",
+            number: 0,
+            title: levelDefinition.title,
+            subtitle: levelDefinition.subtitle,
+            goal: levelDefinition.goal,
+            description: levelDefinition.description,
+            hints: levelDefinition.hints
+        )
+        self.onComplete = onComplete
+        self.onBack = onBack
+
+        let w = WorldModel(level: levelDefinition)
+        let sm = SceneManager(world: w)
+        let ex = CommandExecutor(world: w)
+        ex.setSceneManager(sm)
+
+        _world = StateObject(wrappedValue: w)
+        _executor = StateObject(wrappedValue: ex)
+        _sceneManager = StateObject(wrappedValue: sm)
+    }
+
     var body: some View {
         HSplitView {
             // Left Panel - Instructions + Code Editor
@@ -92,7 +115,7 @@ struct CodingWorldGameView: View {
                 .frame(height: 20)
                 .padding(.horizontal, 8)
 
-            Text("Stage \(stage.number)")
+            Text(stage.number == 0 ? "테스트" : "Stage \(stage.number)")
                 .font(.system(size: 14, weight: .bold))
 
             Text(stage.title)

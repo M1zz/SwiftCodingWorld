@@ -313,12 +313,72 @@ extension Project {
         type: .app,
         iconName: "person.fill",
         iconColor: "purple",
-        hasStages: false,
-        stages: nil
+        hasStages: true,
+        stages: [
+            Stage(
+                id: "aboutme-1",
+                number: 1,
+                title: "프로필 화면 만들기",
+                subtitle: "나를 소개하는 앱 1",
+                goal: "이름과 사진이 있는 프로필 화면을 만드세요.",
+                description: "Text와 Image 뷰를 사용하여 나를 소개하는 프로필 화면을 만들어봅니다.\nVStack으로 요소들을 세로로 배치하는 방법을 배웁니다.",
+                hints: [
+                    "VStack 안에 Image와 Text를 배치하세요.",
+                    "Image(systemName:)으로 아이콘을 사용할 수 있습니다.",
+                    ".font()와 .foregroundColor()로 텍스트 스타일을 꾸밀 수 있습니다."
+                ],
+                isCompleted: false,
+                isLocked: false
+            ),
+            Stage(
+                id: "aboutme-2",
+                number: 2,
+                title: "탭 뷰 추가하기",
+                subtitle: "나를 소개하는 앱 2",
+                goal: "TabView를 사용하여 여러 페이지를 만드세요.",
+                description: "TabView를 사용하면 여러 화면을 탭으로 전환할 수 있습니다.\n프로필, 취미, 좋아하는 것 등 여러 탭을 만들어봅니다.",
+                hints: [
+                    "TabView { } 안에 여러 뷰를 넣으세요.",
+                    ".tabItem { Label(\"제목\", systemImage: \"아이콘\") }으로 탭 아이콘을 설정합니다.",
+                    "각 탭에 서로 다른 내용을 넣어보세요."
+                ],
+                isCompleted: false,
+                isLocked: false
+            ),
+            Stage(
+                id: "aboutme-3",
+                number: 3,
+                title: "스타일 꾸미기",
+                subtitle: "나를 소개하는 앱 3",
+                goal: "색상, 폰트, 그림자 등으로 앱을 꾸미세요.",
+                description: "SwiftUI의 다양한 modifier를 사용하여 앱을 예쁘게 꾸며봅니다.\n배경색, 그림자, 둥근 모서리 등을 적용하는 방법을 배웁니다.",
+                hints: [
+                    ".background()으로 배경색을 설정할 수 있습니다.",
+                    ".cornerRadius()로 둥근 모서리를 만들 수 있습니다.",
+                    ".shadow()로 그림자 효과를 추가할 수 있습니다."
+                ],
+                isCompleted: false,
+                isLocked: false
+            ),
+        ]
+    )
+
+    static let myProblems = Project(
+        id: "my-problems",
+        title: "내 문제",
+        subtitle: "나만의 퍼즐 만들기",
+        description: "직접 코딩 퍼즐을 만들고, 테스트하고, 저장할 수 있습니다.",
+        category: .advanced,
+        type: .game,
+        iconName: "hammer.fill",
+        iconColor: "orange",
+        hasStages: true,
+        stages: []
     )
 
     static let allProjects: [Project] = [
         .codingWorld,
         .aboutMe,
+        .myProblems,
     ]
 }

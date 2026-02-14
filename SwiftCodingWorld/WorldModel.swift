@@ -113,7 +113,7 @@ struct Tile: Codable {
 }
 
 // MARK: - Direction
-enum Direction: Int, CaseIterable {
+enum Direction: Int, CaseIterable, Codable {
     case north = 0  // -Z
     case east = 1   // +X
     case south = 2  // +Z

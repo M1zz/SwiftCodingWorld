@@ -21,6 +21,7 @@
 		E800000D2B000001 /* ProjectsHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E800000C2B000001 /* ProjectsHomeView.swift */; };
 		E800000F2B000001 /* StageSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E800000E2B000001 /* StageSelectionView.swift */; };
 		E80000112B000001 /* CodingWorldGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000102B000001 /* CodingWorldGameView.swift */; };
+<<<<<<< HEAD
 		E80000172B000001 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000162B000001 /* MainView.swift */; };
 		E80000192B000001 /* SkillSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000182B000001 /* SkillSystem.swift */; };
 		E800001B2B000001 /* ResourceSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = E800001A2B000001 /* ResourceSystem.swift */; };
@@ -29,6 +30,14 @@
 		E80000212B000001 /* ChapterSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000202B000001 /* ChapterSystem.swift */; };
 		E80000232B000001 /* ChapterViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000222B000001 /* ChapterViews.swift */; };
 		E80000252B000001 /* BlockSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000242B000001 /* BlockSystem.swift */; };
+=======
+		E80000172B000001 /* CustomLevelModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000162B000001 /* CustomLevelModel.swift */; };
+		E80000192B000001 /* LevelEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000182B000001 /* LevelEditorView.swift */; };
+		E800001B2B000001 /* GridEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E800001A2B000001 /* GridEditorView.swift */; };
+		E800001D2B000001 /* GridEditorToolbar.swift in Sources */ = {isa = PBXBuildFile; fileRef = E800001C2B000001 /* GridEditorToolbar.swift */; };
+		E800001F2B000001 /* MetadataEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E800001E2B000001 /* MetadataEditorView.swift */; };
+		E80000212B000001 /* LevelPreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000202B000001 /* LevelPreviewView.swift */; };
+>>>>>>> origin/main
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -47,6 +56,7 @@
 		E800000C2B000001 /* ProjectsHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectsHomeView.swift; sourceTree = "<group>"; };
 		E800000E2B000001 /* StageSelectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StageSelectionView.swift; sourceTree = "<group>"; };
 		E80000102B000001 /* CodingWorldGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodingWorldGameView.swift; sourceTree = "<group>"; };
+<<<<<<< HEAD
 		E80000162B000001 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
 		E80000182B000001 /* SkillSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkillSystem.swift; sourceTree = "<group>"; };
 		E800001A2B000001 /* ResourceSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourceSystem.swift; sourceTree = "<group>"; };
@@ -55,6 +65,14 @@
 		E80000202B000001 /* ChapterSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChapterSystem.swift; sourceTree = "<group>"; };
 		E80000222B000001 /* ChapterViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChapterViews.swift; sourceTree = "<group>"; };
 		E80000242B000001 /* BlockSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockSystem.swift; sourceTree = "<group>"; };
+=======
+		E80000162B000001 /* CustomLevelModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomLevelModel.swift; sourceTree = "<group>"; };
+		E80000182B000001 /* LevelEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelEditorView.swift; sourceTree = "<group>"; };
+		E800001A2B000001 /* GridEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridEditorView.swift; sourceTree = "<group>"; };
+		E800001C2B000001 /* GridEditorToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GridEditorToolbar.swift; sourceTree = "<group>"; };
+		E800001E2B000001 /* MetadataEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataEditorView.swift; sourceTree = "<group>"; };
+		E80000202B000001 /* LevelPreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LevelPreviewView.swift; sourceTree = "<group>"; };
+>>>>>>> origin/main
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -87,6 +105,13 @@
 				E80000042B000001 /* WorldModel.swift */,
 				E80000062B000001 /* CommandExecutor.swift */,
 				E80000082B000001 /* SceneManager.swift */,
+<<<<<<< HEAD
+=======
+
+				E80000122B000001 /* Shared */,
+				E80000142B000001 /* Games */,
+				E80000222B000001 /* LevelEditor */,
+>>>>>>> origin/main
 				E800000C2B000001 /* ProjectsHomeView.swift */,
 				E800000E2B000001 /* StageSelectionView.swift */,
 				E80000122B000001 /* Shared */,
@@ -115,6 +140,7 @@
 			isa = PBXGroup;
 			children = (
 				E800000A2B000001 /* ProjectModel.swift */,
+				E80000162B000001 /* CustomLevelModel.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -135,6 +161,7 @@
 			path = CodingWorld;
 			sourceTree = "<group>";
 		};
+<<<<<<< HEAD
 		E80000122B000001 /* Shared */ = {
 			isa = PBXGroup;
 			children = (
@@ -165,6 +192,18 @@
 				E80000102B000001 /* CodingWorldGameView.swift */,
 			);
 			path = CodingWorld;
+=======
+		E80000222B000001 /* LevelEditor */ = {
+			isa = PBXGroup;
+			children = (
+				E80000182B000001 /* LevelEditorView.swift */,
+				E800001A2B000001 /* GridEditorView.swift */,
+				E800001C2B000001 /* GridEditorToolbar.swift */,
+				E800001E2B000001 /* MetadataEditorView.swift */,
+				E80000202B000001 /* LevelPreviewView.swift */,
+			);
+			path = LevelEditor;
+>>>>>>> origin/main
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -238,15 +277,28 @@
 				E80000052B000001 /* WorldModel.swift in Sources */,
 				E80000072B000001 /* CommandExecutor.swift in Sources */,
 				E80000092B000001 /* SceneManager.swift in Sources */,
+<<<<<<< HEAD
+=======
+
+>>>>>>> origin/main
 				E800000B2B000001 /* ProjectModel.swift in Sources */,
 				E800000D2B000001 /* ProjectsHomeView.swift in Sources */,
 				E800000F2B000001 /* StageSelectionView.swift in Sources */,
 				E80000112B000001 /* CodingWorldGameView.swift in Sources */,
+<<<<<<< HEAD
 				E800001D2B000001 /* MapTemplate.swift in Sources */,
 				E800001F2B000001 /* AdminMapSelector.swift in Sources */,
 				E80000212B000001 /* ChapterSystem.swift in Sources */,
 				E80000232B000001 /* ChapterViews.swift in Sources */,
 				E80000252B000001 /* BlockSystem.swift in Sources */,
+=======
+				E80000172B000001 /* CustomLevelModel.swift in Sources */,
+				E80000192B000001 /* LevelEditorView.swift in Sources */,
+				E800001B2B000001 /* GridEditorView.swift in Sources */,
+				E800001D2B000001 /* GridEditorToolbar.swift in Sources */,
+				E800001F2B000001 /* MetadataEditorView.swift in Sources */,
+				E80000212B000001 /* LevelPreviewView.swift in Sources */,
+>>>>>>> origin/main
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

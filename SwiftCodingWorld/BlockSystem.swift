@@ -2,13 +2,25 @@ import SwiftUI
 
 // MARK: - Block Model
 enum BlockType: String, CaseIterable {
+    // 기본 명령
     case moveForward = "moveForward()"
     case turnLeft = "turnLeft()"
     case turnRight = "turnRight()"
     case collectGem = "collectGem()"
     case toggleSwitch = "toggleSwitch()"
-    case repeatStart = "for i in 1..."
-    case repeatEnd = "}"
+    
+    // 반복문
+    case forStart = "for"
+    case forEnd = "forEnd"
+    
+    // 조건문
+    case ifStart = "if"
+    case elseStart = "else"
+    case ifEnd = "ifEnd"
+    
+    // while
+    case whileStart = "while"
+    case whileEnd = "whileEnd"
     
     var displayName: String {
         switch self {
@@ -17,8 +29,13 @@ enum BlockType: String, CaseIterable {
         case .turnRight: return "오른쪽으로 돌기"
         case .collectGem: return "보석 줍기"
         case .toggleSwitch: return "스위치 누르기"
-        case .repeatStart: return "반복하기"
-        case .repeatEnd: return "반복 끝"
+        case .forStart: return "반복하기"
+        case .forEnd: return "반복 끝"
+        case .ifStart: return "만약"
+        case .elseStart: return "아니면"
+        case .ifEnd: return "조건 끝"
+        case .whileStart: return "~하는 동안"
+        case .whileEnd: return "동안 끝"
         }
     }
     
@@ -29,31 +46,81 @@ enum BlockType: String, CaseIterable {
         case .turnRight: return "arrow.turn.up.right"
         case .collectGem: return "diamond.fill"
         case .toggleSwitch: return "switch.2"
-        case .repeatStart: return "repeat"
-        case .repeatEnd: return "repeat"
+        case .forStart, .forEnd: return "repeat"
+        case .ifStart, .ifEnd: return "questionmark.diamond"
+        case .elseStart: return "arrow.triangle.branch"
+        case .whileStart, .whileEnd: return "arrow.2.circlepath"
         }
     }
     
     var color: Color {
         switch self {
         case .moveForward: return .blue
-        case .turnLeft: return .cyan
-        case .turnRight: return .cyan
+        case .turnLeft, .turnRight: return .cyan
         case .collectGem: return .red
         case .toggleSwitch: return .green
-        case .repeatStart, .repeatEnd: return .orange
+        case .forStart, .forEnd: return .orange
+        case .ifStart, .elseStart, .ifEnd: return .purple
+        case .whileStart, .whileEnd: return .pink
+        }
+    }
+    
+    var isControl: Bool {
+        switch self {
+        case .forStart, .forEnd, .ifStart, .elseStart, .ifEnd, .whileStart, .whileEnd:
+            return true
+        default:
+            return false
+        }
+    }
+    
+    var isBlockStart: Bool {
+        switch self {
+        case .forStart, .ifStart, .whileStart:
+            return true
+        default:
+            return false
+        }
+    }
+    
+    var isBlockEnd: Bool {
+        switch self {
+        case .forEnd, .ifEnd, .whileEnd:
+            return true
+        default:
+            return false
+        }
+    }
+    
+    var isElse: Bool {
+        self == .elseStart
+    }
+}
+
+// MARK: - Condition Type (for blocks)
+enum BlockCondition: String, CaseIterable {
+    case isOnGem = "isOnGem"
+    case isOnSwitch = "isOnSwitch"
+    case isBlocked = "isBlocked"
+    case isBlockedLeft = "isBlockedLeft"
+    case isBlockedRight = "isBlockedRight"
+    case notIsBlocked = "!isBlocked"
+    case notIsOnGem = "!isOnGem"
+    
+    var displayName: String {
+        switch self {
+        case .isOnGem: return "보석 위에 있으면"
+        case .isOnSwitch: return "스위치 위에 있으면"
+        case .isBlocked: return "앞이 막혀 있으면"
+        case .isBlockedLeft: return "왼쪽이 막혀 있으면"
+        case .isBlockedRight: return "오른쪽이 막혀 있으면"
+        case .notIsBlocked: return "앞이 뚫려 있으면"
+        case .notIsOnGem: return "보석이 없으면"
         }
     }
     
     var codeString: String {
         return rawValue
-    }
-    
-    var isControl: Bool {
-        switch self {
-        case .repeatStart, .repeatEnd: return true
-        default: return false
-        }
     }
 }
 
@@ -62,13 +129,26 @@ struct CodeBlock: Identifiable, Equatable {
     let id = UUID()
     let type: BlockType
     var repeatCount: Int = 3  // for repeat blocks
+    var condition: BlockCondition = .isOnGem  // for if/while blocks
     
     func toCode() -> String {
         switch type {
-        case .repeatStart:
+        case .forStart:
             return "for i in 1...\(repeatCount) {"
+        case .forEnd:
+            return "}"
+        case .ifStart:
+            return "if \(condition.codeString) {"
+        case .elseStart:
+            return "} else {"
+        case .ifEnd:
+            return "}"
+        case .whileStart:
+            return "while \(condition.codeString) {"
+        case .whileEnd:
+            return "}"
         default:
-            return type.codeString
+            return type.rawValue
         }
     }
     
@@ -108,14 +188,16 @@ class BlockEditorViewModel: ObservableObject {
         var indentLevel = 0
         
         for block in blocks {
-            if block.type == .repeatEnd {
+            // 블록 끝이면 들여쓰기 줄이기
+            if block.type.isBlockEnd {
                 indentLevel = max(0, indentLevel - 1)
             }
             
             let indent = String(repeating: "    ", count: indentLevel)
             code += indent + block.toCode() + "\n"
             
-            if block.type == .repeatStart {
+            // 블록 시작이면 들여쓰기 늘리기
+            if block.type.isBlockStart || block.type.isElse {
                 indentLevel += 1
             }
         }
@@ -126,44 +208,69 @@ class BlockEditorViewModel: ObservableObject {
 
 // MARK: - Single Block View
 struct BlockView: View {
-    let block: CodeBlock
+    @Binding var block: CodeBlock
     let index: Int
     let onRemove: () -> Void
     @State private var isHovering = false
     
     var body: some View {
         HStack(spacing: 0) {
-            // Left notch (connects to block above)
-            VStack {
-                if index > 0 {
-                    Rectangle()
-                        .fill(block.type.color.opacity(0.3))
-                        .frame(width: 20, height: 4)
-                }
-                Spacer()
-            }
-            .frame(width: 20)
-            .opacity(0)
-            
             // Main block body
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 Image(systemName: block.type.icon)
                     .font(.system(size: 14, weight: .bold))
                     .foregroundColor(.white)
                 
                 Text(block.type.displayName)
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(.white)
                 
-                // 반복 블록일 경우 횟수 표시
-                if block.type == .repeatStart {
-                    Text("\(block.repeatCount)번")
-                        .font(.system(size: 12, weight: .bold))
-                        .foregroundColor(.white.opacity(0.9))
+                // 반복 블록일 경우 횟수 선택
+                if block.type == .forStart {
+                    Menu {
+                        ForEach([2, 3, 4, 5, 6, 7, 8, 9, 10], id: \.self) { n in
+                            Button("\(n)번") {
+                                block.repeatCount = n
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text("\(block.repeatCount)번")
+                                .font(.system(size: 12, weight: .bold))
+                            Image(systemName: "chevron.down")
+                                .font(.system(size: 8))
+                        }
+                        .foregroundColor(.white)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
-                        .background(Color.white.opacity(0.2))
+                        .background(Color.white.opacity(0.25))
                         .cornerRadius(4)
+                    }
+                    .menuStyle(.borderlessButton)
+                }
+                
+                // 조건 블록일 경우 조건 선택
+                if block.type == .ifStart || block.type == .whileStart {
+                    Menu {
+                        ForEach(BlockCondition.allCases, id: \.self) { cond in
+                            Button(cond.displayName) {
+                                block.condition = cond
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(block.condition.displayName)
+                                .font(.system(size: 11, weight: .medium))
+                            Image(systemName: "chevron.down")
+                                .font(.system(size: 8))
+                        }
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Color.white.opacity(0.25))
+                        .cornerRadius(4)
+                    }
+                    .menuStyle(.borderlessButton)
                 }
                 
                 Spacer()
@@ -178,8 +285,8 @@ struct BlockView: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
+            .padding(.horizontal, 12)
+            .padding(.vertical, block.type.isControl ? 8 : 10)
             .background(blockShape)
         }
         .onHover { hovering in
@@ -190,9 +297,13 @@ struct BlockView: View {
     }
     
     var blockShape: some View {
-        BlockShape(isControlStart: block.type == .repeatStart, isControlEnd: block.type == .repeatEnd)
-            .fill(block.type.color)
-            .shadow(color: block.type.color.opacity(0.3), radius: 2, y: 2)
+        BlockShape(
+            isControlStart: block.type.isBlockStart,
+            isControlEnd: block.type.isBlockEnd,
+            isElse: block.type.isElse
+        )
+        .fill(block.type.color)
+        .shadow(color: block.type.color.opacity(0.3), radius: 2, y: 2)
     }
 }
 
@@ -200,6 +311,7 @@ struct BlockView: View {
 struct BlockShape: Shape {
     let isControlStart: Bool
     let isControlEnd: Bool
+    var isElse: Bool = false
     
     func path(in rect: CGRect) -> Path {
         var path = Path()
@@ -216,8 +328,8 @@ struct BlockShape: Shape {
                    endAngle: .degrees(270),
                    clockwise: false)
         
-        // 위쪽 노치 (들어가는 부분)
-        if !isControlEnd {
+        // 위쪽 노치 (들어가는 부분) - else는 위에도 노치 없음
+        if !isControlEnd && !isElse {
             path.addLine(to: CGPoint(x: notchOffset, y: 0))
             path.addLine(to: CGPoint(x: notchOffset, y: -notchHeight))
             path.addLine(to: CGPoint(x: notchOffset + notchWidth, y: -notchHeight))
@@ -239,7 +351,7 @@ struct BlockShape: Shape {
                    clockwise: false)
         
         // 아래쪽 노치 (나가는 부분)
-        if !isControlStart {
+        if !isControlStart && !isElse {
             path.addLine(to: CGPoint(x: notchOffset + notchWidth, y: rect.height))
             path.addLine(to: CGPoint(x: notchOffset + notchWidth, y: rect.height + notchHeight))
             path.addLine(to: CGPoint(x: notchOffset, y: rect.height + notchHeight))
@@ -264,75 +376,120 @@ struct BlockPalette: View {
     let availableBlocks: [BlockType]
     let onBlockTap: (BlockType) -> Void
     
+    var commandBlocks: [BlockType] {
+        availableBlocks.filter { !$0.isControl }
+    }
+    
+    var controlBlocks: [BlockType] {
+        availableBlocks.filter { $0.isControl }
+    }
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("블록")
-                .font(.system(size: 12, weight: .bold))
+            // 기본 명령어
+            Text("명령")
+                .font(.system(size: 11, weight: .bold))
                 .foregroundColor(.secondary)
             
-            // 기본 명령어
-            ForEach(availableBlocks.filter { !$0.isControl }, id: \.rawValue) { blockType in
+            ForEach(commandBlocks, id: \.rawValue) { blockType in
                 PaletteBlockButton(type: blockType) {
                     onBlockTap(blockType)
                 }
             }
             
-            // 제어 블록 (반복 등)
-            if availableBlocks.contains(where: { $0.isControl }) {
+            // 제어 블록 (반복, 조건)
+            if !controlBlocks.isEmpty {
                 Divider()
                     .padding(.vertical, 4)
                 
                 Text("제어")
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.system(size: 11, weight: .bold))
                     .foregroundColor(.secondary)
                 
-                ForEach(availableBlocks.filter { $0.isControl }, id: \.rawValue) { blockType in
-                    PaletteBlockButton(type: blockType) {
-                        onBlockTap(blockType)
+                // 반복문
+                HStack(spacing: 4) {
+                    PaletteBlockButton(type: .forStart) { onBlockTap(.forStart) }
+                    PaletteBlockButton(type: .forEnd, compact: true) { onBlockTap(.forEnd) }
+                }
+                
+                // 조건문
+                if controlBlocks.contains(.ifStart) {
+                    HStack(spacing: 4) {
+                        PaletteBlockButton(type: .ifStart) { onBlockTap(.ifStart) }
+                        PaletteBlockButton(type: .ifEnd, compact: true) { onBlockTap(.ifEnd) }
+                    }
+                    
+                    PaletteBlockButton(type: .elseStart) { onBlockTap(.elseStart) }
+                }
+                
+                // while문
+                if controlBlocks.contains(.whileStart) {
+                    HStack(spacing: 4) {
+                        PaletteBlockButton(type: .whileStart) { onBlockTap(.whileStart) }
+                        PaletteBlockButton(type: .whileEnd, compact: true) { onBlockTap(.whileEnd) }
                     }
                 }
             }
         }
-        .padding(12)
-        .background(Color(nsColor: .controlBackgroundColor))
-        .cornerRadius(12)
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 // MARK: - Palette Block Button
 struct PaletteBlockButton: View {
     let type: BlockType
+    var compact: Bool = false
     let action: () -> Void
     @State private var isHovering = false
-    @State private var isPressed = false
     
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
-                Image(systemName: type.icon)
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundColor(.white)
-                    .frame(width: 24, height: 24)
-                    .background(type.color)
-                    .cornerRadius(6)
-                
-                Text(type.displayName)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(.primary)
-                
-                Spacer()
-                
-                Image(systemName: "plus.circle.fill")
-                    .foregroundColor(type.color)
-                    .opacity(isHovering ? 1 : 0.5)
+            if compact {
+                // 콤팩트 버전 (끝 블록용)
+                HStack(spacing: 4) {
+                    Image(systemName: "arrow.turn.down.left")
+                        .font(.system(size: 10))
+                        .foregroundColor(type.color)
+                    Text("}")
+                        .font(.system(size: 12, weight: .bold, design: .monospaced))
+                        .foregroundColor(type.color)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
+                .background(
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(type.color.opacity(isHovering ? 0.2 : 0.1))
+                )
+            } else {
+                // 일반 버전
+                HStack(spacing: 8) {
+                    Image(systemName: type.icon)
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundColor(.white)
+                        .frame(width: 22, height: 22)
+                        .background(type.color)
+                        .cornerRadius(5)
+                    
+                    Text(type.displayName)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundColor(.primary)
+                        .lineLimit(1)
+                    
+                    Spacer(minLength: 4)
+                    
+                    Image(systemName: "plus.circle.fill")
+                        .font(.system(size: 12))
+                        .foregroundColor(type.color)
+                        .opacity(isHovering ? 1 : 0.4)
+                }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 6)
+                .background(
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(isHovering ? type.color.opacity(0.1) : Color.clear)
+                )
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
-            .background(
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(isHovering ? type.color.opacity(0.1) : Color.clear)
-            )
-            .scaleEffect(isPressed ? 0.97 : 1.0)
         }
         .buttonStyle(.plain)
         .onHover { hovering in
@@ -346,7 +503,6 @@ struct PaletteBlockButton: View {
 // MARK: - Block Code Area (스택된 블록들)
 struct BlockCodeArea: View {
     @ObservedObject var viewModel: BlockEditorViewModel
-    @State private var draggedBlock: CodeBlock?
     
     var body: some View {
         VStack(spacing: 0) {
@@ -389,14 +545,14 @@ struct BlockCodeArea: View {
                     .padding(.vertical, 40)
                 } else {
                     LazyVStack(spacing: 2) {
-                        ForEach(Array(viewModel.blocks.enumerated()), id: \.element.id) { index, block in
+                        ForEach(viewModel.blocks.indices, id: \.self) { index in
                             BlockView(
-                                block: block,
+                                block: $viewModel.blocks[index],
                                 index: index,
                                 onRemove: { viewModel.removeBlock(at: index) }
                             )
                             .padding(.horizontal, 12)
-                            .padding(.leading, indentation(for: block, at: index))
+                            .padding(.leading, indentation(at: index))
                         }
                     }
                     .padding(.vertical, 12)
@@ -406,50 +562,57 @@ struct BlockCodeArea: View {
         }
     }
     
-    // 반복문 내부 들여쓰기 계산
-    private func indentation(for block: CodeBlock, at index: Int) -> CGFloat {
+    // 들여쓰기 계산
+    private func indentation(at index: Int) -> CGFloat {
         var level = 0
         for i in 0..<index {
-            if viewModel.blocks[i].type == .repeatStart {
+            let blockType = viewModel.blocks[i].type
+            if blockType.isBlockStart {
                 level += 1
-            } else if viewModel.blocks[i].type == .repeatEnd {
+            } else if blockType.isBlockEnd {
                 level = max(0, level - 1)
             }
         }
-        if block.type == .repeatEnd {
+        // 끝 블록은 한 단계 덜 들여쓰기
+        if viewModel.blocks[index].type.isBlockEnd {
             level = max(0, level - 1)
         }
-        return CGFloat(level) * 20
+        return CGFloat(level) * 24
     }
 }
 
 // MARK: - Complete Block Editor
 struct BlockEditor: View {
-    @StateObject var viewModel: BlockEditorViewModel
+    @ObservedObject var viewModel: BlockEditorViewModel
     let availableBlocks: [BlockType]
     let isRunning: Bool
     
     init(viewModel: BlockEditorViewModel, availableBlocks: [BlockType] = [.moveForward, .turnLeft, .collectGem, .toggleSwitch], isRunning: Bool = false) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        self.viewModel = viewModel
         self.availableBlocks = availableBlocks
         self.isRunning = isRunning
     }
     
     var body: some View {
-        HSplitView {
+        HStack(spacing: 0) {
             // Left: Block Palette
-            BlockPalette(availableBlocks: availableBlocks) { blockType in
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                    viewModel.addBlock(blockType)
+            ScrollView {
+                BlockPalette(availableBlocks: availableBlocks) { blockType in
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                        viewModel.addBlock(blockType)
+                    }
                 }
             }
-            .frame(minWidth: 160, idealWidth: 180, maxWidth: 220)
+            .frame(width: 180)
+            .background(Color(nsColor: .controlBackgroundColor))
             .disabled(isRunning)
             .opacity(isRunning ? 0.5 : 1)
             
+            Divider()
+            
             // Right: Code Area
             BlockCodeArea(viewModel: viewModel)
-                .frame(minWidth: 200)
+                .frame(maxWidth: .infinity)
                 .disabled(isRunning)
                 .opacity(isRunning ? 0.7 : 1)
         }

@@ -422,7 +422,7 @@ struct EpisodeGamePlayView: View {
     @StateObject private var world: WorldModel
     @StateObject private var executor: CommandExecutor
     @StateObject private var sceneManager: SceneManager
-    @StateObject private var blockViewModel = BlockEditorViewModel()
+    @StateObject private var blockProgram = BlockProgram()
     
     @State private var isRunning: Bool = false
     @State private var showSuccess: Bool = false
@@ -431,27 +431,51 @@ struct EpisodeGamePlayView: View {
     @State private var showHints: Bool = false
     
     // 에피소드에서 사용 가능한 블록 결정
-    var availableBlocks: [BlockType] {
-        var blocks: [BlockType] = [.moveForward, .turnLeft]
+    var availableKinds: [BlockKind] {
+        var kinds: [BlockKind] = [.moveForward, .turnLeft]
         
         // 새 명령어에 따라 추가
         if episode.newCommands.contains("collectGem()") || chapterManager.isEpisodeCompleted(episode.id) {
-            blocks.append(.collectGem)
+            kinds.append(.collectGem)
         }
         if episode.newCommands.contains("toggleSwitch()") {
-            blocks.append(.toggleSwitch)
+            kinds.append(.toggleSwitch)
         }
         if episode.newCommands.contains("turnRight()") {
-            blocks.append(.turnRight)
+            kinds.append(.turnRight)
         }
         
         // 이전 에피소드에서 배운 명령어도 포함
-        // (여기서는 단순화 - 실제로는 챕터 진행에 따라 결정)
-        if !blocks.contains(.collectGem) {
-            blocks.append(.collectGem)
+        if !kinds.contains(.collectGem) {
+            kinds.append(.collectGem)
         }
         
-        return blocks
+        // 챕터에 따라 제어문 블록 추가
+        // 챕터 2부터 반복문
+        if chapter.number >= 2 || episode.conceptsToLearn.contains("반복문") {
+            kinds.append(.repeatTimes)
+        }
+        
+        // 챕터 3부터 조건문
+        if chapter.number >= 3 || episode.conceptsToLearn.contains("조건문") {
+            kinds.append(contentsOf: [.ifThen, .ifElse])
+        }
+        
+        // 챕터 4부터 while
+        if chapter.number >= 4 || episode.conceptsToLearn.contains("while") {
+            kinds.append(.repeatWhile)
+        }
+        
+        // 테스트용: 모든 에피소드에서 제어문 사용 가능
+        // TODO: 나중에 제거
+        if !kinds.contains(.repeatTimes) {
+            kinds.append(.repeatTimes)
+        }
+        if !kinds.contains(.ifThen) {
+            kinds.append(contentsOf: [.ifThen, .ifElse])
+        }
+        
+        return kinds
     }
     
     init(episode: Episode, chapter: Chapter, chapterManager: ChapterManager, onComplete: @escaping () -> Void, onBack: @escaping () -> Void) {
@@ -552,10 +576,10 @@ struct EpisodeGamePlayView: View {
                 
                 Divider()
                 
-                // Block Editor
-                BlockEditor(
-                    viewModel: blockViewModel,
-                    availableBlocks: availableBlocks,
+                // Block Editor V2 (드래그앤드롭 지원)
+                BlockEditorV2(
+                    program: blockProgram,
+                    availableKinds: availableKinds,
                     isRunning: isRunning
                 )
                 
@@ -566,7 +590,7 @@ struct EpisodeGamePlayView: View {
                     Button {
                         world.reset()
                         sceneManager.resetCharacterPosition()
-                        blockViewModel.clear()
+                        blockProgram.clear()
                     } label: {
                         Label("초기화", systemImage: "arrow.counterclockwise")
                     }
@@ -575,8 +599,8 @@ struct EpisodeGamePlayView: View {
                     Spacer()
                     
                     // 블록 수 표시
-                    if !blockViewModel.blocks.isEmpty {
-                        Text("\(blockViewModel.blocks.count)개 블록")
+                    if !blockProgram.blocks.isEmpty {
+                        Text("\(countBlocks(blockProgram.blocks))개 블록")
                             .font(.system(size: 11))
                             .foregroundColor(.secondary)
                     }
@@ -590,7 +614,7 @@ struct EpisodeGamePlayView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(isRunning ? .orange : .accentColor)
-                    .disabled(isRunning || blockViewModel.blocks.isEmpty)
+                    .disabled(isRunning || blockProgram.blocks.isEmpty)
                 }
                 .padding()
                 .background(Color(nsColor: .windowBackgroundColor))
@@ -662,7 +686,7 @@ struct EpisodeGamePlayView: View {
         sceneManager.resetCharacterPosition()
         
         // 블록들을 코드로 변환
-        let code = blockViewModel.toCode()
+        let code = blockProgram.toCode()
         print("Generated code:\n\(code)")  // 디버그용
         
         executor.execute(code: code)
@@ -683,6 +707,16 @@ struct EpisodeGamePlayView: View {
                 }
             }
         }
+    }
+    
+    // 블록 수 (재귀적으로) 세기
+    private func countBlocks(_ blocks: [Block]) -> Int {
+        var count = blocks.count
+        for block in blocks {
+            count += countBlocks(block.children)
+            count += countBlocks(block.elseChildren)
+        }
+        return count
     }
 }
 

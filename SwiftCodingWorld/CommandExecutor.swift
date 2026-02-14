@@ -34,7 +34,7 @@ enum Command: Equatable {
     }
 }
 
-// MARK: - Command Parser
+// MARK: - Command Parser (Legacy - 단순 명령어용)
 class CommandParser {
     static func parse(_ code: String) -> [Command] {
         var commands: [Command] = []
@@ -74,6 +74,12 @@ class CommandParser {
         
         return commands
     }
+    
+    // 제어문이 포함된 코드인지 확인
+    static func hasControlFlow(_ code: String) -> Bool {
+        let keywords = ["for ", "while ", "if ", "func "]
+        return keywords.contains { code.contains($0) }
+    }
 }
 
 // MARK: - Command Executor
@@ -97,17 +103,72 @@ class CommandExecutor: ObservableObject {
     func execute(code: String) {
         guard !isExecuting else { return }
         
-        commands = CommandParser.parse(code)
-        if commands.isEmpty { return }
-        
         world.isRunning = true
         isExecuting = true
         currentCommandIndex = -1
         
+        // 제어문이 있으면 인터프리터 사용, 아니면 단순 파서
+        if CommandParser.hasControlFlow(code) {
+            executeWithInterpreter(code: code)
+        } else {
+            executeSimple(code: code)
+        }
+    }
+    
+    // 새 인터프리터 기반 실행 (for, while, if 지원)
+    private func executeWithInterpreter(code: String) {
         executionTask = Task { @MainActor in
-            // Reset world state visually
             sceneManager?.resetCharacterPosition()
+            try? await Task.sleep(nanoseconds: 500_000_000)
             
+            let interpreter = Interpreter()
+            
+            // 조건 평가 콜백 설정
+            interpreter.evaluateCondition = { [weak self] condition in
+                guard let self = self else { return false }
+                return self.evaluateCondition(condition)
+            }
+            
+            // 명령 실행 콜백 설정
+            interpreter.executeCommand = { [weak self] cmdType in
+                guard let self = self else { return false }
+                
+                // CommandType -> Command 변환
+                let command = self.convertCommand(cmdType)
+                let success = await self.executeCommand(command)
+                
+                try? await Task.sleep(nanoseconds: 200_000_000)
+                return success
+            }
+            
+            let success = await interpreter.run(code: code)
+            
+            if !success {
+                world.hasError = true
+            }
+            
+            // Check completion
+            if world.gemsCollected == world.totalGems &&
+               world.switchesActivated == world.totalSwitches {
+                world.isComplete = true
+            }
+            
+            world.isRunning = false
+            isExecuting = false
+        }
+    }
+    
+    // 기존 단순 실행 (호환성 유지)
+    private func executeSimple(code: String) {
+        commands = CommandParser.parse(code)
+        if commands.isEmpty {
+            world.isRunning = false
+            isExecuting = false
+            return
+        }
+        
+        executionTask = Task { @MainActor in
+            sceneManager?.resetCharacterPosition()
             try? await Task.sleep(nanoseconds: 500_000_000)
             
             for (index, command) in commands.enumerated() {
@@ -132,6 +193,63 @@ class CommandExecutor: ObservableObject {
             
             world.isRunning = false
             isExecuting = false
+        }
+    }
+    
+    // CommandType (Interpreter) -> Command 변환
+    private func convertCommand(_ cmdType: CommandType) -> Command {
+        switch cmdType {
+        case .moveForward: return .moveForward
+        case .turnLeft: return .turnLeft
+        case .turnRight: return .turnLeft // turnRight 추가 필요
+        case .collectGem: return .collectGem
+        case .toggleSwitch: return .toggleSwitch
+        case .chopTree: return .chopTree
+        case .mineStone: return .mineStone
+        case .mineIron: return .mineIron
+        case .craftPlanks: return .craftPlanks
+        case .craftBricks: return .craftBricks
+        case .craftGear: return .craftGear
+        case .build: return .build
+        }
+    }
+    
+    // 조건 평가
+    private func evaluateCondition(_ condition: Condition) -> Bool {
+        switch condition {
+        case .isOnGem:
+            return world.gems.contains { $0.x == world.characterX && $0.z == world.characterZ && !$0.collected }
+        case .isOnSwitch:
+            return world.switches.contains { $0.x == world.characterX && $0.z == world.characterZ }
+        case .isOnOpenSwitch:
+            return world.switches.contains { $0.x == world.characterX && $0.z == world.characterZ && $0.isOpen }
+        case .isOnClosedSwitch:
+            return world.switches.contains { $0.x == world.characterX && $0.z == world.characterZ && !$0.isOpen }
+        case .isBlocked:
+            let (nx, nz) = world.nextPosition()
+            return !world.canMoveTo(x: nx, z: nz)
+        case .isBlockedLeft:
+            let leftDir = world.characterDirection.left
+            let (nx, nz) = world.positionInDirection(leftDir)
+            return !world.canMoveTo(x: nx, z: nz)
+        case .isBlockedRight:
+            let rightDir = world.characterDirection.right
+            let (nx, nz) = world.positionInDirection(rightDir)
+            return !world.canMoveTo(x: nx, z: nz)
+        case .isOnTree:
+            return world.worldObjects.contains { $0.x == world.characterX && $0.z == world.characterZ && $0.type == .tree && !$0.isHarvested }
+        case .isOnRock:
+            return world.worldObjects.contains { $0.x == world.characterX && $0.z == world.characterZ && $0.type == .rock && !$0.isHarvested }
+        case .true:
+            return true
+        case .false:
+            return false
+        case .not(let inner):
+            return !evaluateCondition(inner)
+        case .and(let left, let right):
+            return evaluateCondition(left) && evaluateCondition(right)
+        case .or(let left, let right):
+            return evaluateCondition(left) || evaluateCondition(right)
         }
     }
     

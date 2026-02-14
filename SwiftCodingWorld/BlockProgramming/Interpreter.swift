@@ -20,12 +20,22 @@ indirect enum ASTNode {
 
 // MARK: - Command Types
 enum CommandType: String, CaseIterable {
+    // 동작
     case moveForward = "moveForward"
     case turnLeft = "turnLeft"
     case turnRight = "turnRight"
+    case turnAround = "turnAround"
     case jump = "jump"
+    // 상호작용
     case collectGem = "collectGem"
     case toggleSwitch = "toggleSwitch"
+    // 제어
+    case breakLoop = "break"
+    // 출력
+    case say = "say"
+    case wait = "wait"
+    case printMessage = "print"
+    // 자원 (레거시)
     case chopTree = "chopTree"
     case mineStone = "mineStone"
     case mineIron = "mineIron"

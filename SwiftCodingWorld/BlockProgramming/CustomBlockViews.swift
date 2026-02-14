@@ -288,9 +288,9 @@ struct EditCustomBlockSheet: View {
                     program: program,
                     availableBlocks: [
                         // 동작
-                        .moveForward, .turnLeft, .jump, .collectGem, .toggleSwitch,
+                        .moveForward, .turnLeft, .turnAround, .jump, .collectGem, .toggleSwitch,
                         // 제어
-                        .repeatTimes, .repeatWhile, .ifThen, .ifElse
+                        .repeatTimes, .repeatWhile, .repeatForever, .ifThen, .ifElse, .breakLoop, .setVariable, .changeVariable, .say, .wait
                     ],
                     isRunning: false
                 )
@@ -458,9 +458,9 @@ struct CreateCustomBlockSheet: View {
                     program: program,
                     availableBlocks: [
                         // 동작
-                        .moveForward, .turnLeft, .jump, .collectGem, .toggleSwitch,
+                        .moveForward, .turnLeft, .turnAround, .jump, .collectGem, .toggleSwitch,
                         // 제어
-                        .repeatTimes, .repeatWhile, .ifThen, .ifElse
+                        .repeatTimes, .repeatWhile, .repeatForever, .ifThen, .ifElse, .breakLoop, .setVariable, .changeVariable, .say, .wait
                     ],
                     isRunning: false
                 )
@@ -590,9 +590,9 @@ struct CustomBlockDetailView: View {
                     program: program,
                     availableBlocks: [
                         // 동작
-                        .moveForward, .turnLeft, .jump, .collectGem, .toggleSwitch,
+                        .moveForward, .turnLeft, .turnAround, .jump, .collectGem, .toggleSwitch,
                         // 제어
-                        .repeatTimes, .repeatWhile, .ifThen, .ifElse
+                        .repeatTimes, .repeatWhile, .repeatForever, .ifThen, .ifElse, .breakLoop, .setVariable, .changeVariable, .say, .wait
                     ],
                     isRunning: false
                 )

@@ -131,7 +131,14 @@ struct CommandBlockView: View {
         case .callFunction:
             return "\(block.functionName)()"
         case .setVariable:
-            return "\(block.variableName) ="
+            return "\(block.variableName) ←"
+        case .changeVariable:
+            let sign = block.variableValue >= 0 ? "+" : ""
+            return "\(block.variableName) \(sign)"
+        case .randomNumber:
+            return "무작위 (1~"
+        case .say:
+            return "말하기:"
         case .wait:
             return "기다리기"
         case .printMessage:
@@ -148,6 +155,21 @@ struct CommandBlockView: View {
             TextField("값", value: $block.variableValue, format: .number)
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 50)
+        case .changeVariable:
+            TextField("±", value: $block.variableValue, format: .number)
+                .textFieldStyle(.roundedBorder)
+                .frame(width: 50)
+        case .randomNumber:
+            TextField("최대", value: $block.repeatCount, format: .number)
+                .textFieldStyle(.roundedBorder)
+                .frame(width: 40)
+            Text(")")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(.white)
+        case .say, .printMessage:
+            TextField("메시지", text: $block.message)
+                .textFieldStyle(.roundedBorder)
+                .frame(width: 100)
         case .wait:
             TextField("초", value: $block.waitSeconds, format: .number)
                 .textFieldStyle(.roundedBorder)
@@ -155,10 +177,6 @@ struct CommandBlockView: View {
             Text("초")
                 .font(.system(size: 11))
                 .foregroundColor(.white.opacity(0.8))
-        case .printMessage:
-            TextField("메시지", text: $block.message)
-                .textFieldStyle(.roundedBorder)
-                .frame(width: 100)
         default:
             EmptyView()
         }

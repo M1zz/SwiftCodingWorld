@@ -4,13 +4,19 @@ import Combine
 
 // MARK: - Command Types
 enum Command: Equatable {
+    // 동작
     case moveForward
     case turnLeft
     case turnRight
+    case turnAround
     case jump
+    // 상호작용
     case collectGem
     case toggleSwitch
-    // 자원 명령어
+    // 출력
+    case say(String)
+    case wait(Double)
+    // 자원 명령어 (레거시)
     case chopTree
     case mineStone
     case mineIron
@@ -24,9 +30,12 @@ enum Command: Equatable {
         case .moveForward: return "moveForward()"
         case .turnLeft: return "turnLeft()"
         case .turnRight: return "turnRight()"
+        case .turnAround: return "turnAround()"
         case .jump: return "jump()"
         case .collectGem: return "collectGem()"
         case .toggleSwitch: return "toggleSwitch()"
+        case .say(let msg): return "say(\"\(msg)\")"
+        case .wait(let sec): return "wait(\(sec))"
         case .chopTree: return "chopTree()"
         case .mineStone: return "mineStone()"
         case .mineIron: return "mineIron()"
@@ -51,6 +60,8 @@ class CommandParser {
             // 기본 명령어
             if trimmed.contains("moveForward") {
                 commands.append(.moveForward)
+            } else if trimmed.contains("turnAround") {
+                commands.append(.turnAround)
             } else if trimmed.contains("turnLeft") {
                 commands.append(.turnLeft)
             } else if trimmed.contains("turnRight") {
@@ -210,9 +221,14 @@ class CommandExecutor: ObservableObject {
         case .moveForward: return .moveForward
         case .turnLeft: return .turnLeft
         case .turnRight: return .turnRight
+        case .turnAround: return .turnAround
         case .jump: return .jump
         case .collectGem: return .collectGem
         case .toggleSwitch: return .toggleSwitch
+        case .breakLoop: return .moveForward // break는 인터프리터에서 처리
+        case .say: return .say("")
+        case .wait: return .wait(1.0)
+        case .printMessage: return .say("")
         case .chopTree: return .chopTree
         case .mineStone: return .mineStone
         case .mineIron: return .mineIron
@@ -277,12 +293,18 @@ class CommandExecutor: ObservableObject {
             return await executeTurnLeft()
         case .turnRight:
             return await executeTurnRight()
+        case .turnAround:
+            return await executeTurnAround()
         case .jump:
             return await executeJump()
         case .collectGem:
             return await executeCollectGem()
         case .toggleSwitch:
             return await executeToggleSwitch()
+        case .say(let message):
+            return await executeSay(message: message)
+        case .wait(let seconds):
+            return await executeWait(seconds: seconds)
         // 자원 명령어
         case .chopTree:
             return await executeChopTree()
@@ -351,6 +373,29 @@ class CommandExecutor: ObservableObject {
         
         // 점프 애니메이션 (일단 일반 이동으로 대체)
         await sceneManager?.animateMove(toX: nnx, toZ: nnz)
+        return true
+    }
+    
+    @MainActor
+    private func executeTurnAround() async -> Bool {
+        // 180도 회전 (뒤돌기)
+        world.characterDirection = world.characterDirection.left.left
+        await sceneManager?.animateTurn(to: world.characterDirection)
+        return true
+    }
+    
+    @MainActor
+    private func executeSay(message: String) async -> Bool {
+        // 캐릭터 말풍선 (콘솔 출력으로 대체)
+        print("💬 Byte: \(message)")
+        // TODO: 씬에 말풍선 UI 추가
+        return true
+    }
+    
+    @MainActor
+    private func executeWait(seconds: Double) async -> Bool {
+        // 지정된 시간 대기
+        try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
         return true
     }
     

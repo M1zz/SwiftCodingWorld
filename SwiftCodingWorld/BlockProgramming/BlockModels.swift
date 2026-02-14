@@ -2,48 +2,64 @@ import SwiftUI
 
 // MARK: - Block Kind (명령어 종류)
 enum BlockKind: String, CaseIterable, Codable {
-    // 기본 동작
-    case moveForward
-    case turnLeft
-    case turnRight
+    // 기본 동작 (Movement)
+    case moveForward      // 앞으로 이동
+    case turnLeft         // 왼쪽으로 90도 회전
+    case turnRight        // 오른쪽으로 90도 회전
+    case turnAround       // 180도 회전 (뒤돌기)
     case jump             // 점프 (장애물 넘기)
-    case collectGem
-    case toggleSwitch
     
-    // 제어 흐름
-    case repeatTimes      // for i in 1...n
-    case repeatWhile      // while condition
-    case ifThen           // if condition
-    case ifElse           // if-else
+    // 상호작용 (Interaction)
+    case collectGem       // 보석 줍기
+    case toggleSwitch     // 스위치 누르기
     
-    // 함수
+    // 제어 흐름 (Control Flow)
+    case repeatTimes      // for i in 1...n (n번 반복)
+    case repeatWhile      // while condition (조건 동안 반복)
+    case repeatForever    // 무한 반복 (교육용)
+    case ifThen           // if condition (조건문)
+    case ifElse           // if-else (조건문 + 아니면)
+    case breakLoop        // break (반복 중단)
+    
+    // 함수 (Functions)
     case defineFunction   // 함수 정의
     case callFunction     // 함수 호출
     
-    // 변수
-    case setVariable      // 변수 설정
+    // 변수 (Variables)
+    case setVariable      // 변수 설정 (=)
+    case changeVariable   // 변수 변경 (+= / -=)
     
-    // 기타
-    case wait             // 대기
-    case printMessage     // 메시지 출력
+    // 연산 (Operators)
+    case randomNumber     // 랜덤 숫자 (1~n)
+    
+    // 출력/디버깅 (Output)
+    case say              // 캐릭터 말풍선
+    case wait             // 대기 (n초)
+    case printMessage     // 콘솔 출력 (디버깅)
     
     var displayName: String {
         switch self {
         case .moveForward: return "앞으로 가기"
         case .turnLeft: return "왼쪽으로 돌기"
         case .turnRight: return "오른쪽으로 돌기"
+        case .turnAround: return "뒤돌기"
         case .jump: return "점프"
         case .collectGem: return "보석 줍기"
         case .toggleSwitch: return "스위치 누르기"
         case .repeatTimes: return "반복"
         case .repeatWhile: return "~하는 동안"
+        case .repeatForever: return "계속 반복"
         case .ifThen: return "만약 ~라면"
-        case .ifElse: return "만약 ~라면 / 아니면"
+        case .ifElse: return "만약 / 아니면"
+        case .breakLoop: return "반복 중단"
         case .defineFunction: return "함수 정의"
         case .callFunction: return "함수 호출"
-        case .setVariable: return "변수 설정"
+        case .setVariable: return "변수 ← 값"
+        case .changeVariable: return "변수 바꾸기"
+        case .randomNumber: return "무작위 수"
+        case .say: return "말하기"
         case .wait: return "기다리기"
-        case .printMessage: return "메시지 출력"
+        case .printMessage: return "출력하기"
         }
     }
     
@@ -52,16 +68,22 @@ enum BlockKind: String, CaseIterable, Codable {
         case .moveForward: return "arrow.up"
         case .turnLeft: return "arrow.turn.up.left"
         case .turnRight: return "arrow.turn.up.right"
+        case .turnAround: return "arrow.uturn.down"
         case .jump: return "figure.jumprope"
         case .collectGem: return "diamond.fill"
         case .toggleSwitch: return "switch.2"
         case .repeatTimes: return "repeat"
         case .repeatWhile: return "repeat"
+        case .repeatForever: return "infinity"
         case .ifThen: return "questionmark.diamond"
         case .ifElse: return "arrow.triangle.branch"
+        case .breakLoop: return "stop.circle"
         case .defineFunction: return "function"
-        case .callFunction: return "arrow.right.circle"
+        case .callFunction: return "play.circle"
         case .setVariable: return "equal.circle"
+        case .changeVariable: return "plusminus.circle"
+        case .randomNumber: return "dice"
+        case .say: return "bubble.left.fill"
         case .wait: return "clock"
         case .printMessage: return "text.bubble"
         }
@@ -69,15 +91,25 @@ enum BlockKind: String, CaseIterable, Codable {
     
     var color: Color {
         switch self {
+        // 동작 - 파란 계열
         case .moveForward: return .blue
-        case .turnLeft, .turnRight: return .cyan
-        case .jump: return .orange
+        case .turnLeft, .turnRight, .turnAround: return .cyan
+        case .jump: return Color(red: 0.3, green: 0.5, blue: 0.9)
+        // 상호작용 - 초록/빨강
         case .collectGem: return .red
         case .toggleSwitch: return .green
-        case .repeatTimes, .repeatWhile: return .orange
+        // 제어 - 주황 계열
+        case .repeatTimes, .repeatWhile, .repeatForever: return .orange
         case .ifThen, .ifElse: return .purple
+        case .breakLoop: return Color(red: 0.8, green: 0.4, blue: 0.2)
+        // 함수 - 분홍
         case .defineFunction, .callFunction: return .pink
-        case .setVariable: return .indigo
+        // 변수 - 남색
+        case .setVariable, .changeVariable: return .indigo
+        // 연산 - 연두
+        case .randomNumber: return Color(red: 0.4, green: 0.7, blue: 0.2)
+        // 출력 - 민트
+        case .say: return .teal
         case .wait: return .yellow
         case .printMessage: return .mint
         }
@@ -85,7 +117,7 @@ enum BlockKind: String, CaseIterable, Codable {
     
     var isControl: Bool {
         switch self {
-        case .repeatTimes, .repeatWhile, .ifThen, .ifElse, .defineFunction:
+        case .repeatTimes, .repeatWhile, .repeatForever, .ifThen, .ifElse, .defineFunction:
             return true
         default:
             return false
@@ -98,15 +130,17 @@ enum BlockKind: String, CaseIterable, Codable {
     
     var category: BlockCategory {
         switch self {
-        case .moveForward, .turnLeft, .turnRight, .jump, .collectGem, .toggleSwitch:
+        case .moveForward, .turnLeft, .turnRight, .turnAround, .jump:
             return .action
-        case .repeatTimes, .repeatWhile, .ifThen, .ifElse:
+        case .collectGem, .toggleSwitch:
+            return .action
+        case .repeatTimes, .repeatWhile, .repeatForever, .ifThen, .ifElse, .breakLoop:
             return .control
         case .defineFunction, .callFunction:
             return .function
-        case .setVariable:
+        case .setVariable, .changeVariable, .randomNumber:
             return .variable
-        case .wait, .printMessage:
+        case .say, .wait, .printMessage:
             return .utility
         }
     }
@@ -318,10 +352,28 @@ class CommandBlock: Identifiable, ObservableObject, Equatable {
             }
             code += "\(pad)}"
             return code
+        case .turnAround:
+            return "\(pad)turnAround()"
+        case .repeatForever:
+            var code = "\(pad)while true {\n"
+            for child in children {
+                code += child.toCode(indent: indent + 1) + "\n"
+            }
+            code += "\(pad)}"
+            return code
+        case .breakLoop:
+            return "\(pad)break"
         case .callFunction:
             return "\(pad)\(functionName)()"
         case .setVariable:
             return "\(pad)var \(variableName) = \(variableValue)"
+        case .changeVariable:
+            let sign = variableValue >= 0 ? "+" : ""
+            return "\(pad)\(variableName) \(sign)= \(variableValue)"
+        case .randomNumber:
+            return "\(pad)Int.random(in: 1...\(repeatCount))"
+        case .say:
+            return "\(pad)say(\"\(message)\")"
         case .wait:
             return "\(pad)wait(\(waitSeconds))"
         case .printMessage:

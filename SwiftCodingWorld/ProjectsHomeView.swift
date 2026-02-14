@@ -3,9 +3,10 @@ import SwiftUI
 struct ProjectsHomeView: View {
     @State private var selectedProject: Project?
     @State private var projects = Project.allProjects
+    @State private var columnVisibility: NavigationSplitViewVisibility = .all
 
     var body: some View {
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columnVisibility) {
             // Sidebar - Project List
             List(selection: $selectedProject) {
                 ForEach(ProjectCategory.allCases, id: \.self) { category in
@@ -20,6 +21,21 @@ struct ProjectsHomeView: View {
             }
             .navigationTitle("Swift Playground")
             .navigationSplitViewColumnWidth(min: 250, ideal: 300, max: 400)
+            .toolbar {
+                ToolbarItem(placement: .navigation) {
+                    Button(action: {
+                        withAnimation {
+                            if columnVisibility == .all {
+                                columnVisibility = .detailOnly
+                            } else {
+                                columnVisibility = .all
+                            }
+                        }
+                    }) {
+                        Image(systemName: "sidebar.left")
+                    }
+                }
+            }
         } detail: {
             if let project = selectedProject {
                 ProjectDetailView(project: project)

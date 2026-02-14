@@ -4,7 +4,7 @@ import SwiftUI
 struct SwiftCodingWorldApp: App {
     var body: some Scene {
         WindowGroup {
-            ProjectsHomeView()
+            MainView()
                 .frame(minWidth: 1200, minHeight: 700)
         }
         .windowStyle(.titleBar)

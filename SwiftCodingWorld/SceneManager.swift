@@ -20,15 +20,16 @@ class SceneManager: ObservableObject {
         setupScene()
     }
     
-    // MARK: - Scene Setup
+    // MARK: - Scene Setup (CodeRuins 세계관)
     private func setupScene() {
-        // Background color
-        scene.background.contents = NSColor(red: 0.75, green: 0.88, blue: 0.95, alpha: 1.0)
+        // 고대 유적 하늘 - 새벽녘의 신비로운 색감
+        setupSkyGradient()
         
-        // Fog for depth
-        scene.fogStartDistance = 15
-        scene.fogEndDistance = 30
-        scene.fogColor = NSColor(red: 0.75, green: 0.88, blue: 0.95, alpha: 1.0)
+        // 안개 - 신비로운 분위기
+        scene.fogStartDistance = 10
+        scene.fogEndDistance = 25
+        scene.fogColor = NSColor(red: 0.4, green: 0.5, blue: 0.55, alpha: 1.0)
+        scene.fogDensityExponent = 1.5
         
         setupCamera()
         setupLighting()
@@ -38,6 +39,34 @@ class SceneManager: ObservableObject {
         setupSwitches()
         setupCharacter()
         setupFloatingIslands()
+        setupTrees()
+        setupGrassBlades()
+        setupRocks()
+        setupFlowers()
+        setupMushrooms()
+        setupCrystals()
+        setupWaterPlants()
+        setupAncientRunes()
+        setupParticles()
+    }
+    
+    // MARK: - Sky (CodeRuins)
+    private func setupSkyGradient() {
+        let skySize: CGFloat = 512
+        let skyImage = NSImage(size: NSSize(width: skySize, height: skySize))
+        
+        skyImage.lockFocus()
+        // 새벽녘 하늘 그라데이션 - 청록/금색/보라
+        let gradient = NSGradient(colors: [
+            NSColor(red: 0.15, green: 0.2, blue: 0.35, alpha: 1.0),   // 상단: 깊은 남색
+            NSColor(red: 0.25, green: 0.4, blue: 0.5, alpha: 1.0),   // 중상단: 청록
+            NSColor(red: 0.5, green: 0.45, blue: 0.4, alpha: 1.0),   // 중간: 따뜻한 회색
+            NSColor(red: 0.7, green: 0.55, blue: 0.4, alpha: 1.0),   // 하단: 새벽 금빛
+        ])
+        gradient?.draw(in: NSRect(origin: .zero, size: NSSize(width: skySize, height: skySize)), angle: 90)
+        skyImage.unlockFocus()
+        
+        scene.background.contents = skyImage
     }
     
     // MARK: - Camera
@@ -45,65 +74,129 @@ class SceneManager: ObservableObject {
         let cameraNode = SCNNode()
         cameraNode.camera = SCNCamera()
         cameraNode.camera?.usesOrthographicProjection = true
-        cameraNode.camera?.orthographicScale = 4.5
+        cameraNode.camera?.orthographicScale = 4.0
         cameraNode.camera?.zNear = 0.1
         cameraNode.camera?.zFar = 100
         
-        // Isometric angle
+        // 더 위에서 내려다보는 각도 (수평선 아래로 안 보이게)
         let distance: Float = 12.0
-        cameraNode.position = SCNVector3(distance * 0.7, distance * 0.8, distance * 0.7)
-        cameraNode.look(at: SCNVector3(Float(world.width) / 2.0, 0, Float(world.depth) / 2.0))
+        cameraNode.position = SCNVector3(distance * 0.5, distance * 1.2, distance * 0.5)
+        cameraNode.look(at: SCNVector3(Float(world.width) / 2.0, 0.3, Float(world.depth) / 2.0))
         
         scene.rootNode.addChildNode(cameraNode)
     }
     
-    // MARK: - Lighting
+    // MARK: - Lighting (고대 유적 분위기)
     private func setupLighting() {
-        // Main directional light (sun)
+        // 메인 라이트 - 새벽 햇살 (따뜻한 금빛)
         let sunNode = SCNNode()
         sunNode.light = SCNLight()
         sunNode.light?.type = .directional
-        sunNode.light?.color = NSColor(white: 1.0, alpha: 1.0)
-        sunNode.light?.intensity = 1000
+        sunNode.light?.color = NSColor(red: 1.0, green: 0.9, blue: 0.7, alpha: 1.0)
+        sunNode.light?.intensity = 800
+        sunNode.light?.temperature = 4500 // 따뜻한 톤
         sunNode.light?.castsShadow = true
-        sunNode.light?.shadowMapSize = CGSize(width: 2048, height: 2048)
+        sunNode.light?.shadowMapSize = CGSize(width: 4096, height: 4096)
         sunNode.light?.shadowMode = .deferred
-        sunNode.light?.shadowSampleCount = 8
-        sunNode.light?.shadowRadius = 3
-        sunNode.light?.shadowColor = NSColor(white: 0, alpha: 0.3)
-        sunNode.eulerAngles = SCNVector3(-Float.pi / 3, Float.pi / 4, 0)
+        sunNode.light?.shadowSampleCount = 16
+        sunNode.light?.shadowRadius = 4
+        sunNode.light?.shadowColor = NSColor(red: 0.1, green: 0.15, blue: 0.2, alpha: 0.5)
+        sunNode.eulerAngles = SCNVector3(-Float.pi / 4, Float.pi / 5, 0)
         scene.rootNode.addChildNode(sunNode)
         
-        // Ambient light
+        // 앰비언트 - 청록빛 (고대 회로의 잔광)
         let ambientNode = SCNNode()
         ambientNode.light = SCNLight()
         ambientNode.light?.type = .ambient
-        ambientNode.light?.color = NSColor(red: 0.5, green: 0.55, blue: 0.65, alpha: 1.0)
-        ambientNode.light?.intensity = 500
+        ambientNode.light?.color = NSColor(red: 0.3, green: 0.45, blue: 0.5, alpha: 1.0)
+        ambientNode.light?.intensity = 400
         scene.rootNode.addChildNode(ambientNode)
         
-        // Fill light
+        // 필 라이트 - 신비로운 청록빛 (반대편에서)
         let fillNode = SCNNode()
         fillNode.light = SCNLight()
         fillNode.light?.type = .directional
-        fillNode.light?.color = NSColor(red: 0.6, green: 0.7, blue: 0.9, alpha: 1.0)
-        fillNode.light?.intensity = 300
-        fillNode.eulerAngles = SCNVector3(-Float.pi / 6, -Float.pi / 3, 0)
+        fillNode.light?.color = NSColor(red: 0.4, green: 0.7, blue: 0.8, alpha: 1.0)
+        fillNode.light?.intensity = 250
+        fillNode.eulerAngles = SCNVector3(-Float.pi / 6, -Float.pi / 2, 0)
         scene.rootNode.addChildNode(fillNode)
+        
+        // 림 라이트 - 금빛 가장자리 (신성한 느낌)
+        let rimNode = SCNNode()
+        rimNode.light = SCNLight()
+        rimNode.light?.type = .directional
+        rimNode.light?.color = NSColor(red: 1.0, green: 0.85, blue: 0.5, alpha: 1.0)
+        rimNode.light?.intensity = 150
+        rimNode.eulerAngles = SCNVector3(Float.pi / 5, Float.pi, 0)
+        scene.rootNode.addChildNode(rimNode)
     }
     
-    // MARK: - Water
+    // MARK: - Water (고대 마법의 물)
     private func setupWater() {
         let waterGeometry = SCNPlane(width: 30, height: 30)
+        waterGeometry.widthSegmentCount = 48
+        waterGeometry.heightSegmentCount = 48
+        
         let waterMaterial = SCNMaterial()
-        waterMaterial.diffuse.contents = NSColor(red: 0.15, green: 0.45, blue: 0.75, alpha: 0.85)
-        waterMaterial.transparency = 0.85
+        waterMaterial.diffuse.contents = NSColor(red: 0.1, green: 0.3, blue: 0.35, alpha: 1.0)
+        waterMaterial.specular.contents = NSColor(red: 0.8, green: 0.9, blue: 0.95, alpha: 1.0)
+        waterMaterial.shininess = 0.95
+        waterMaterial.transparency = 0.7
         waterMaterial.isDoubleSided = true
+        waterMaterial.writesToDepthBuffer = true
+        waterMaterial.readsFromDepthBuffer = true
+        waterMaterial.blendMode = .alpha
+        waterMaterial.lightingModel = .physicallyBased
+        waterMaterial.metalness.contents = 0.15
+        waterMaterial.roughness.contents = 0.15
+        
+        // 고대 마법의 물 - 청록빛 + 신비로운 빛
+        waterMaterial.shaderModifiers = [
+            .geometry: """
+                float2 uv = _geometry.texcoords[0];
+                float time = scn_frame.time;
+                
+                // 느린 파도 (고요하지만 살아있는 느낌)
+                float wave1 = sin(uv.x * 6.0 + time * 1.2) * 0.02;
+                float wave2 = sin(uv.y * 5.0 + time * 1.0) * 0.015;
+                float wave3 = sin((uv.x + uv.y) * 4.0 + time * 0.8) * 0.01;
+                
+                _geometry.position.y += wave1 + wave2 + wave3;
+                
+                float dx = cos(uv.x * 6.0 + time * 1.2) * 0.12;
+                float dz = cos(uv.y * 5.0 + time * 1.0) * 0.09;
+                _geometry.normal = normalize(float3(-dx, 1.0, -dz));
+            """,
+            
+            .surface: """
+                float time = scn_frame.time;
+                float2 uv = _surface.diffuseTexcoord;
+                
+                float3 viewDir = normalize(_surface.view);
+                float fresnel = pow(1.0 - saturate(dot(_surface.normal, viewDir)), 3.0);
+                
+                // 고대 물 색상 (깊은 청록)
+                float3 deepColor = float3(0.02, 0.12, 0.18);
+                float3 shallowColor = float3(0.1, 0.35, 0.4);
+                float3 glowColor = float3(0.2, 0.7, 0.65); // 마법의 청록빛
+                
+                float3 waterColor = mix(deepColor, shallowColor, fresnel * 0.6 + 0.2);
+                
+                float spec = pow(saturate(dot(_surface.normal, normalize(float3(0.3, 0.8, 0.4) + viewDir))), 64.0);
+                
+                _surface.diffuse.rgb = waterColor;
+                _surface.emission.rgb = glowColor * fresnel * 0.2;
+                _surface.transparent = float4(0.0, 0.0, 0.0, mix(0.35, 0.2, fresnel));
+            """
+        ]
+        
         waterGeometry.materials = [waterMaterial]
         
         let waterNode = SCNNode(geometry: waterGeometry)
         waterNode.eulerAngles.x = -.pi / 2
         waterNode.position = SCNVector3(Float(world.width) / 2.0, waterLevel, Float(world.depth) / 2.0)
+        waterNode.castsShadow = false
+        waterNode.renderingOrder = 100
         scene.rootNode.addChildNode(waterNode)
     }
     
@@ -112,36 +205,134 @@ class SceneManager: ObservableObject {
         for z in 0..<world.depth {
             for x in 0..<world.width {
                 guard world.tiles[z][x] != .empty else { continue }
-                createTile(x: x, z: z, height: world.heights[z][x])
+                
+                // 기존 TileType을 새 Tile로 변환
+                let tile = Tile.from(legacy: world.tiles[z][x])
+                createTile(x: x, z: z, height: world.heights[z][x], tile: tile)
+            }
+        }
+        
+        // 섬 가장자리 경사면 추가
+        setupIslandEdges()
+    }
+    
+    // MARK: - 섬 가장자리 (부드럽게 물로 이어짐)
+    private func setupIslandEdges() {
+        for z in 0..<world.depth {
+            for x in 0..<world.width {
+                guard world.tiles[z][x] != .empty else { continue }
+                
+                // 각 방향으로 빈 공간이 있는지 확인하고 경사면 추가
+                let neighbors: [(dx: Int, dz: Int, rotY: CGFloat)] = [
+                    (0, -1, 0),           // North
+                    (1, 0, CGFloat.pi / 2),   // East
+                    (0, 1, CGFloat.pi),       // South
+                    (-1, 0, -CGFloat.pi / 2)  // West
+                ]
+                
+                for (dx, dz, rotY) in neighbors {
+                    let nx = x + dx
+                    let nz = z + dz
+                    
+                    // 범위 밖이거나 빈 공간이면 경사면 추가
+                    let isEmpty = nx < 0 || nx >= world.width || nz < 0 || nz >= world.depth || world.tiles[nz][nx] == .empty
+                    
+                    if isEmpty {
+                        createIslandSlope(x: x, z: z, rotation: rotY, direction: (dx, dz))
+                    }
+                }
             }
         }
     }
     
-    private func createTile(x: Int, z: Int, height: Int) {
-        let baseHeight = tileHeight + Float(height) * tileHeight
+    private func createIslandSlope(x: Int, z: Int, rotation: CGFloat, direction: (Int, Int)) {
+        // 경사면 위치 (타일 가장자리)
+        let slopeWidth: CGFloat = 0.45
+        let slopeHeight: CGFloat = CGFloat(tileHeight) + 0.25
+        let slopeDepth: CGFloat = 0.35
+        
+        // 삼각형 경사면 생성 (직접 geometry로)
+        let vertices: [SCNVector3] = [
+            // 위쪽 (타일과 맞닿는 부분)
+            SCNVector3(-slopeWidth, slopeHeight / 2, 0),
+            SCNVector3(slopeWidth, slopeHeight / 2, 0),
+            // 아래쪽 (물쪽으로 내려가는 부분)
+            SCNVector3(-slopeWidth, -slopeHeight / 2, slopeDepth),
+            SCNVector3(slopeWidth, -slopeHeight / 2, slopeDepth),
+        ]
+        
+        let indices: [Int32] = [
+            0, 2, 1,  // 상단 삼각형 1
+            1, 2, 3,  // 상단 삼각형 2
+        ]
+        
+        let vertexSource = SCNGeometrySource(vertices: vertices)
+        let indexData = Data(bytes: indices, count: indices.count * MemoryLayout<Int32>.size)
+        let element = SCNGeometryElement(data: indexData, primitiveType: .triangles, primitiveCount: 2, bytesPerIndex: MemoryLayout<Int32>.size)
+        
+        let slopeGeometry = SCNGeometry(sources: [vertexSource], elements: [element])
+        
+        // 경사면 재질 (흙 + 잔디)
+        let slopeMaterial = SCNMaterial()
+        slopeMaterial.diffuse.contents = NSColor(red: 0.42, green: 0.38, blue: 0.28, alpha: 1.0)
+        slopeMaterial.roughness.contents = 0.9
+        slopeMaterial.isDoubleSided = true
+        slopeGeometry.materials = [slopeMaterial]
+        
+        let slopeNode = SCNNode(geometry: slopeGeometry)
+        
+        // 위치 계산 (타일 가장자리)
+        let offsetX = Float(direction.0) * tileSize * 0.48
+        let offsetZ = Float(direction.1) * tileSize * 0.48
+        slopeNode.position = worldPosition(x: x, z: z, y: 0)
+        slopeNode.position.x += CGFloat(offsetX)
+        slopeNode.position.z += CGFloat(offsetZ)
+        slopeNode.position.y = CGFloat(waterLevel) + 0.1
+        slopeNode.eulerAngles.y = rotation
+        
+        scene.rootNode.addChildNode(slopeNode)
+        
+        // 흙 기둥 (타일 아래에서 물까지)
+        let pillarHeight = Float(tileHeight) + 0.3 - waterLevel
+        let pillar = SCNBox(width: slopeWidth * 1.8, height: CGFloat(pillarHeight), length: 0.2, chamferRadius: 0.02)
+        let pillarMaterial = SCNMaterial()
+        pillarMaterial.diffuse.contents = NSColor(red: 0.38, green: 0.3, blue: 0.22, alpha: 1.0)
+        pillarMaterial.roughness.contents = 0.95
+        pillar.materials = [pillarMaterial]
+        
+        let pillarNode = SCNNode(geometry: pillar)
+        pillarNode.position = worldPosition(x: x, z: z, y: waterLevel + pillarHeight / 2 - 0.1)
+        pillarNode.position.x += CGFloat(offsetX) * 1.1
+        pillarNode.position.z += CGFloat(offsetZ) * 1.1
+        pillarNode.eulerAngles.y = rotation
+        
+        scene.rootNode.addChildNode(pillarNode)
+    }
+    
+    private func createTile(x: Int, z: Int, height: Int, tile: Tile) {
+        let baseHeightF = tileHeight + Float(height) * tileHeight
+        let baseHeight = CGFloat(baseHeightF)
         
         // Main tile block
         let box = SCNBox(width: CGFloat(tileSize * 0.95),
-                        height: CGFloat(baseHeight),
+                        height: baseHeight,
                         length: CGFloat(tileSize * 0.95),
                         chamferRadius: 0.02)
         
-        // Tile materials - sandstone look
-        let topMaterial = SCNMaterial()
-        topMaterial.diffuse.contents = NSColor(red: 0.85, green: 0.78, blue: 0.65, alpha: 1.0)
-        topMaterial.roughness.contents = 0.8
+        // GroundType에 따른 상단 재질
+        let topMaterial = createGroundMaterial(for: tile.ground)
         
         let sideMaterial = SCNMaterial()
-        sideMaterial.diffuse.contents = NSColor(red: 0.72, green: 0.62, blue: 0.48, alpha: 1.0)
+        sideMaterial.diffuse.contents = NSColor(red: 0.55, green: 0.45, blue: 0.32, alpha: 1.0)
         sideMaterial.roughness.contents = 0.9
         
         let bottomMaterial = SCNMaterial()
-        bottomMaterial.diffuse.contents = NSColor(red: 0.55, green: 0.45, blue: 0.35, alpha: 1.0)
+        bottomMaterial.diffuse.contents = NSColor(red: 0.45, green: 0.35, blue: 0.25, alpha: 1.0)
         
         box.materials = [sideMaterial, sideMaterial, sideMaterial, sideMaterial, topMaterial, bottomMaterial]
         
         let tileNode = SCNNode(geometry: box)
-        tileNode.position = worldPosition(x: x, z: z, y: baseHeight / 2 - 0.05)
+        tileNode.position = worldPosition(x: x, z: z, y: baseHeightF / 2 - 0.05)
         tileNode.castsShadow = true
         
         // Add subtle edge detail
@@ -150,28 +341,108 @@ class SceneManager: ObservableObject {
                             length: CGFloat(tileSize * 0.97),
                             chamferRadius: 0.01)
         let edgeMaterial = SCNMaterial()
-        edgeMaterial.diffuse.contents = NSColor(red: 0.9, green: 0.85, blue: 0.72, alpha: 1.0)
+        edgeMaterial.diffuse.contents = NSColor(red: 0.85, green: 0.8, blue: 0.7, alpha: 1.0)
         edgeBox.materials = [edgeMaterial]
         
         let edgeNode = SCNNode(geometry: edgeBox)
         edgeNode.position = SCNVector3(0, baseHeight / 2 + 0.01, 0)
         tileNode.addChildNode(edgeNode)
         
-        // Earth/dirt below
-        let dirtHeight: Float = 0.6
+        // Earth/dirt below (물 위까지만)
+        let dirtHeightF: Float = max(0.1, baseHeightF - 0.1 - waterLevel)
+        let dirtHeight = CGFloat(dirtHeightF)
         let dirtBox = SCNBox(width: CGFloat(tileSize * 0.92),
-                            height: CGFloat(dirtHeight),
+                            height: dirtHeight,
                             length: CGFloat(tileSize * 0.92),
-                            chamferRadius: 0)
+                            chamferRadius: 0.02)
         let dirtMaterial = SCNMaterial()
-        dirtMaterial.diffuse.contents = NSColor(red: 0.45, green: 0.35, blue: 0.25, alpha: 1.0)
+        dirtMaterial.diffuse.contents = NSColor(red: 0.4, green: 0.32, blue: 0.22, alpha: 1.0)
         dirtBox.materials = [dirtMaterial]
         
         let dirtNode = SCNNode(geometry: dirtBox)
-        dirtNode.position = SCNVector3(0, -baseHeight / 2 - dirtHeight / 2 + 0.05, 0)
+        let dirtY = -baseHeight / 2 - dirtHeight / 2 + 0.05
+        dirtNode.position = SCNVector3(0, dirtY, 0)
         tileNode.addChildNode(dirtNode)
         
         scene.rootNode.addChildNode(tileNode)
+    }
+    
+    // MARK: - Ground Materials by Type
+    private func createGroundMaterial(for groundType: GroundType) -> SCNMaterial {
+        let material = SCNMaterial()
+        material.roughness.contents = 0.75
+        material.lightingModel = .physicallyBased
+        material.metalness.contents = 0.05
+        
+        switch groundType {
+        case .grass:
+            material.diffuse.contents = NSColor(red: 0.35, green: 0.5, blue: 0.25, alpha: 1.0)
+            material.shaderModifiers = [
+                .surface: """
+                    float2 uv = _surface.diffuseTexcoord;
+                    float noise = fract(sin(dot(uv * 30.0, float2(12.9898, 78.233))) * 43758.5453);
+                    float3 grassBase = float3(0.3, 0.5, 0.22);
+                    float3 grassLight = float3(0.45, 0.6, 0.3);
+                    _surface.diffuse.rgb = mix(grassBase, grassLight, noise * 0.5);
+                """
+            ]
+            
+        case .dirt:
+            material.diffuse.contents = NSColor(red: 0.45, green: 0.35, blue: 0.25, alpha: 1.0)
+            material.shaderModifiers = [
+                .surface: """
+                    float2 uv = _surface.diffuseTexcoord;
+                    float noise = fract(sin(dot(uv * 25.0, float2(12.9898, 78.233))) * 43758.5453);
+                    float3 dirtBase = float3(0.42, 0.32, 0.22);
+                    float3 dirtDark = float3(0.32, 0.24, 0.16);
+                    _surface.diffuse.rgb = mix(dirtBase, dirtDark, noise * 0.4);
+                """
+            ]
+            
+        case .stone:
+            material.diffuse.contents = NSColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1.0)
+            material.shaderModifiers = [
+                .surface: """
+                    float2 uv = _surface.diffuseTexcoord;
+                    float noise = fract(sin(dot(uv * 20.0, float2(12.9898, 78.233))) * 43758.5453);
+                    float3 stoneBase = float3(0.5, 0.48, 0.5);
+                    float3 stoneDark = float3(0.38, 0.36, 0.38);
+                    _surface.diffuse.rgb = mix(stoneBase, stoneDark, noise * 0.35);
+                """
+            ]
+            
+        case .path:
+            material.diffuse.contents = NSColor(red: 0.68, green: 0.65, blue: 0.58, alpha: 1.0)
+            material.shaderModifiers = [
+                .surface: """
+                    float2 uv = _surface.diffuseTexcoord;
+                    float time = scn_frame.time;
+                    float noise = fract(sin(dot(uv * 15.0, float2(12.9898, 78.233))) * 43758.5453);
+                    
+                    float3 pathBase = float3(0.65, 0.62, 0.55);
+                    float3 pathLight = float3(0.75, 0.72, 0.65);
+                    float3 pathColor = mix(pathBase, pathLight, noise * 0.3);
+                    
+                    // 미묘한 빛나는 라인
+                    float lineX = smoothstep(0.48, 0.5, fract(uv.x * 3.0)) * smoothstep(0.52, 0.5, fract(uv.x * 3.0));
+                    float lineY = smoothstep(0.48, 0.5, fract(uv.y * 3.0)) * smoothstep(0.52, 0.5, fract(uv.y * 3.0));
+                    float line = max(lineX, lineY) * 0.5;
+                    
+                    float pulse = sin(time * 1.5) * 0.3 + 0.7;
+                    float3 glowColor = float3(0.3, 0.7, 0.65) * pulse;
+                    
+                    _surface.diffuse.rgb = pathColor;
+                    _surface.emission.rgb = glowColor * line * 0.25;
+                """
+            ]
+            
+        case .water:
+            // 물은 별도 처리되므로 여기선 투명하게
+            material.diffuse.contents = NSColor.clear
+            material.transparency = 0.0
+        }
+        
+        return material
     }
     
     // MARK: - Gems
@@ -203,11 +474,46 @@ class SceneManager: ObservableObject {
         // Diamond shape (two pyramids)
         let topPyramid = SCNPyramid(width: 0.2, height: 0.15, length: 0.2)
         let gemMaterial = SCNMaterial()
-        gemMaterial.diffuse.contents = NSColor(red: 0.9, green: 0.2, blue: 0.3, alpha: 1.0)
+        gemMaterial.diffuse.contents = NSColor(red: 0.9, green: 0.15, blue: 0.25, alpha: 1.0)
         gemMaterial.specular.contents = NSColor.white
-        gemMaterial.shininess = 0.9
-        gemMaterial.transparency = 0.8
-        gemMaterial.emission.contents = NSColor(red: 0.3, green: 0.05, blue: 0.08, alpha: 1.0)
+        gemMaterial.shininess = 1.0
+        gemMaterial.transparency = 0.85
+        gemMaterial.emission.contents = NSColor(red: 0.4, green: 0.08, blue: 0.12, alpha: 1.0)
+        gemMaterial.lightingModel = .physicallyBased
+        gemMaterial.metalness.contents = 0.3
+        gemMaterial.roughness.contents = 0.05
+        gemMaterial.fresnelExponent = 3.0
+        
+        // Metal 셰이더로 보석 반짝임 효과
+        gemMaterial.shaderModifiers = [
+            .surface: """
+                float time = scn_frame.time;
+                float3 viewDir = normalize(_surface.view);
+                
+                // 프레넬 효과 (가장자리 하이라이트)
+                float fresnel = pow(1.0 - saturate(dot(_surface.normal, viewDir)), 4.0);
+                
+                // 내부 반짝임
+                float sparkle1 = sin(time * 5.0 + _surface.position.x * 20.0) * 0.5 + 0.5;
+                float sparkle2 = sin(time * 7.0 + _surface.position.y * 25.0) * 0.5 + 0.5;
+                float sparkle = sparkle1 * sparkle2;
+                
+                // 무지개빛 굴절 시뮬레이션
+                float3 rainbow = float3(
+                    sin(time * 3.0 + fresnel * 6.28) * 0.3 + 0.7,
+                    sin(time * 3.0 + fresnel * 6.28 + 2.09) * 0.3 + 0.7,
+                    sin(time * 3.0 + fresnel * 6.28 + 4.19) * 0.3 + 0.7
+                );
+                
+                // 기본 보석 색상
+                float3 gemColor = float3(0.95, 0.15, 0.25);
+                
+                _surface.diffuse.rgb = gemColor * (0.6 + sparkle * 0.4);
+                _surface.emission.rgb = gemColor * (0.3 + sparkle * 0.5) + rainbow * fresnel * 0.3;
+                _surface.metalness = fresnel * 0.5 + 0.3;
+            """
+        ]
+        
         topPyramid.materials = [gemMaterial]
         
         let topNode = SCNNode(geometry: topPyramid)
@@ -311,14 +617,36 @@ class SceneManager: ObservableObject {
         characterNode.runAction(SCNAction.repeatForever(bounce), forKey: "idle")
     }
     
+    // MARK: - 바이트 (Byte) - 기억의 수호자
     private func createCharacterNode() -> SCNNode {
         let container = SCNNode()
         
-        // Body (rounded cube)
-        let body = SCNBox(width: 0.3, height: 0.35, length: 0.25, chamferRadius: 0.08)
+        // 바디 - 고대 유물 느낌의 부드러운 큐브
+        let body = SCNBox(width: 0.28, height: 0.32, length: 0.24, chamferRadius: 0.1)
         let bodyMaterial = SCNMaterial()
-        bodyMaterial.diffuse.contents = NSColor(red: 0.3, green: 0.7, blue: 0.95, alpha: 1.0)
-        bodyMaterial.roughness.contents = 0.3
+        bodyMaterial.diffuse.contents = NSColor(red: 0.85, green: 0.82, blue: 0.75, alpha: 1.0) // 상아색
+        bodyMaterial.roughness.contents = 0.6
+        bodyMaterial.lightingModel = .physicallyBased
+        bodyMaterial.metalness.contents = 0.15
+        
+        // 바디에 고대 룬 패턴 셰이더
+        bodyMaterial.shaderModifiers = [
+            .surface: """
+                float time = scn_frame.time;
+                float2 uv = _surface.diffuseTexcoord;
+                
+                // 고대 룬 문양
+                float runeX = smoothstep(0.45, 0.5, fract(uv.y * 3.0)) * smoothstep(0.55, 0.5, fract(uv.y * 3.0));
+                float runeY = smoothstep(0.45, 0.5, fract(uv.x * 3.0)) * smoothstep(0.55, 0.5, fract(uv.x * 3.0));
+                float rune = (runeX + runeY) * 0.5;
+                
+                // 펄스 애니메이션
+                float pulse = sin(time * 2.5) * 0.5 + 0.5;
+                float3 runeColor = float3(0.2, 0.75, 0.7); // 청록빛 룬
+                
+                _surface.emission.rgb = runeColor * rune * (0.3 + pulse * 0.4);
+            """
+        ]
         body.materials = [bodyMaterial]
         
         let bodyNode = SCNNode(geometry: body)
@@ -326,60 +654,78 @@ class SceneManager: ObservableObject {
         bodyNode.castsShadow = true
         container.addChildNode(bodyNode)
         
-        // Eyes
-        let eyeGeometry = SCNSphere(radius: 0.04)
+        // 눈 - 빛나는 청록색 눈
+        let eyeGeometry = SCNSphere(radius: 0.045)
         let eyeMaterial = SCNMaterial()
-        eyeMaterial.diffuse.contents = NSColor.white
+        eyeMaterial.diffuse.contents = NSColor(red: 0.15, green: 0.2, blue: 0.25, alpha: 1.0)
+        eyeMaterial.emission.contents = NSColor(red: 0.2, green: 0.7, blue: 0.65, alpha: 1.0)
+        eyeMaterial.shininess = 1.0
+        eyeMaterial.shaderModifiers = [
+            .surface: """
+                float time = scn_frame.time;
+                float pulse = sin(time * 3.0) * 0.3 + 0.7;
+                float3 eyeGlow = float3(0.2, 0.8, 0.75);
+                _surface.emission.rgb = eyeGlow * pulse;
+            """
+        ]
         eyeGeometry.materials = [eyeMaterial]
         
-        let pupilGeometry = SCNSphere(radius: 0.025)
-        let pupilMaterial = SCNMaterial()
-        pupilMaterial.diffuse.contents = NSColor(red: 0.1, green: 0.1, blue: 0.2, alpha: 1.0)
-        pupilGeometry.materials = [pupilMaterial]
-        
-        // Left eye
+        // 왼쪽 눈 (앞면은 -Z 방향)
         let leftEye = SCNNode(geometry: eyeGeometry)
-        leftEye.position = SCNVector3(-0.07, 0.06, 0.12)
+        leftEye.position = SCNVector3(-0.065, 0.05, -0.115)
         container.addChildNode(leftEye)
         
-        let leftPupil = SCNNode(geometry: pupilGeometry)
-        leftPupil.position = SCNVector3(0, 0, 0.02)
-        leftEye.addChildNode(leftPupil)
-        
-        // Right eye
+        // 오른쪽 눈
         let rightEye = SCNNode(geometry: eyeGeometry)
-        rightEye.position = SCNVector3(0.07, 0.06, 0.12)
+        rightEye.position = SCNVector3(0.065, 0.05, -0.115)
         container.addChildNode(rightEye)
         
-        let rightPupil = SCNNode(geometry: pupilGeometry)
-        rightPupil.position = SCNVector3(0, 0, 0.02)
-        rightEye.addChildNode(rightPupil)
+        // 눈 빛 (광원)
+        let eyeLightNode = SCNNode()
+        eyeLightNode.light = SCNLight()
+        eyeLightNode.light?.type = .omni
+        eyeLightNode.light?.color = NSColor(red: 0.2, green: 0.8, blue: 0.75, alpha: 1.0)
+        eyeLightNode.light?.intensity = 30
+        eyeLightNode.light?.attenuationEndDistance = 0.5
+        eyeLightNode.position = SCNVector3(0, 0.05, -0.15)
+        container.addChildNode(eyeLightNode)
         
-        // Antenna
-        let antenna = SCNCylinder(radius: 0.015, height: 0.12)
-        let antennaMaterial = SCNMaterial()
-        antennaMaterial.diffuse.contents = NSColor(red: 0.3, green: 0.7, blue: 0.95, alpha: 1.0)
-        antenna.materials = [antennaMaterial]
+        // 코어 크리스탈 (안테나 대신) - 머리 위의 빛나는 크리스탈
+        let crystal = SCNPyramid(width: 0.08, height: 0.12, length: 0.08)
+        let crystalMaterial = SCNMaterial()
+        crystalMaterial.diffuse.contents = NSColor(red: 0.3, green: 0.85, blue: 0.8, alpha: 1.0)
+        crystalMaterial.emission.contents = NSColor(red: 0.15, green: 0.6, blue: 0.55, alpha: 1.0)
+        crystalMaterial.transparency = 0.9
+        crystalMaterial.shininess = 1.0
+        crystalMaterial.fresnelExponent = 3.0
+        crystalMaterial.shaderModifiers = [
+            .surface: """
+                float time = scn_frame.time;
+                float pulse = sin(time * 4.0) * 0.4 + 0.6;
+                float3 crystalGlow = float3(0.25, 0.9, 0.85);
+                _surface.emission.rgb = crystalGlow * pulse;
+            """
+        ]
+        crystal.materials = [crystalMaterial]
         
-        let antennaNode = SCNNode(geometry: antenna)
-        antennaNode.position = SCNVector3(0, 0.24, 0)
-        container.addChildNode(antennaNode)
+        let crystalNode = SCNNode(geometry: crystal)
+        crystalNode.position = SCNVector3(0, 0.25, 0)
+        container.addChildNode(crystalNode)
         
-        // Antenna tip
-        let tip = SCNSphere(radius: 0.035)
-        let tipMaterial = SCNMaterial()
-        tipMaterial.diffuse.contents = NSColor(red: 0.95, green: 0.3, blue: 0.3, alpha: 1.0)
-        tipMaterial.emission.contents = NSColor(red: 0.3, green: 0.05, blue: 0.05, alpha: 1.0)
-        tip.materials = [tipMaterial]
+        // 크리스탈 빛
+        let crystalLightNode = SCNNode()
+        crystalLightNode.light = SCNLight()
+        crystalLightNode.light?.type = .omni
+        crystalLightNode.light?.color = NSColor(red: 0.2, green: 0.85, blue: 0.8, alpha: 1.0)
+        crystalLightNode.light?.intensity = 80
+        crystalLightNode.light?.attenuationEndDistance = 1.2
+        crystalLightNode.position = SCNVector3(0, 0.28, 0)
+        container.addChildNode(crystalLightNode)
         
-        let tipNode = SCNNode(geometry: tip)
-        tipNode.position = SCNVector3(0, 0.32, 0)
-        container.addChildNode(tipNode)
-        
-        // Feet
-        let footGeometry = SCNBox(width: 0.1, height: 0.06, length: 0.12, chamferRadius: 0.02)
+        // 발 - 고대 유물 스타일
+        let footGeometry = SCNBox(width: 0.09, height: 0.05, length: 0.11, chamferRadius: 0.02)
         let footMaterial = SCNMaterial()
-        footMaterial.diffuse.contents = NSColor(red: 0.25, green: 0.55, blue: 0.8, alpha: 1.0)
+        footMaterial.diffuse.contents = NSColor(red: 0.7, green: 0.68, blue: 0.6, alpha: 1.0)
         footGeometry.materials = [footMaterial]
         
         let leftFoot = SCNNode(geometry: footGeometry)
@@ -670,5 +1016,1223 @@ class SceneManager: ObservableObject {
                 continuation.resume()
             }
         }
+    }
+    
+    // MARK: - Trees
+    private func setupTrees() {
+        let treePositions: [(Float, Float, Bool)] = [
+            (-1.5, -1.5, true),
+            (Float(world.width) + 1.5, -0.5, false),
+            (-1.0, Float(world.depth) + 1.0, true),
+            (Float(world.width) + 1.0, Float(world.depth) + 0.5, false),
+            (-2.0, Float(world.depth) / 2, true),
+        ]
+        
+        for (x, z, isOak) in treePositions {
+            let tree = createTree(isOak: isOak)
+            tree.position = SCNVector3(x, 0, z)
+            let treeScale = CGFloat(0.8 + Float.random(in: 0...0.4))
+            tree.scale = SCNVector3(treeScale, treeScale, treeScale)
+            tree.eulerAngles.y = CGFloat(Float.random(in: 0...Float.pi * 2))
+            scene.rootNode.addChildNode(tree)
+            
+            // 나무 흔들림 애니메이션
+            addTreeSwayAnimation(to: tree)
+        }
+    }
+    
+    private func createTree(isOak: Bool) -> SCNNode {
+        let container = SCNNode()
+        
+        // 줄기
+        let trunkRadius: CGFloat = isOak ? 0.12 : 0.08
+        let trunkHeight: CGFloat = isOak ? 0.8 : 1.0
+        let trunk = SCNCylinder(radius: trunkRadius, height: trunkHeight)
+        let trunkMaterial = SCNMaterial()
+        trunkMaterial.diffuse.contents = NSColor(red: 0.4, green: 0.28, blue: 0.18, alpha: 1.0)
+        trunkMaterial.roughness.contents = 0.9
+        trunk.materials = [trunkMaterial]
+        
+        let trunkNode = SCNNode(geometry: trunk)
+        trunkNode.position = SCNVector3(0, Float(trunkHeight) / 2, 0)
+        container.addChildNode(trunkNode)
+        
+        if isOak {
+            // 참나무 스타일 - 둥근 잎사귀
+            let foliagePositions: [(Float, Float, Float, Float)] = [
+                (0, 1.0, 0, 0.45),
+                (0.2, 0.85, 0.15, 0.35),
+                (-0.15, 0.9, -0.2, 0.32),
+                (0.1, 1.15, -0.1, 0.28),
+            ]
+            
+            for (x, y, z, radius) in foliagePositions {
+                let foliage = SCNSphere(radius: CGFloat(radius))
+                let foliageMat = SCNMaterial()
+                foliageMat.diffuse.contents = NSColor(
+                    red: 0.2 + CGFloat.random(in: 0...0.1),
+                    green: 0.5 + CGFloat.random(in: 0...0.15),
+                    blue: 0.15,
+                    alpha: 1.0
+                )
+                foliageMat.roughness.contents = 0.8
+                foliage.materials = [foliageMat]
+                
+                let foliageNode = SCNNode(geometry: foliage)
+                foliageNode.position = SCNVector3(x, y, z)
+                foliageNode.castsShadow = true
+                container.addChildNode(foliageNode)
+            }
+        } else {
+            // 소나무 스타일 - 원뿔형
+            let coneHeights: [(Float, Float, Float)] = [
+                (0.7, 0.4, 0.35),
+                (1.0, 0.35, 0.28),
+                (1.25, 0.3, 0.22),
+                (1.45, 0.25, 0.15),
+            ]
+            
+            for (y, h, r) in coneHeights {
+                let cone = SCNCone(topRadius: 0, bottomRadius: CGFloat(r), height: CGFloat(h))
+                let coneMat = SCNMaterial()
+                coneMat.diffuse.contents = NSColor(
+                    red: 0.12,
+                    green: 0.35 + CGFloat.random(in: 0...0.1),
+                    blue: 0.12,
+                    alpha: 1.0
+                )
+                coneMat.roughness.contents = 0.85
+                cone.materials = [coneMat]
+                
+                let coneNode = SCNNode(geometry: cone)
+                coneNode.position = SCNVector3(0, y, 0)
+                coneNode.castsShadow = true
+                container.addChildNode(coneNode)
+            }
+        }
+        
+        container.castsShadow = true
+        return container
+    }
+    
+    private func addTreeSwayAnimation(to node: SCNNode) {
+        let swayDuration = Double.random(in: 3.0...5.0)
+        let swayAngle: CGFloat = CGFloat(Float.random(in: 0.02...0.05))
+        
+        let swayRight = SCNAction.rotateBy(x: 0, y: 0, z: swayAngle, duration: swayDuration / 2)
+        swayRight.timingMode = .easeInEaseOut
+        let swayLeft = SCNAction.rotateBy(x: 0, y: 0, z: -swayAngle * 2, duration: swayDuration)
+        swayLeft.timingMode = .easeInEaseOut
+        let swayBack = SCNAction.rotateBy(x: 0, y: 0, z: swayAngle, duration: swayDuration / 2)
+        swayBack.timingMode = .easeInEaseOut
+        
+        let sequence = SCNAction.sequence([swayRight, swayLeft, swayBack])
+        node.runAction(SCNAction.repeatForever(sequence))
+    }
+    
+    // MARK: - Grass Blades
+    private func setupGrassBlades() {
+        for z in 0..<world.depth {
+            for x in 0..<world.width {
+                guard world.tiles[z][x] != .empty else { continue }
+                
+                // 각 타일 위에 풀
+                let grassCount = Int.random(in: 2...4)
+                for _ in 0..<grassCount {
+                    let grassBlade = createGrassBlade()
+                    
+                    let offsetX = Float.random(in: -0.4...0.4)
+                    let offsetZ = Float.random(in: -0.4...0.4)
+                    
+                    var pos = worldPosition(x: x, z: z, y: tileHeight + 0.01)
+                    pos.x += CGFloat(offsetX)
+                    pos.z += CGFloat(offsetZ)
+                    grassBlade.position = pos
+                    grassBlade.eulerAngles.y = CGFloat(Float.random(in: 0...Float.pi * 2))
+                    
+                    scene.rootNode.addChildNode(grassBlade)
+                    
+                    // 풀 흔들림 애니메이션
+                    addGrassSwayAnimation(to: grassBlade)
+                }
+            }
+        }
+    }
+    
+    private func createGrassBlade() -> SCNNode {
+        let container = SCNNode()
+        
+        let bladeCount = Int.random(in: 2...4)
+        
+        for i in 0..<bladeCount {
+            let bladeHeight = CGFloat(Float.random(in: 0.1...0.2))
+            let blade = SCNBox(width: 0.02, height: bladeHeight, length: 0.005, chamferRadius: 0)
+            
+            let bladeMat = SCNMaterial()
+            bladeMat.diffuse.contents = NSColor(
+                red: 0.25 + CGFloat.random(in: 0...0.1),
+                green: 0.55 + CGFloat.random(in: 0...0.15),
+                blue: 0.2,
+                alpha: 1.0
+            )
+            bladeMat.isDoubleSided = true
+            blade.materials = [bladeMat]
+            
+            let bladeNode = SCNNode(geometry: blade)
+            let spread: CGFloat = 0.03
+            bladeNode.position = SCNVector3(
+                CGFloat(i - bladeCount/2) * spread,
+                bladeHeight / 2,
+                0
+            )
+            bladeNode.eulerAngles.z = CGFloat(Float.random(in: -0.3...0.3))
+            bladeNode.eulerAngles.x = CGFloat(Float.random(in: -0.15...0.15))
+            
+            container.addChildNode(bladeNode)
+        }
+        
+        return container
+    }
+    
+    private func addGrassSwayAnimation(to node: SCNNode) {
+        let swayDuration = Double.random(in: 1.5...2.5)
+        let swayAngle: CGFloat = CGFloat(Float.random(in: 0.05...0.15))
+        let delay = Double.random(in: 0...1.0)
+        
+        let wait = SCNAction.wait(duration: delay)
+        let swayRight = SCNAction.rotateBy(x: 0, y: 0, z: swayAngle, duration: swayDuration / 2)
+        swayRight.timingMode = .easeInEaseOut
+        let swayLeft = SCNAction.rotateBy(x: 0, y: 0, z: -swayAngle * 2, duration: swayDuration)
+        swayLeft.timingMode = .easeInEaseOut
+        let swayBack = SCNAction.rotateBy(x: 0, y: 0, z: swayAngle, duration: swayDuration / 2)
+        swayBack.timingMode = .easeInEaseOut
+        
+        let sequence = SCNAction.sequence([wait, swayRight, swayLeft, swayBack])
+        node.runAction(SCNAction.repeatForever(sequence))
+    }
+    
+    // MARK: - Rocks
+    private func setupRocks() {
+        let rockPositions: [(Float, Float)] = [
+            (-1.0, 0.5),
+            (Float(world.width) + 0.5, 2.0),
+            (0.5, Float(world.depth) + 0.5),
+        ]
+        
+        for (x, z) in rockPositions {
+            let rock = createRock()
+            rock.position = SCNVector3(x, -0.1, z)
+            let rockScale = CGFloat(Float.random(in: 0.3...0.5))
+            rock.scale = SCNVector3(rockScale, rockScale * 0.7, rockScale)
+            rock.eulerAngles.y = CGFloat(Float.random(in: 0...Float.pi * 2))
+            scene.rootNode.addChildNode(rock)
+        }
+        
+        // 타일 주변에 작은 돌멩이들
+        for z in 0..<world.depth {
+            for x in 0..<world.width {
+                guard world.tiles[z][x] != .empty else { continue }
+                
+                if Float.random(in: 0...1) < 0.25 {
+                    let pebble = createPebble()
+                    let offsetX = Float.random(in: -0.4...0.4)
+                    let offsetZ = Float.random(in: -0.4...0.4)
+                    
+                    var pos = worldPosition(x: x, z: z, y: tileHeight + 0.02)
+                    pos.x += CGFloat(offsetX)
+                    pos.z += CGFloat(offsetZ)
+                    pebble.position = pos
+                    
+                    scene.rootNode.addChildNode(pebble)
+                }
+            }
+        }
+    }
+    
+    private func createRock() -> SCNNode {
+        let container = SCNNode()
+        
+        let rock = SCNSphere(radius: 0.5)
+        rock.segmentCount = 12
+        
+        let rockMat = SCNMaterial()
+        rockMat.diffuse.contents = NSColor(
+            white: CGFloat(Float.random(in: 0.4...0.55)),
+            alpha: 1.0
+        )
+        rockMat.roughness.contents = 0.95
+        rock.materials = [rockMat]
+        
+        let rockNode = SCNNode(geometry: rock)
+        rockNode.castsShadow = true
+        container.addChildNode(rockNode)
+        
+        // 작은 바위 추가
+        for _ in 0..<Int.random(in: 1...2) {
+            let smallRock = SCNSphere(radius: CGFloat(Float.random(in: 0.1...0.2)))
+            smallRock.materials = [rockMat]
+            
+            let smallNode = SCNNode(geometry: smallRock)
+            smallNode.position = SCNVector3(
+                Float.random(in: -0.3...0.3),
+                Float.random(in: -0.1...0.1),
+                Float.random(in: -0.3...0.3)
+            )
+            smallNode.castsShadow = true
+            container.addChildNode(smallNode)
+        }
+        
+        return container
+    }
+    
+    private func createPebble() -> SCNNode {
+        let pebble = SCNSphere(radius: CGFloat(Float.random(in: 0.02...0.04)))
+        pebble.segmentCount = 8
+        
+        let mat = SCNMaterial()
+        mat.diffuse.contents = NSColor(
+            white: CGFloat(Float.random(in: 0.4...0.6)),
+            alpha: 1.0
+        )
+        mat.roughness.contents = 0.9
+        pebble.materials = [mat]
+        
+        let node = SCNNode(geometry: pebble)
+        node.scale.y = CGFloat(Float.random(in: 0.5...0.8))
+        return node
+    }
+    
+    // MARK: - Flowers (🌸 꽃)
+    private func setupFlowers() {
+        // 꽃 색상들
+        let flowerColors: [NSColor] = [
+            NSColor(red: 1.0, green: 0.4, blue: 0.5, alpha: 1.0),   // 핑크
+            NSColor(red: 1.0, green: 0.85, blue: 0.2, alpha: 1.0),  // 노랑
+            NSColor(red: 0.7, green: 0.4, blue: 0.9, alpha: 1.0),   // 보라
+            NSColor(red: 1.0, green: 0.6, blue: 0.2, alpha: 1.0),   // 주황
+            NSColor(red: 0.3, green: 0.7, blue: 1.0, alpha: 1.0),   // 하늘
+        ]
+        
+        // 섬 가장자리에 꽃밭
+        let edgePositions: [(Float, Float)] = [
+            (-0.8, -0.8), (-0.5, -1.2), (-1.2, -0.5),
+            (Float(world.width) + 0.8, -0.6), (Float(world.width) + 0.5, -1.0),
+            (-0.7, Float(world.depth) + 0.7), (-1.0, Float(world.depth) + 0.4),
+            (Float(world.width) + 0.6, Float(world.depth) + 0.6),
+        ]
+        
+        for (x, z) in edgePositions {
+            // 꽃 클러스터
+            for _ in 0..<Int.random(in: 3...6) {
+                let flower = createFlower(color: flowerColors.randomElement()!)
+                let offsetX = Float.random(in: -0.3...0.3)
+                let offsetZ = Float.random(in: -0.3...0.3)
+                flower.position = SCNVector3(x + offsetX, 0, z + offsetZ)
+                flower.eulerAngles.y = CGFloat(Float.random(in: 0...Float.pi * 2))
+                scene.rootNode.addChildNode(flower)
+            }
+        }
+        
+        // 타일 위에 간헐적으로 꽃
+        for z in 0..<world.depth {
+            for x in 0..<world.width {
+                guard world.tiles[z][x] != .empty else { continue }
+                
+                if Float.random(in: 0...1) < 0.15 {
+                    let flower = createFlower(color: flowerColors.randomElement()!)
+                    let offsetX = Float.random(in: -0.35...0.35)
+                    let offsetZ = Float.random(in: -0.35...0.35)
+                    var pos = worldPosition(x: x, z: z, y: tileHeight + 0.01)
+                    pos.x += CGFloat(offsetX)
+                    pos.z += CGFloat(offsetZ)
+                    flower.position = pos
+                    scene.rootNode.addChildNode(flower)
+                }
+            }
+        }
+    }
+    
+    private func createFlower(color: NSColor) -> SCNNode {
+        let container = SCNNode()
+        
+        // 줄기
+        let stem = SCNCylinder(radius: 0.008, height: CGFloat(Float.random(in: 0.08...0.15)))
+        let stemMat = SCNMaterial()
+        stemMat.diffuse.contents = NSColor(red: 0.3, green: 0.55, blue: 0.2, alpha: 1.0)
+        stem.materials = [stemMat]
+        let stemNode = SCNNode(geometry: stem)
+        stemNode.position.y = stem.height / 2
+        container.addChildNode(stemNode)
+        
+        // 꽃잎들
+        let petalCount = Int.random(in: 5...8)
+        let petalSize: CGFloat = CGFloat(Float.random(in: 0.03...0.05))
+        
+        for i in 0..<petalCount {
+            let petal = SCNSphere(radius: petalSize)
+            petal.segmentCount = 8
+            
+            let petalMat = SCNMaterial()
+            petalMat.diffuse.contents = color
+            petalMat.emission.contents = color.withAlphaComponent(0.2)
+            petal.materials = [petalMat]
+            
+            let petalNode = SCNNode(geometry: petal)
+            let angle = CGFloat(i) * (CGFloat.pi * 2 / CGFloat(petalCount))
+            let petalRadius: CGFloat = 0.025
+            petalNode.position = SCNVector3(
+                cos(angle) * petalRadius,
+                stem.height + 0.02,
+                sin(angle) * petalRadius
+            )
+            petalNode.scale = SCNVector3(1.0, 0.4, 0.6)
+            container.addChildNode(petalNode)
+        }
+        
+        // 꽃 중심
+        let center = SCNSphere(radius: 0.015)
+        let centerMat = SCNMaterial()
+        centerMat.diffuse.contents = NSColor(red: 1.0, green: 0.9, blue: 0.3, alpha: 1.0)
+        centerMat.emission.contents = NSColor(red: 0.5, green: 0.45, blue: 0.1, alpha: 1.0)
+        center.materials = [centerMat]
+        let centerNode = SCNNode(geometry: center)
+        centerNode.position.y = stem.height + 0.02
+        container.addChildNode(centerNode)
+        
+        // 살랑살랑 애니메이션
+        let sway = SCNAction.sequence([
+            SCNAction.rotateBy(x: 0, y: 0, z: 0.1, duration: Double.random(in: 1.0...2.0)),
+            SCNAction.rotateBy(x: 0, y: 0, z: -0.2, duration: Double.random(in: 2.0...3.0)),
+            SCNAction.rotateBy(x: 0, y: 0, z: 0.1, duration: Double.random(in: 1.0...2.0)),
+        ])
+        container.runAction(SCNAction.repeatForever(sway))
+        
+        return container
+    }
+    
+    // MARK: - Mushrooms (🍄 버섯)
+    private func setupMushrooms() {
+        let mushroomPositions: [(Float, Float)] = [
+            (-1.3, 0.3), (-0.8, Float(world.depth) + 0.3),
+            (Float(world.width) + 0.8, 1.5), (Float(world.width) + 1.2, Float(world.depth) - 0.5),
+            (-1.5, Float(world.depth) / 2 + 0.5),
+        ]
+        
+        for (x, z) in mushroomPositions {
+            // 버섯 클러스터
+            let clusterSize = Int.random(in: 2...4)
+            for _ in 0..<clusterSize {
+                let mushroom = createMushroom()
+                let offsetX = Float.random(in: -0.2...0.2)
+                let offsetZ = Float.random(in: -0.2...0.2)
+                mushroom.position = SCNVector3(x + offsetX, 0, z + offsetZ)
+                mushroom.eulerAngles.y = CGFloat(Float.random(in: 0...Float.pi * 2))
+                scene.rootNode.addChildNode(mushroom)
+            }
+        }
+    }
+    
+    private func createMushroom() -> SCNNode {
+        let container = SCNNode()
+        
+        let scale = CGFloat(Float.random(in: 0.06...0.12))
+        
+        // 줄기
+        let stem = SCNCylinder(radius: scale * 0.4, height: scale * 1.5)
+        let stemMat = SCNMaterial()
+        stemMat.diffuse.contents = NSColor(red: 0.95, green: 0.92, blue: 0.85, alpha: 1.0)
+        stem.materials = [stemMat]
+        let stemNode = SCNNode(geometry: stem)
+        stemNode.position.y = stem.height / 2
+        container.addChildNode(stemNode)
+        
+        // 갓 (둥근 반구)
+        let cap = SCNSphere(radius: scale)
+        cap.segmentCount = 16
+        let capMat = SCNMaterial()
+        
+        // 랜덤 버섯 색상
+        let capColors: [NSColor] = [
+            NSColor(red: 0.9, green: 0.2, blue: 0.15, alpha: 1.0),  // 빨강
+            NSColor(red: 0.85, green: 0.6, blue: 0.2, alpha: 1.0),  // 주황
+            NSColor(red: 0.6, green: 0.3, blue: 0.5, alpha: 1.0),   // 보라
+            NSColor(red: 0.3, green: 0.65, blue: 0.5, alpha: 1.0),  // 청록
+        ]
+        let selectedColor = capColors.randomElement()!
+        capMat.diffuse.contents = selectedColor
+        capMat.emission.contents = selectedColor.withAlphaComponent(0.15)
+        cap.materials = [capMat]
+        
+        let capNode = SCNNode(geometry: cap)
+        capNode.position.y = stem.height + scale * 0.3
+        capNode.scale.y = 0.6
+        container.addChildNode(capNode)
+        
+        // 점 무늬
+        let dotCount = Int.random(in: 3...6)
+        for _ in 0..<dotCount {
+            let dot = SCNSphere(radius: scale * 0.12)
+            let dotMat = SCNMaterial()
+            dotMat.diffuse.contents = NSColor.white
+            dot.materials = [dotMat]
+            
+            let dotNode = SCNNode(geometry: dot)
+            let theta = CGFloat(Float.random(in: 0...Float.pi * 2))
+            let phi = CGFloat(Float.random(in: 0.2...0.8))
+            dotNode.position = SCNVector3(
+                sin(phi) * cos(theta) * scale * 0.95,
+                stem.height + scale * 0.3 + cos(phi) * scale * 0.5,
+                sin(phi) * sin(theta) * scale * 0.95
+            )
+            container.addChildNode(dotNode)
+        }
+        
+        container.castsShadow = true
+        return container
+    }
+    
+    // MARK: - Crystals (💎 수정)
+    private func setupCrystals() {
+        let crystalPositions: [(Float, Float, NSColor)] = [
+            (-1.8, -1.0, NSColor(red: 0.4, green: 0.8, blue: 1.0, alpha: 0.8)),       // 하늘색
+            (Float(world.width) + 1.5, -1.5, NSColor(red: 0.9, green: 0.4, blue: 0.9, alpha: 0.8)), // 보라
+            (-1.5, Float(world.depth) + 1.2, NSColor(red: 0.4, green: 1.0, blue: 0.5, alpha: 0.8)), // 초록
+            (Float(world.width) + 1.8, Float(world.depth) / 2, NSColor(red: 1.0, green: 0.7, blue: 0.3, alpha: 0.8)), // 금색
+        ]
+        
+        for (x, z, color) in crystalPositions {
+            let cluster = createCrystalCluster(color: color)
+            cluster.position = SCNVector3(x, 0, z)
+            scene.rootNode.addChildNode(cluster)
+        }
+    }
+    
+    private func createCrystalCluster(color: NSColor) -> SCNNode {
+        let container = SCNNode()
+        
+        let crystalCount = Int.random(in: 3...6)
+        
+        for _ in 0..<crystalCount {
+            let height = CGFloat(Float.random(in: 0.15...0.4))
+            let radius = CGFloat(Float.random(in: 0.04...0.08))
+            
+            // 육각 기둥 (수정)
+            let crystal = SCNCone(topRadius: 0, bottomRadius: radius, height: height)
+            crystal.radialSegmentCount = 6
+            
+            let mat = SCNMaterial()
+            mat.diffuse.contents = color
+            mat.emission.contents = color.withAlphaComponent(0.4)
+            mat.transparency = 0.7
+            mat.lightingModel = .physicallyBased
+            mat.metalness.contents = 0.2
+            mat.roughness.contents = 0.1
+            mat.fresnelExponent = 2.0
+            
+            // 반짝이는 셰이더
+            mat.shaderModifiers = [
+                .surface: """
+                    float time = scn_frame.time;
+                    float sparkle = sin(time * 3.0 + _surface.position.y * 20.0) * 0.5 + 0.5;
+                    _surface.emission.rgb += float3(0.3, 0.3, 0.3) * sparkle * 0.3;
+                """
+            ]
+            
+            crystal.materials = [mat]
+            
+            let crystalNode = SCNNode(geometry: crystal)
+            crystalNode.position = SCNVector3(
+                CGFloat(Float.random(in: -0.15...0.15)),
+                height / 2,
+                CGFloat(Float.random(in: -0.15...0.15))
+            )
+            crystalNode.eulerAngles = SCNVector3(
+                CGFloat(Float.random(in: -0.3...0.3)),
+                CGFloat(Float.random(in: 0...Float.pi * 2)),
+                CGFloat(Float.random(in: -0.3...0.3))
+            )
+            crystalNode.castsShadow = true
+            container.addChildNode(crystalNode)
+        }
+        
+        // 바닥 바위
+        let base = SCNSphere(radius: 0.12)
+        base.segmentCount = 8
+        let baseMat = SCNMaterial()
+        baseMat.diffuse.contents = NSColor(white: 0.35, alpha: 1.0)
+        baseMat.roughness.contents = 0.9
+        base.materials = [baseMat]
+        let baseNode = SCNNode(geometry: base)
+        baseNode.scale.y = 0.4
+        baseNode.position.y = 0.02
+        container.addChildNode(baseNode)
+        
+        return container
+    }
+    
+    // MARK: - Water Plants (🌿 수생식물)
+    private func setupWaterPlants() {
+        // 물가에 갈대
+        let reedPositions: [(Float, Float)] = [
+            (-0.3, -0.7), (-0.6, -0.4), (-0.8, 0.2),
+            (Float(world.width) + 0.4, -0.5), (Float(world.width) + 0.7, 0.3),
+            (-0.5, Float(world.depth) + 0.4), (0.2, Float(world.depth) + 0.6),
+            (Float(world.width) + 0.5, Float(world.depth) + 0.3),
+        ]
+        
+        for (x, z) in reedPositions {
+            let reeds = createReeds()
+            reeds.position = SCNVector3(x, -0.1, z)
+            scene.rootNode.addChildNode(reeds)
+        }
+        
+        // 연잎
+        let lilyPositions: [(Float, Float)] = [
+            (-1.5, 1.5), (-2.0, Float(world.depth) / 2),
+            (Float(world.width) + 1.5, 0.5), (Float(world.width) + 2.0, Float(world.depth) - 1.0),
+        ]
+        
+        for (x, z) in lilyPositions {
+            let lily = createWaterLily()
+            lily.position = SCNVector3(x, -0.02, z)
+            scene.rootNode.addChildNode(lily)
+        }
+    }
+    
+    private func createReeds() -> SCNNode {
+        let container = SCNNode()
+        
+        let reedCount = Int.random(in: 4...8)
+        
+        for _ in 0..<reedCount {
+            let height = CGFloat(Float.random(in: 0.4...0.7))
+            let reed = SCNCylinder(radius: 0.012, height: height)
+            
+            let mat = SCNMaterial()
+            mat.diffuse.contents = NSColor(red: 0.45, green: 0.55, blue: 0.3, alpha: 1.0)
+            reed.materials = [mat]
+            
+            let reedNode = SCNNode(geometry: reed)
+            reedNode.position = SCNVector3(
+                CGFloat(Float.random(in: -0.1...0.1)),
+                height / 2,
+                CGFloat(Float.random(in: -0.1...0.1))
+            )
+            reedNode.eulerAngles.z = CGFloat(Float.random(in: -0.15...0.15))
+            container.addChildNode(reedNode)
+            
+            // 갈대 끝 (솜털)
+            let fluff = SCNSphere(radius: 0.025)
+            fluff.segmentCount = 8
+            let fluffMat = SCNMaterial()
+            fluffMat.diffuse.contents = NSColor(red: 0.75, green: 0.7, blue: 0.55, alpha: 0.9)
+            fluff.materials = [fluffMat]
+            
+            let fluffNode = SCNNode(geometry: fluff)
+            fluffNode.position = SCNVector3(reedNode.position.x, height, reedNode.position.z)
+            fluffNode.scale = SCNVector3(0.6, 1.2, 0.6)
+            container.addChildNode(fluffNode)
+        }
+        
+        // 흔들림 애니메이션
+        let sway = SCNAction.sequence([
+            SCNAction.rotateBy(x: 0, y: 0, z: 0.08, duration: Double.random(in: 2.0...3.0)),
+            SCNAction.rotateBy(x: 0, y: 0, z: -0.16, duration: Double.random(in: 3.0...4.0)),
+            SCNAction.rotateBy(x: 0, y: 0, z: 0.08, duration: Double.random(in: 2.0...3.0)),
+        ])
+        container.runAction(SCNAction.repeatForever(sway))
+        
+        return container
+    }
+    
+    private func createWaterLily() -> SCNNode {
+        let container = SCNNode()
+        
+        // 연잎
+        let leafCount = Int.random(in: 2...4)
+        for i in 0..<leafCount {
+            let leaf = SCNCylinder(radius: CGFloat(Float.random(in: 0.12...0.18)), height: 0.01)
+            let leafMat = SCNMaterial()
+            leafMat.diffuse.contents = NSColor(red: 0.2, green: 0.55, blue: 0.25, alpha: 1.0)
+            leaf.materials = [leafMat]
+            
+            let leafNode = SCNNode(geometry: leaf)
+            leafNode.position = SCNVector3(
+                CGFloat(i) * 0.15 - 0.1,
+                0,
+                CGFloat(Float.random(in: -0.1...0.1))
+            )
+            leafNode.eulerAngles.z = CGFloat(Float.random(in: -0.1...0.1))
+            container.addChildNode(leafNode)
+        }
+        
+        // 연꽃 (50% 확률)
+        if Float.random(in: 0...1) < 0.5 {
+            let flower = SCNNode()
+            
+            // 꽃잎
+            for i in 0..<8 {
+                let petal = SCNSphere(radius: 0.04)
+                let petalMat = SCNMaterial()
+                petalMat.diffuse.contents = NSColor(red: 1.0, green: 0.85, blue: 0.9, alpha: 1.0)
+                petalMat.emission.contents = NSColor(red: 0.3, green: 0.2, blue: 0.25, alpha: 1.0)
+                petal.materials = [petalMat]
+                
+                let petalNode = SCNNode(geometry: petal)
+                let angle = CGFloat(i) * (CGFloat.pi * 2 / 8)
+                petalNode.position = SCNVector3(cos(angle) * 0.035, 0.03, sin(angle) * 0.035)
+                petalNode.scale = SCNVector3(0.8, 0.3, 1.2)
+                flower.addChildNode(petalNode)
+            }
+            
+            // 중심
+            let center = SCNSphere(radius: 0.025)
+            let centerMat = SCNMaterial()
+            centerMat.diffuse.contents = NSColor(red: 1.0, green: 0.9, blue: 0.3, alpha: 1.0)
+            centerMat.emission.contents = NSColor(red: 0.4, green: 0.35, blue: 0.1, alpha: 1.0)
+            center.materials = [centerMat]
+            let centerNode = SCNNode(geometry: center)
+            centerNode.position.y = 0.03
+            flower.addChildNode(centerNode)
+            
+            flower.position = SCNVector3(0, 0.01, 0)
+            container.addChildNode(flower)
+        }
+        
+        return container
+    }
+    
+    // MARK: - Ancient Runes (✨ 고대 룬)
+    private func setupAncientRunes() {
+        // 바닥에 빛나는 마법 문양
+        let runePositions: [(Float, Float)] = [
+            (-1.0, -1.0), (Float(world.width) + 1.0, -1.0),
+            (-1.0, Float(world.depth) + 1.0), (Float(world.width) + 1.0, Float(world.depth) + 1.0),
+        ]
+        
+        for (x, z) in runePositions {
+            let rune = createRuneCircle()
+            rune.position = SCNVector3(x, 0.01, z)
+            scene.rootNode.addChildNode(rune)
+        }
+    }
+    
+    private func createRuneCircle() -> SCNNode {
+        let container = SCNNode()
+        
+        // 메인 원
+        let circle = SCNCylinder(radius: 0.3, height: 0.005)
+        let circleMat = SCNMaterial()
+        circleMat.diffuse.contents = NSColor.clear
+        circleMat.emission.contents = NSColor(red: 0.3, green: 0.8, blue: 0.9, alpha: 0.4)
+        circleMat.transparency = 0.6
+        circleMat.isDoubleSided = true
+        
+        // 룬 문양 셰이더
+        circleMat.shaderModifiers = [
+            .surface: """
+                float2 uv = _surface.diffuseTexcoord * 2.0 - 1.0;
+                float time = scn_frame.time;
+                
+                float dist = length(uv);
+                float angle = atan2(uv.y, uv.x);
+                
+                // 동심원
+                float rings = smoothstep(0.02, 0.0, abs(fract(dist * 4.0) - 0.5) - 0.45);
+                rings += smoothstep(0.02, 0.0, abs(dist - 0.9) - 0.02);
+                rings += smoothstep(0.02, 0.0, abs(dist - 0.6) - 0.02);
+                
+                // 룬 심볼 (회전하는 선들)
+                float symbols = 0.0;
+                for (int i = 0; i < 6; i++) {
+                    float a = float(i) * 3.14159 / 3.0 + time * 0.3;
+                    float2 dir = float2(cos(a), sin(a));
+                    float line = smoothstep(0.03, 0.0, abs(dot(uv, float2(-dir.y, dir.x))));
+                    line *= step(0.2, dist) * step(dist, 0.85);
+                    symbols += line * 0.3;
+                }
+                
+                // 깜빡임
+                float pulse = sin(time * 2.0) * 0.3 + 0.7;
+                float glow = (rings + symbols) * pulse;
+                
+                _surface.emission.rgb = float3(0.3, 0.8, 0.9) * glow;
+                _surface.diffuse.a = glow * 0.5;
+            """
+        ]
+        
+        circle.materials = [circleMat]
+        let circleNode = SCNNode(geometry: circle)
+        container.addChildNode(circleNode)
+        
+        return container
+    }
+    
+    // MARK: - Particles (반짝이는 효과)
+    private func setupParticles() {
+        // 떠다니는 반딧불 파티클 (움직이지 않음 - 부유하는 느낌)
+        let particle = SCNParticleSystem()
+        particle.particleSize = 0.025
+        particle.birthRate = 2
+        particle.particleLifeSpan = 8
+        particle.particleColor = NSColor(red: 1.0, green: 0.95, blue: 0.7, alpha: 0.4)
+        particle.particleColorVariation = SCNVector4(0.1, 0.1, 0.05, 0.2)
+        particle.emitterShape = SCNBox(
+            width: CGFloat(world.width),
+            height: 1.5,
+            length: CGFloat(world.depth),
+            chamferRadius: 0
+        )
+        particle.spreadingAngle = 0
+        particle.particleVelocity = 0  // 움직이지 않음
+        particle.particleVelocityVariation = 0
+        particle.blendMode = .additive
+        particle.isAffectedByGravity = false
+        particle.particleImage = createSparkleImage()
+        
+        // 서서히 나타났다 사라지는 효과
+        particle.particleIntensity = 0.6
+        particle.particleIntensityVariation = 0.3
+        
+        let particleNode = SCNNode()
+        particleNode.addParticleSystem(particle)
+        particleNode.position = SCNVector3(Float(world.width) / 2, 0.8, Float(world.depth) / 2)
+        scene.rootNode.addChildNode(particleNode)
+    }
+    
+    private func createSparkleImage() -> NSImage {
+        let size: CGFloat = 32
+        let image = NSImage(size: NSSize(width: size, height: size))
+        
+        image.lockFocus()
+        
+        let gradient = NSGradient(colors: [
+            NSColor(white: 1.0, alpha: 1.0),
+            NSColor(white: 1.0, alpha: 0.5),
+            NSColor(white: 1.0, alpha: 0.0)
+        ])
+        
+        let rect = NSRect(origin: .zero, size: NSSize(width: size, height: size))
+        let path = NSBezierPath(ovalIn: rect)
+        gradient?.draw(in: path, relativeCenterPosition: .zero)
+        
+        image.unlockFocus()
+        return image
+    }
+    
+    // MARK: - Resource Objects (벌목/채굴 가능한 오브젝트)
+    
+    private var harvestableTreeNodes: [String: SCNNode] = [:]
+    private var harvestableRockNodes: [String: SCNNode] = [:]
+    private var buildSiteNodes: [String: SCNNode] = [:]
+    
+    func setupHarvestableTree(at x: Int, z: Int, id: String) {
+        let tree = createHarvestableTree()
+        let pos = worldPosition(x: x, z: z, y: tileHeight)
+        tree.position = pos
+        tree.name = "harvestTree_\(id)"
+        scene.rootNode.addChildNode(tree)
+        harvestableTreeNodes[id] = tree
+    }
+    
+    func setupHarvestableRock(at x: Int, z: Int, id: String) {
+        let rock = createHarvestableRock()
+        let pos = worldPosition(x: x, z: z, y: tileHeight)
+        rock.position = pos
+        rock.name = "harvestRock_\(id)"
+        scene.rootNode.addChildNode(rock)
+        harvestableRockNodes[id] = rock
+    }
+    
+    func setupBuildSite(at x: Int, z: Int, id: String, type: StructureType) {
+        let site = createBuildSiteMarker(type: type)
+        let pos = worldPosition(x: x, z: z, y: tileHeight + 0.01)
+        site.position = pos
+        site.name = "buildSite_\(id)"
+        scene.rootNode.addChildNode(site)
+        buildSiteNodes[id] = site
+    }
+    
+    private func createHarvestableTree() -> SCNNode {
+        let container = SCNNode()
+        
+        // 굵은 줄기
+        let trunk = SCNCylinder(radius: 0.12, height: 0.8)
+        let trunkMat = SCNMaterial()
+        trunkMat.diffuse.contents = NSColor(red: 0.4, green: 0.28, blue: 0.18, alpha: 1.0)
+        trunk.materials = [trunkMat]
+        let trunkNode = SCNNode(geometry: trunk)
+        trunkNode.position.y = 0.4
+        container.addChildNode(trunkNode)
+        
+        // 잎사귀 (크고 뭉툭하게)
+        let foliage = SCNSphere(radius: 0.5)
+        let foliageMat = SCNMaterial()
+        foliageMat.diffuse.contents = NSColor(red: 0.25, green: 0.55, blue: 0.2, alpha: 1.0)
+        foliage.materials = [foliageMat]
+        let foliageNode = SCNNode(geometry: foliage)
+        foliageNode.position.y = 1.0
+        foliageNode.name = "foliage"
+        container.addChildNode(foliageNode)
+        
+        // 하이라이트 (상호작용 가능 표시)
+        let highlight = SCNCylinder(radius: 0.45, height: 0.02)
+        let highlightMat = SCNMaterial()
+        highlightMat.diffuse.contents = NSColor.clear
+        highlightMat.emission.contents = NSColor(red: 0.3, green: 0.8, blue: 0.3, alpha: 0.5)
+        highlight.materials = [highlightMat]
+        let highlightNode = SCNNode(geometry: highlight)
+        highlightNode.position.y = 0.01
+        highlightNode.name = "highlight"
+        
+        // 펄스 애니메이션
+        let pulse = SCNAction.sequence([
+            SCNAction.fadeOpacity(to: 0.3, duration: 1.0),
+            SCNAction.fadeOpacity(to: 0.7, duration: 1.0),
+        ])
+        highlightNode.runAction(SCNAction.repeatForever(pulse))
+        container.addChildNode(highlightNode)
+        
+        container.castsShadow = true
+        return container
+    }
+    
+    private func createHarvestableRock() -> SCNNode {
+        let container = SCNNode()
+        
+        // 메인 바위
+        let rock = SCNSphere(radius: 0.35)
+        rock.segmentCount = 12
+        let rockMat = SCNMaterial()
+        rockMat.diffuse.contents = NSColor(white: 0.5, alpha: 1.0)
+        rockMat.roughness.contents = 0.9
+        rock.materials = [rockMat]
+        let rockNode = SCNNode(geometry: rock)
+        rockNode.position.y = 0.2
+        rockNode.scale = SCNVector3(1.0, 0.7, 1.0)
+        container.addChildNode(rockNode)
+        
+        // 작은 바위들
+        for _ in 0..<2 {
+            let small = SCNSphere(radius: CGFloat(Float.random(in: 0.1...0.18)))
+            small.materials = [rockMat]
+            let smallNode = SCNNode(geometry: small)
+            smallNode.position = SCNVector3(
+                CGFloat(Float.random(in: -0.2...0.2)),
+                CGFloat(Float.random(in: 0.05...0.15)),
+                CGFloat(Float.random(in: -0.2...0.2))
+            )
+            container.addChildNode(smallNode)
+        }
+        
+        // 하이라이트
+        let highlight = SCNCylinder(radius: 0.4, height: 0.02)
+        let highlightMat = SCNMaterial()
+        highlightMat.diffuse.contents = NSColor.clear
+        highlightMat.emission.contents = NSColor(red: 0.5, green: 0.5, blue: 0.8, alpha: 0.5)
+        highlight.materials = [highlightMat]
+        let highlightNode = SCNNode(geometry: highlight)
+        highlightNode.position.y = 0.01
+        
+        let pulse = SCNAction.sequence([
+            SCNAction.fadeOpacity(to: 0.3, duration: 1.0),
+            SCNAction.fadeOpacity(to: 0.7, duration: 1.0),
+        ])
+        highlightNode.runAction(SCNAction.repeatForever(pulse))
+        container.addChildNode(highlightNode)
+        
+        container.castsShadow = true
+        return container
+    }
+    
+    private func createBuildSiteMarker(type: StructureType) -> SCNNode {
+        let container = SCNNode()
+        
+        // 건설 지점 바닥 마커
+        let base = SCNCylinder(radius: 0.6, height: 0.02)
+        let baseMat = SCNMaterial()
+        baseMat.diffuse.contents = NSColor.clear
+        baseMat.emission.contents = NSColor(red: 1.0, green: 0.7, blue: 0.2, alpha: 0.5)
+        baseMat.transparency = 0.7
+        base.materials = [baseMat]
+        let baseNode = SCNNode(geometry: base)
+        container.addChildNode(baseNode)
+        
+        // 건설 프레임 (점선 윤곽)
+        let frameHeight: CGFloat = type == .bridge ? 0.3 : 0.8
+        
+        // 모서리 기둥들
+        let corners: [(CGFloat, CGFloat)] = [(-0.4, -0.4), (0.4, -0.4), (0.4, 0.4), (-0.4, 0.4)]
+        for (x, z) in corners {
+            let pole = SCNCylinder(radius: 0.02, height: frameHeight)
+            let poleMat = SCNMaterial()
+            poleMat.diffuse.contents = NSColor.orange.withAlphaComponent(0.6)
+            pole.materials = [poleMat]
+            let poleNode = SCNNode(geometry: pole)
+            poleNode.position = SCNVector3(x, frameHeight / 2, z)
+            container.addChildNode(poleNode)
+        }
+        
+        // 아이콘 (떠있는 3D 심볼)
+        let iconText = SCNText(string: type.icon, extrusionDepth: 0.05)
+        iconText.font = NSFont.systemFont(ofSize: 0.3)
+        let iconMat = SCNMaterial()
+        iconMat.diffuse.contents = NSColor.orange
+        iconText.materials = [iconMat]
+        let iconNode = SCNNode(geometry: iconText)
+        iconNode.position = SCNVector3(-0.15, frameHeight + 0.2, 0)
+        
+        // 회전 애니메이션
+        let rotate = SCNAction.rotateBy(x: 0, y: CGFloat.pi * 2, z: 0, duration: 4.0)
+        iconNode.runAction(SCNAction.repeatForever(rotate))
+        container.addChildNode(iconNode)
+        
+        container.name = "buildSite"
+        return container
+    }
+    
+    // MARK: - Resource Animations
+    
+    @MainActor
+    func animateChop(at x: Int, z: Int) async {
+        await withCheckedContinuation { continuation in
+            // 캐릭터가 도끼질하는 동작
+            let swing1 = SCNAction.rotateBy(x: 0.3, y: 0, z: 0, duration: 0.15)
+            let swing2 = SCNAction.rotateBy(x: -0.3, y: 0, z: 0, duration: 0.1)
+            let wait = SCNAction.wait(duration: 0.1)
+            self.characterNode.runAction(SCNAction.sequence([swing1, swing2, wait])) {
+                continuation.resume()
+            }
+        }
+    }
+    
+    @MainActor
+    func animateTreeFall(at x: Int, z: Int) async {
+        // 나무 찾기
+        let key = harvestableTreeNodes.first { $0.value.position.x == worldPosition(x: x, z: z, y: 0).x }?.key
+        guard let treeKey = key, let tree = harvestableTreeNodes[treeKey] else { return }
+        
+        await withCheckedContinuation { continuation in
+            // 나무 쓰러지는 애니메이션
+            let fall = SCNAction.rotateBy(x: 0, y: 0, z: CGFloat.pi / 2, duration: 0.5)
+            fall.timingMode = .easeIn
+            let shrink = SCNAction.scale(to: 0.1, duration: 0.3)
+            let fade = SCNAction.fadeOut(duration: 0.3)
+            
+            tree.runAction(SCNAction.sequence([fall, SCNAction.group([shrink, fade])])) {
+                tree.removeFromParentNode()
+                continuation.resume()
+            }
+        }
+        
+        harvestableTreeNodes.removeValue(forKey: treeKey)
+    }
+    
+    @MainActor
+    func animateMine(at x: Int, z: Int) async {
+        await withCheckedContinuation { continuation in
+            // 캐릭터가 곡괭이질
+            let swing = SCNAction.sequence([
+                SCNAction.rotateBy(x: 0.2, y: 0, z: 0.2, duration: 0.1),
+                SCNAction.rotateBy(x: -0.2, y: 0, z: -0.2, duration: 0.1),
+            ])
+            self.characterNode.runAction(swing) {
+                continuation.resume()
+            }
+        }
+    }
+    
+    @MainActor
+    func animateRockBreak(at x: Int, z: Int) async {
+        let key = harvestableRockNodes.first { $0.value.position.x == worldPosition(x: x, z: z, y: 0).x }?.key
+        guard let rockKey = key, let rock = harvestableRockNodes[rockKey] else { return }
+        
+        await withCheckedContinuation { continuation in
+            // 바위 부서지는 애니메이션
+            let shake = SCNAction.sequence([
+                SCNAction.moveBy(x: 0.03, y: 0, z: 0, duration: 0.05),
+                SCNAction.moveBy(x: -0.06, y: 0, z: 0, duration: 0.05),
+                SCNAction.moveBy(x: 0.03, y: 0, z: 0, duration: 0.05),
+            ])
+            let shrink = SCNAction.scale(to: 0.0, duration: 0.3)
+            
+            rock.runAction(SCNAction.sequence([shake, shrink])) {
+                rock.removeFromParentNode()
+                continuation.resume()
+            }
+        }
+        
+        harvestableRockNodes.removeValue(forKey: rockKey)
+    }
+    
+    @MainActor
+    func animateCraft() async {
+        // 제작 이펙트 (반짝임)
+        let sparkle = SCNNode()
+        let particleSystem = SCNParticleSystem()
+        particleSystem.particleSize = 0.05
+        particleSystem.birthRate = 30
+        particleSystem.particleLifeSpan = 0.5
+        particleSystem.emissionDuration = 0.3
+        particleSystem.particleColor = NSColor.yellow
+        particleSystem.blendMode = .additive
+        sparkle.addParticleSystem(particleSystem)
+        sparkle.position = characterNode.position
+        sparkle.position.y += 0.3
+        scene.rootNode.addChildNode(sparkle)
+        
+        await withCheckedContinuation { continuation in
+            let wait = SCNAction.wait(duration: 0.5)
+            sparkle.runAction(wait) {
+                sparkle.removeFromParentNode()
+                continuation.resume()
+            }
+        }
+    }
+    
+    @MainActor
+    func animateBuild(at x: Int, z: Int, progress: Int) async {
+        // 건설 진행 애니메이션
+        let key = buildSiteNodes.first { $0.value.position.x == worldPosition(x: x, z: z, y: 0).x }?.key
+        guard let siteKey = key, let site = buildSiteNodes[siteKey] else { return }
+        
+        // 건설 이펙트
+        let buildEffect = SCNNode()
+        let particle = SCNParticleSystem()
+        particle.particleSize = 0.03
+        particle.birthRate = 20
+        particle.particleLifeSpan = 0.4
+        particle.emissionDuration = 0.2
+        particle.particleColor = NSColor.orange
+        particle.blendMode = .additive
+        buildEffect.addParticleSystem(particle)
+        buildEffect.position = site.position
+        buildEffect.position.y += 0.4
+        scene.rootNode.addChildNode(buildEffect)
+        
+        // 캐릭터 동작
+        await withCheckedContinuation { continuation in
+            let hammer = SCNAction.sequence([
+                SCNAction.rotateBy(x: 0, y: 0, z: 0.2, duration: 0.1),
+                SCNAction.rotateBy(x: 0, y: 0, z: -0.2, duration: 0.1),
+            ])
+            let wait = SCNAction.wait(duration: 0.2)
+            self.characterNode.runAction(SCNAction.sequence([SCNAction.repeat(hammer, count: 2), wait])) {
+                buildEffect.removeFromParentNode()
+                continuation.resume()
+            }
+        }
+    }
+    
+    @MainActor
+    func animateBuildComplete(at x: Int, z: Int, type: StructureType) async {
+        let key = buildSiteNodes.first { $0.value.position.x == worldPosition(x: x, z: z, y: 0).x }?.key
+        guard let siteKey = key, let site = buildSiteNodes[siteKey] else { return }
+        
+        // 건설 지점 제거
+        site.removeFromParentNode()
+        buildSiteNodes.removeValue(forKey: siteKey)
+        
+        // 완성된 건물 생성
+        let structure = createCompletedStructure(type: type)
+        structure.position = worldPosition(x: x, z: z, y: tileHeight)
+        structure.scale = SCNVector3(0.1, 0.1, 0.1)
+        scene.rootNode.addChildNode(structure)
+        
+        // 팡! 하고 나타나는 애니메이션
+        await withCheckedContinuation { continuation in
+            let scaleUp = SCNAction.scale(to: 1.2, duration: 0.2)
+            let scaleNormal = SCNAction.scale(to: 1.0, duration: 0.1)
+            structure.runAction(SCNAction.sequence([scaleUp, scaleNormal])) {
+                continuation.resume()
+            }
+        }
+    }
+    
+    private func createCompletedStructure(type: StructureType) -> SCNNode {
+        let container = SCNNode()
+        
+        switch type {
+        case .bridge:
+            // 다리 (판자 깔린 모양)
+            let plank = SCNBox(width: 1.2, height: 0.1, length: 0.8, chamferRadius: 0.02)
+            let plankMat = SCNMaterial()
+            plankMat.diffuse.contents = NSColor(red: 0.55, green: 0.4, blue: 0.25, alpha: 1.0)
+            plank.materials = [plankMat]
+            let plankNode = SCNNode(geometry: plank)
+            plankNode.position.y = 0.05
+            container.addChildNode(plankNode)
+            
+            // 난간
+            for x: CGFloat in [-0.5, 0.5] {
+                let rail = SCNBox(width: 0.05, height: 0.3, length: 0.7, chamferRadius: 0.01)
+                rail.materials = [plankMat]
+                let railNode = SCNNode(geometry: rail)
+                railNode.position = SCNVector3(x, 0.2, 0)
+                container.addChildNode(railNode)
+            }
+            
+        case .house:
+            // 집 (간단한 형태)
+            let body = SCNBox(width: 0.7, height: 0.5, length: 0.6, chamferRadius: 0.02)
+            let bodyMat = SCNMaterial()
+            bodyMat.diffuse.contents = NSColor(red: 0.8, green: 0.7, blue: 0.5, alpha: 1.0)
+            body.materials = [bodyMat]
+            let bodyNode = SCNNode(geometry: body)
+            bodyNode.position.y = 0.25
+            container.addChildNode(bodyNode)
+            
+            // 지붕
+            let roof = SCNPyramid(width: 0.8, height: 0.35, length: 0.7)
+            let roofMat = SCNMaterial()
+            roofMat.diffuse.contents = NSColor(red: 0.6, green: 0.25, blue: 0.2, alpha: 1.0)
+            roof.materials = [roofMat]
+            let roofNode = SCNNode(geometry: roof)
+            roofNode.position.y = 0.55
+            container.addChildNode(roofNode)
+            
+        case .windmill:
+            // 풍차
+            let tower = SCNCylinder(radius: 0.15, height: 0.8)
+            let towerMat = SCNMaterial()
+            towerMat.diffuse.contents = NSColor(red: 0.85, green: 0.8, blue: 0.7, alpha: 1.0)
+            tower.materials = [towerMat]
+            let towerNode = SCNNode(geometry: tower)
+            towerNode.position.y = 0.4
+            container.addChildNode(towerNode)
+            
+            // 날개
+            let bladeContainer = SCNNode()
+            for i in 0..<4 {
+                let blade = SCNBox(width: 0.08, height: 0.5, length: 0.02, chamferRadius: 0.01)
+                let bladeMat = SCNMaterial()
+                bladeMat.diffuse.contents = NSColor(red: 0.55, green: 0.4, blue: 0.25, alpha: 1.0)
+                blade.materials = [bladeMat]
+                let bladeNode = SCNNode(geometry: blade)
+                bladeNode.position.y = 0.25
+                bladeNode.eulerAngles.z = CGFloat(i) * CGFloat.pi / 2
+                bladeContainer.addChildNode(bladeNode)
+            }
+            bladeContainer.position = SCNVector3(0.16, 0.7, 0)
+            bladeContainer.eulerAngles.y = CGFloat.pi / 2
+            
+            // 회전 애니메이션
+            let rotate = SCNAction.rotateBy(x: 0, y: 0, z: CGFloat.pi * 2, duration: 4.0)
+            bladeContainer.runAction(SCNAction.repeatForever(rotate))
+            container.addChildNode(bladeContainer)
+            
+        default:
+            // 기본 건물
+            let box = SCNBox(width: 0.6, height: 0.4, length: 0.6, chamferRadius: 0.05)
+            let boxMat = SCNMaterial()
+            boxMat.diffuse.contents = NSColor.gray
+            box.materials = [boxMat]
+            let boxNode = SCNNode(geometry: box)
+            boxNode.position.y = 0.2
+            container.addChildNode(boxNode)
+        }
+        
+        container.castsShadow = true
+        return container
     }
 }

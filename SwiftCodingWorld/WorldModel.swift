@@ -1,7 +1,7 @@
 import Foundation
 import SceneKit
 
-// MARK: - Tile Types
+// MARK: - Legacy Tile Types (호환용)
 enum TileType: Int, Codable {
     case empty = 0
     case ground = 1
@@ -9,6 +9,107 @@ enum TileType: Int, Codable {
     case groundWithSwitch = 3
     case wall = 4
     case stair = 5
+}
+
+// MARK: - New Type System
+
+/// 바닥 타입 (모두 이동 가능, 시각적 차이만)
+enum GroundType: String, Codable {
+    case grass      // 잔디 - 초록
+    case dirt       // 흙 - 갈색
+    case stone      // 돌바닥 - 회색
+    case path       // 포장길 - 밝은 돌
+    case water      // 물 - 이동 불가 (유일한 예외)
+    
+    var isWalkable: Bool {
+        self != .water
+    }
+    
+    var color: NSColor {
+        switch self {
+        case .grass: return NSColor(red: 0.35, green: 0.55, blue: 0.25, alpha: 1.0)
+        case .dirt:  return NSColor(red: 0.45, green: 0.32, blue: 0.2, alpha: 1.0)
+        case .stone: return NSColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1.0)
+        case .path:  return NSColor(red: 0.7, green: 0.68, blue: 0.6, alpha: 1.0)
+        case .water: return NSColor(red: 0.2, green: 0.5, blue: 0.7, alpha: 1.0)
+        }
+    }
+}
+
+/// 오브젝트 타입 (타일 위에 배치)
+enum ObjectType: String, Codable {
+    case none           // 없음
+    case rock           // 바위 (blocking)
+    case tree           // 나무 (blocking)
+    case grassTuft      // 풀숲 (non-blocking, 장식)
+    case flower         // 꽃 (non-blocking, 장식)
+    case gem            // 보석 (non-blocking, 수집)
+    case switchObj      // 스위치 (non-blocking, 상호작용)
+    case stairNorth     // 북쪽 계단
+    case stairEast      // 동쪽 계단
+    case stairSouth     // 남쪽 계단
+    case stairWest      // 서쪽 계단
+    
+    var isBlocking: Bool {
+        switch self {
+        case .rock, .tree:
+            return true
+        default:
+            return false
+        }
+    }
+    
+    var isStair: Bool {
+        switch self {
+        case .stairNorth, .stairEast, .stairSouth, .stairWest:
+            return true
+        default:
+            return false
+        }
+    }
+    
+    var stairDirection: Direction? {
+        switch self {
+        case .stairNorth: return .north
+        case .stairEast:  return .east
+        case .stairSouth: return .south
+        case .stairWest:  return .west
+        default: return nil
+        }
+    }
+}
+
+/// 새로운 타일 구조 (바닥 + 오브젝트)
+struct Tile: Codable {
+    var ground: GroundType
+    var object: ObjectType
+    
+    init(ground: GroundType = .grass, object: ObjectType = .none) {
+        self.ground = ground
+        self.object = object
+    }
+    
+    var isWalkable: Bool {
+        ground.isWalkable && !object.isBlocking
+    }
+    
+    // 기존 TileType에서 변환
+    static func from(legacy: TileType) -> Tile {
+        switch legacy {
+        case .empty:
+            return Tile(ground: .water, object: .none)
+        case .ground:
+            return Tile(ground: .grass, object: .none)
+        case .groundWithGem:
+            return Tile(ground: .path, object: .gem)
+        case .groundWithSwitch:
+            return Tile(ground: .stone, object: .switchObj)
+        case .wall:
+            return Tile(ground: .stone, object: .rock)
+        case .stair:
+            return Tile(ground: .stone, object: .stairNorth)
+        }
+    }
 }
 
 // MARK: - Direction
@@ -78,6 +179,11 @@ class WorldModel: ObservableObject {
     @Published var isComplete: Bool = false
     @Published var hasError: Bool = false
     @Published var errorMessage: String = ""
+    
+    // 자원 시스템
+    @Published var worldObjects: [WorldObject] = []
+    @Published var buildSites: [BuildSite] = []
+    let inventory = Inventory()
     
     let width: Int
     let depth: Int
@@ -199,13 +305,23 @@ struct LevelDefinition {
     let hints: [String]
 }
 
+// MARK: - CodeRuins 레벨 정의
 let levels: [LevelDefinition] = [
-    // Level 1: Simple forward + collect gem
+    // Level 1: 태초의 정원 - 깨어남
     LevelDefinition(
-        title: "보석 수집하기",
-        subtitle: "코딩 배우기 1",
-        goal: "보석을 수집하세요.",
-        description: "Byte를 앞으로 움직여서 보석을 수집하세요.\nmoveForward()와 collectGem() 명령을 사용합니다.",
+        title: "깨어남",
+        subtitle: "태초의 정원",
+        goal: "코어 조각을 회수하세요.",
+        description: """
+눈을 떴다. 어디인지 모르겠다.
+오래된 돌 위에 빛나는 무언가가 보인다...
+
+바이트가 속삭인다:
+"코어 조각이야. 회수해줘. 세계를 복원하는 열쇠야."
+
+moveForward()로 앞으로 나아가고,
+collectGem()으로 조각을 회수해.
+""",
         width: 5, depth: 5,
         tiles: [
             [.empty, .empty,  .empty, .empty, .empty],
@@ -218,14 +334,21 @@ let levels: [LevelDefinition] = [
         startX: 1, startZ: 3, startDirection: .north,
         gems: [(1, 1)],
         switches: [],
-        hints: ["moveForward()를 두 번 사용한 뒤 collectGem()을 사용하세요."]
+        hints: ["moveForward()를 두 번 써서 앞으로 가고, collectGem()으로 코어 조각을 회수해."]
     ),
-    // Level 2: Turn + collect
+    // Level 2: 갈림길
     LevelDefinition(
-        title: "방향 전환하기",
-        subtitle: "코딩 배우기 2",
-        goal: "방향을 바꿔서 보석을 수집하세요.",
-        description: "turnLeft() 명령으로 방향을 바꿀 수 있습니다.\n보석이 있는 곳까지 이동하세요.",
+        title: "잊힌 갈림길",
+        subtitle: "태초의 정원",
+        goal: "방향을 바꿔 코어 조각을 찾으세요.",
+        description: """
+길이 꺾여 있다. 그냥 앞으로만 갈 수 없어.
+
+바이트가 말한다:
+"turnLeft() — 왼쪽으로 돌 수 있어. 방향을 바꿔봐."
+
+새로운 명령을 배웠다. 세계가 조금씩 떠오른다.
+""",
         width: 5, depth: 5,
         tiles: [
             [.empty, .empty,  .empty,  .empty, .empty],
@@ -240,12 +363,20 @@ let levels: [LevelDefinition] = [
         switches: [],
         hints: ["위로 이동한 후 turnLeft()로 오른쪽을... 아, turnRight가 없으니 turnLeft를 세 번 하세요!"]
     ),
-    // Level 3: Toggle switch (matches the screenshot)
+    // Level 3: 게이트 활성화
     LevelDefinition(
-        title: "스위치 작동시키기",
-        subtitle: "코딩 배우기 3",
-        goal: "보석을 수집한 다음 스위치를 켜세요.",
-        description: "Byte를 움직이고 보석을 수집하게 하는 방법을 배워봤습니다.\n이번 퍼즐에서는 새로운 명령인 toggleSwitch()를 배웁니다.",
+        title: "잠든 게이트",
+        subtitle: "태초의 정원",
+        goal: "코어 조각을 모으고 게이트를 활성화하세요.",
+        description: """
+오래된 게이트가 보인다. 빛을 잃은 채 잠들어 있다.
+
+바이트가 설명한다:
+"toggleSwitch() — 게이트를 깨울 수 있어.
+코어 조각을 먼저 모으고, 게이트를 활성화해."
+
+게이트가 켜지면, 새로운 길이 열릴지도 몰라.
+""",
         width: 5, depth: 5,
         tiles: [
             [.empty, .empty,  .empty,  .empty,  .empty],
@@ -259,17 +390,26 @@ let levels: [LevelDefinition] = [
         gems: [(1, 1)],
         switches: [(3, 1)],
         hints: [
-            "1. Byte를 보석이 있는 곳까지 움직이고 보석을 수집하는 명령을 입력합니다.",
-            "2. Byte를 스위치가 있는 곳까지 움직이고 스위치를 작동시키는 명령을 추가로 입력합니다.",
-            "3. 코드를 실행합니다."
+            "1. 바이트를 코어 조각이 있는 곳까지 이동시키고 collectGem()으로 회수해.",
+            "2. 게이트가 있는 곳까지 이동한 뒤 toggleSwitch()로 활성화해.",
+            "3. 코드를 실행해서 확인해봐."
         ]
     ),
-    // Level 4: More complex
+    // Level 4: 순환의 길
     LevelDefinition(
-        title: "복합 퍼즐",
-        subtitle: "코딩 배우기 4",
-        goal: "모든 보석을 수집하고 모든 스위치를 켜세요.",
-        description: "여러 보석과 스위치가 있는 복합 퍼즐입니다.\n지금까지 배운 모든 명령을 활용하세요.",
+        title: "순환의 유적",
+        subtitle: "태초의 정원",
+        goal: "모든 코어 조각을 회수하고 게이트를 활성화하세요.",
+        description: """
+거대한 순환 구조의 유적이 나타났다.
+여러 개의 코어 조각이 흩어져 있다.
+
+바이트가 중얼거린다:
+"이곳은 '루프'의 수호자가 지키던 곳이야.
+반복의 힘... 언젠가 배우게 될 거야."
+
+지금은 하나씩, 차근차근.
+""",
         width: 7, depth: 7,
         tiles: [
             [.empty, .empty,  .empty,  .empty,  .empty,  .empty,  .empty],
@@ -284,6 +424,6 @@ let levels: [LevelDefinition] = [
         startX: 1, startZ: 5, startDirection: .north,
         gems: [(1, 1), (5, 1)],
         switches: [(5, 5)],
-        hints: ["외곽을 따라 이동하면서 보석과 스위치를 찾으세요."]
+        hints: ["유적의 외곽을 따라 이동하며 코어 조각과 게이트를 찾아봐."]
     ),
 ]

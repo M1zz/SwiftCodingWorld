@@ -8,6 +8,14 @@ enum Command: Equatable {
     case turnLeft
     case collectGem
     case toggleSwitch
+    // 자원 명령어
+    case chopTree
+    case mineStone
+    case mineIron
+    case craftPlanks
+    case craftBricks
+    case craftGear
+    case build
     
     var displayName: String {
         switch self {
@@ -15,6 +23,13 @@ enum Command: Equatable {
         case .turnLeft: return "turnLeft()"
         case .collectGem: return "collectGem()"
         case .toggleSwitch: return "toggleSwitch()"
+        case .chopTree: return "chopTree()"
+        case .mineStone: return "mineStone()"
+        case .mineIron: return "mineIron()"
+        case .craftPlanks: return "craftPlanks()"
+        case .craftBricks: return "craftBricks()"
+        case .craftGear: return "craftGear()"
+        case .build: return "build()"
         }
     }
 }
@@ -29,6 +44,7 @@ class CommandParser {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             if trimmed.isEmpty || trimmed.hasPrefix("//") { continue }
             
+            // 기본 명령어
             if trimmed.contains("moveForward") {
                 commands.append(.moveForward)
             } else if trimmed.contains("turnLeft") {
@@ -37,6 +53,22 @@ class CommandParser {
                 commands.append(.collectGem)
             } else if trimmed.contains("toggleSwitch") {
                 commands.append(.toggleSwitch)
+            }
+            // 자원 명령어
+            else if trimmed.contains("chopTree") {
+                commands.append(.chopTree)
+            } else if trimmed.contains("mineStone") {
+                commands.append(.mineStone)
+            } else if trimmed.contains("mineIron") {
+                commands.append(.mineIron)
+            } else if trimmed.contains("craftPlanks") {
+                commands.append(.craftPlanks)
+            } else if trimmed.contains("craftBricks") {
+                commands.append(.craftBricks)
+            } else if trimmed.contains("craftGear") {
+                commands.append(.craftGear)
+            } else if trimmed.contains("build") {
+                commands.append(.build)
             }
         }
         
@@ -120,6 +152,21 @@ class CommandExecutor: ObservableObject {
             return await executeCollectGem()
         case .toggleSwitch:
             return await executeToggleSwitch()
+        // 자원 명령어
+        case .chopTree:
+            return await executeChopTree()
+        case .mineStone:
+            return await executeMineStone()
+        case .mineIron:
+            return await executeMineIron()
+        case .craftPlanks:
+            return await executeCraft(recipe: .planks)
+        case .craftBricks:
+            return await executeCraft(recipe: .bricks)
+        case .craftGear:
+            return await executeCraft(recipe: .gear)
+        case .build:
+            return await executeBuild()
         }
     }
     
@@ -190,6 +237,144 @@ class CommandExecutor: ObservableObject {
             return true
         } else {
             world.errorMessage = "이 위치에 스위치가 없습니다."
+            return false
+        }
+    }
+    
+    // MARK: - Resource Commands
+    
+    @MainActor
+    private func executeChopTree() async -> Bool {
+        // 현재 위치에 나무가 있는지 확인
+        if let index = world.worldObjects.firstIndex(where: {
+            $0.x == world.characterX && $0.z == world.characterZ &&
+            $0.type == .tree && !$0.isHarvested
+        }) {
+            world.worldObjects[index].health -= 1
+            
+            // 벌목 애니메이션
+            await sceneManager?.animateChop(at: world.characterX, z: world.characterZ)
+            
+            if world.worldObjects[index].health <= 0 {
+                // 나무 쓰러짐!
+                world.worldObjects[index].isHarvested = true
+                let yield = world.worldObjects[index].resourceYield
+                world.inventory.add(yield.type, amount: yield.amount)
+                await sceneManager?.animateTreeFall(at: world.characterX, z: world.characterZ)
+                print("🪵 나무 벌목 완료! +\(yield.amount) \(yield.type.rawValue)")
+            } else {
+                print("🪓 나무 벌목 중... 남은 체력: \(world.worldObjects[index].health)")
+            }
+            return true
+        } else {
+            world.errorMessage = "이 위치에 벨 수 있는 나무가 없습니다."
+            return false
+        }
+    }
+    
+    @MainActor
+    private func executeMineStone() async -> Bool {
+        if let index = world.worldObjects.firstIndex(where: {
+            $0.x == world.characterX && $0.z == world.characterZ &&
+            $0.type == .rock && !$0.isHarvested
+        }) {
+            world.worldObjects[index].health -= 1
+            
+            await sceneManager?.animateMine(at: world.characterX, z: world.characterZ)
+            
+            if world.worldObjects[index].health <= 0 {
+                world.worldObjects[index].isHarvested = true
+                let yield = world.worldObjects[index].resourceYield
+                world.inventory.add(yield.type, amount: yield.amount)
+                await sceneManager?.animateRockBreak(at: world.characterX, z: world.characterZ)
+                print("🪨 바위 채굴 완료! +\(yield.amount) \(yield.type.rawValue)")
+            }
+            return true
+        } else {
+            world.errorMessage = "이 위치에 캘 수 있는 바위가 없습니다."
+            return false
+        }
+    }
+    
+    @MainActor
+    private func executeMineIron() async -> Bool {
+        if let index = world.worldObjects.firstIndex(where: {
+            $0.x == world.characterX && $0.z == world.characterZ &&
+            $0.type == .oreDeposit && !$0.isHarvested
+        }) {
+            world.worldObjects[index].health -= 1
+            
+            await sceneManager?.animateMine(at: world.characterX, z: world.characterZ)
+            
+            if world.worldObjects[index].health <= 0 {
+                world.worldObjects[index].isHarvested = true
+                let yield = world.worldObjects[index].resourceYield
+                world.inventory.add(yield.type, amount: yield.amount)
+                print("⛏️ 철광석 채굴 완료! +\(yield.amount) \(yield.type.rawValue)")
+            }
+            return true
+        } else {
+            world.errorMessage = "이 위치에 캘 수 있는 철광석이 없습니다."
+            return false
+        }
+    }
+    
+    @MainActor
+    private func executeCraft(recipe: Recipe) async -> Bool {
+        // 재료 확인
+        guard world.inventory.hasAll(recipe.inputs) else {
+            let missing = recipe.inputs.filter { !world.inventory.has($0.key, amount: $0.value) }
+            let missingStr = missing.map { "\($0.key.rawValue) \($0.value)개" }.joined(separator: ", ")
+            world.errorMessage = "재료가 부족합니다. 필요: \(missingStr)"
+            return false
+        }
+        
+        // 재료 소모
+        _ = world.inventory.removeAll(recipe.inputs)
+        
+        // 결과물 생성
+        world.inventory.add(recipe.output, amount: recipe.outputAmount)
+        
+        await sceneManager?.animateCraft()
+        print("🔨 제작 완료! +\(recipe.outputAmount) \(recipe.output.rawValue)")
+        return true
+    }
+    
+    @MainActor
+    private func executeBuild() async -> Bool {
+        // 현재 위치에 건설 지점이 있는지 확인
+        if let index = world.buildSites.firstIndex(where: {
+            $0.x == world.characterX && $0.z == world.characterZ && !$0.isComplete
+        }) {
+            let site = world.buildSites[index]
+            
+            // 필요한 자원 확인 (매 build마다 일부 소모)
+            let requiredPerBuild = site.structureType.requiredResources.mapValues { max(1, $0 / 5) }
+            
+            guard world.inventory.hasAll(requiredPerBuild) else {
+                let needed = site.structureType.requiredResources
+                let neededStr = needed.map { "\($0.key.rawValue) \($0.value)개" }.joined(separator: ", ")
+                world.errorMessage = "\(site.structureType.rawValue) 건설에 필요: \(neededStr)"
+                return false
+            }
+            
+            // 자원 소모
+            _ = world.inventory.removeAll(requiredPerBuild)
+            
+            // 진행도 증가
+            world.buildSites[index].progress += site.progressPerBuild
+            
+            await sceneManager?.animateBuild(at: world.characterX, z: world.characterZ, progress: world.buildSites[index].progress)
+            
+            if world.buildSites[index].isComplete {
+                print("🏗️ \(site.structureType.rawValue) 건설 완료!")
+                await sceneManager?.animateBuildComplete(at: world.characterX, z: world.characterZ, type: site.structureType)
+            } else {
+                print("🔧 건설 중... \(world.buildSites[index].progress)%")
+            }
+            return true
+        } else {
+            world.errorMessage = "이 위치에 건설 지점이 없습니다."
             return false
         }
     }

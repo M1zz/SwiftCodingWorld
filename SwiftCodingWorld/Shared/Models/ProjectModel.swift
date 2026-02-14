@@ -167,6 +167,140 @@ extension Project {
                 isCompleted: false,
                 isLocked: false
             ),
+            // 스킬 학습 스테이지
+            Stage(
+                id: "stage-5",
+                number: 5,
+                title: "스킬: 오른쪽 회전",
+                subtitle: "함수 배우기 1",
+                goal: "turnRight() 스킬을 사용해서 보석을 수집하세요.",
+                description: """
+                turnLeft()만으로 오른쪽으로 돌려면 3번 돌아야 해요.
+                
+                이제 **스킬**을 배워봅시다!
+                스킬은 여러 명령을 하나로 묶은 것입니다.
+                
+                turnRight() 스킬이 해금되었습니다.
+                오른쪽 스킬 패널에서 사용해보세요!
+                """,
+                hints: [
+                    "오른쪽 '스킬' 버튼을 눌러 패널을 열어보세요.",
+                    "turnRight()를 클릭하면 코드에 추가됩니다.",
+                ],
+                isCompleted: false,
+                isLocked: false
+            ),
+            Stage(
+                id: "stage-6",
+                number: 6,
+                title: "스킬: 뒤돌기",
+                subtitle: "함수 배우기 2",
+                goal: "turnAround() 스킬로 180도 회전해보세요.",
+                description: """
+                뒤로 돌아보려면 turnLeft()를 두 번 해야 합니다.
+                
+                turnAround() 스킬이 이것을 해줍니다!
+                보석을 줍고 뒤로 돌아서 스위치를 켜보세요.
+                """,
+                hints: [
+                    "먼저 앞으로 가서 보석을 수집하세요.",
+                    "turnAround()로 뒤를 돌아보세요.",
+                ],
+                isCompleted: false,
+                isLocked: false
+            ),
+            Stage(
+                id: "stage-7",
+                number: 7,
+                title: "나만의 스킬 만들기",
+                subtitle: "함수 배우기 3",
+                goal: "직접 스킬을 만들어서 퍼즐을 풀어보세요.",
+                description: """
+                이제 직접 스킬을 만들어볼 차례!
+                
+                스킬 패널의 **+** 버튼으로 새 스킬을 만들 수 있어요.
+                
+                반복되는 패턴을 스킬로 만들면 코드가 깔끔해집니다.
+                예: moveForward() + collectGem() → collectAndMove()
+                """,
+                hints: [
+                    "스킬 패널의 + 버튼을 클릭하세요.",
+                    "반복되는 명령 조합을 스킬로 만들어보세요.",
+                ],
+                isCompleted: false,
+                isLocked: false
+            ),
+            // 자원/건설 스테이지
+            Stage(
+                id: "stage-8",
+                number: 8,
+                title: "🪓 나무 베기",
+                subtitle: "자원 수집 1",
+                goal: "나무를 베어서 목재를 수집하세요.",
+                description: """
+                새로운 명령어를 배워봅시다!
+                
+                **chopTree()** - 나무를 벱니다
+                나무 위치로 이동한 후 chopTree()를 사용하세요.
+                
+                나무는 여러 번 베야 쓰러집니다 (3번).
+                목재가 2개씩 나와요!
+                """,
+                hints: [
+                    "나무 위치로 moveForward()로 이동하세요.",
+                    "chopTree()를 3번 사용하면 나무가 쓰러집니다.",
+                ],
+                isCompleted: false,
+                isLocked: false
+            ),
+            Stage(
+                id: "stage-9",
+                number: 9,
+                title: "🔨 판자 만들기",
+                subtitle: "제작 배우기",
+                goal: "목재를 모아서 판자를 만드세요.",
+                description: """
+                수집한 자원을 가공해봅시다!
+                
+                **craftPlanks()** - 목재 1개 → 판자 2개
+                
+                먼저 나무를 베어 목재를 모으고,
+                craftPlanks()로 판자를 만드세요.
+                """,
+                hints: [
+                    "먼저 chopTree()로 목재를 수집하세요.",
+                    "목재가 있으면 craftPlanks()를 사용할 수 있습니다.",
+                ],
+                isCompleted: false,
+                isLocked: false
+            ),
+            Stage(
+                id: "stage-10",
+                number: 10,
+                title: "🌉 다리 만들기",
+                subtitle: "건설 배우기",
+                goal: "다리를 건설해서 다음 섬으로 가세요!",
+                description: """
+                드디어 다리를 만들 시간입니다!
+                
+                다리에 필요한 자원: **판자 10개**
+                
+                1. 나무 5그루 벌목 → 목재 10개
+                2. craftPlanks() 5번 → 판자 10개
+                3. 건설 지점에서 **build()** 5번
+                
+                반복 작업이 많죠? 
+                이래서 프로그래밍이 필요합니다! 💡
+                """,
+                hints: [
+                    "나무 5그루를 베세요 (chopTree × 15번).",
+                    "craftPlanks()를 5번 실행하세요.",
+                    "건설 지점으로 가서 build()를 5번 실행하세요.",
+                    "힌트: 스킬을 만들어서 반복을 줄여보세요!",
+                ],
+                isCompleted: false,
+                isLocked: false
+            ),
         ]
     )
 

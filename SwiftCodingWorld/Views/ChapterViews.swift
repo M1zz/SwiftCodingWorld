@@ -705,11 +705,9 @@ struct EpisodeGamePlayView: View {
         world.reset()
         sceneManager.resetCharacterPosition()
         
-        // 블록들을 코드로 변환
-        let code = blockProgram.toCode()
-        print("Generated code:\n\(code)")  // 디버그용
-        
-        executor.execute(code: code)
+        // 블록 프로그램 직접 실행 (텍스트 변환 없이)
+        print("Executing \(blockProgram.blocks.count) blocks directly")
+        executor.executeBlocks(program: blockProgram)
         
         // 실행 완료 감시
         Task {

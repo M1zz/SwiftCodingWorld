@@ -13,6 +13,10 @@ enum Command: Equatable {
     // 상호작용
     case collectGem
     case toggleSwitch
+    // 변수
+    case setVariable(name: String, value: Int)
+    case changeVariable(name: String, delta: Int)
+    case randomNumber(name: String, max: Int)
     // 출력
     case say(String)
     case wait(Double)
@@ -34,6 +38,9 @@ enum Command: Equatable {
         case .jump: return "jump()"
         case .collectGem: return "collectGem()"
         case .toggleSwitch: return "toggleSwitch()"
+        case .setVariable(let name, let value): return "\(name) = \(value)"
+        case .changeVariable(let name, let delta): return "\(name) += \(delta)"
+        case .randomNumber(let name, let max): return "\(name) = random(1...\(max))"
         case .say(let msg): return "say(\"\(msg)\")"
         case .wait(let sec): return "wait(\(sec))"
         case .chopTree: return "chopTree()"
@@ -134,6 +141,190 @@ class CommandExecutor: ObservableObject {
         }
     }
     
+    // MARK: - Block Program Direct Execution (블록 직접 실행)
+    func executeBlocks(program: BlockProgram) {
+        guard !isExecuting else { return }
+        
+        world.isRunning = true
+        isExecuting = true
+        currentCommandIndex = -1
+        
+        executionTask = Task { @MainActor in
+            sceneManager?.resetCharacterPosition()
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            
+            let success = await executeBlockList(program.blocks)
+            
+            if !success && !world.hasError {
+                world.hasError = true
+            }
+            
+            // Check completion
+            if world.gemsCollected == world.totalGems &&
+               world.switchesActivated == world.totalSwitches {
+                world.isComplete = true
+            }
+            
+            world.isRunning = false
+            isExecuting = false
+        }
+    }
+    
+    @MainActor
+    private func executeBlockList(_ blocks: [CommandBlock]) async -> Bool {
+        for block in blocks {
+            if Task.isCancelled { return false }
+            
+            let success = await executeBlock(block)
+            if !success { return false }
+            
+            try? await Task.sleep(nanoseconds: 200_000_000)
+        }
+        return true
+    }
+    
+    @MainActor
+    private func executeBlock(_ block: CommandBlock) async -> Bool {
+        switch block.kind {
+        // 동작
+        case .moveForward:
+            return await executeMoveForward()
+        case .turnLeft:
+            return await executeTurnLeft()
+        case .turnRight:
+            return await executeTurnRight()
+        case .turnAround:
+            return await executeTurnAround()
+        case .jump:
+            return await executeJump()
+            
+        // 상호작용
+        case .collectGem:
+            return await executeCollectGem()
+        case .toggleSwitch:
+            return await executeToggleSwitch()
+            
+        // 제어문
+        case .repeatTimes:
+            for _ in 1...block.repeatCount {
+                if Task.isCancelled { return false }
+                let success = await executeBlockList(block.children)
+                if !success { return false }
+            }
+            return true
+            
+        case .repeatWhile:
+            var iterations = 0
+            let maxIterations = 1000 // 무한루프 방지
+            while evaluateBlockCondition(block.condition) && iterations < maxIterations {
+                if Task.isCancelled { return false }
+                let success = await executeBlockList(block.children)
+                if !success { return false }
+                iterations += 1
+            }
+            return true
+            
+        case .repeatForever:
+            var iterations = 0
+            let maxIterations = 1000 // 무한루프 방지
+            while iterations < maxIterations {
+                if Task.isCancelled { return false }
+                let success = await executeBlockList(block.children)
+                if !success { return false }
+                iterations += 1
+            }
+            return true
+            
+        case .ifThen:
+            if evaluateBlockCondition(block.condition) {
+                return await executeBlockList(block.children)
+            }
+            return true
+            
+        case .ifElse:
+            if evaluateBlockCondition(block.condition) {
+                return await executeBlockList(block.children)
+            } else {
+                return await executeBlockList(block.elseChildren)
+            }
+            
+        case .breakLoop:
+            // break는 현재 구조에서 처리 어려움 - 일단 skip
+            return true
+            
+        // 함수
+        case .defineFunction:
+            // 함수 정의 저장
+            world.userFunctions[block.functionName] = block.children
+            return true
+            
+        case .callFunction:
+            // 저장된 함수 실행
+            if let funcBlocks = world.userFunctions[block.functionName] as? [CommandBlock] {
+                return await executeBlockList(funcBlocks)
+            }
+            world.errorMessage = "함수 '\(block.functionName)'을(를) 찾을 수 없습니다."
+            return false
+            
+        // 변수
+        case .setVariable:
+            world.variables[block.variableName] = block.variableValue
+            print("📊 \(block.variableName) = \(block.variableValue)")
+            return true
+            
+        case .changeVariable:
+            let current = world.variables[block.variableName] ?? 0
+            world.variables[block.variableName] = current + block.variableValue
+            print("📊 \(block.variableName) += \(block.variableValue) → \(world.variables[block.variableName]!)")
+            return true
+            
+        case .randomNumber:
+            let value = Int.random(in: 1...max(1, block.repeatCount))
+            world.variables[block.variableName] = value
+            print("🎲 \(block.variableName) = random(1...\(block.repeatCount)) → \(value)")
+            return true
+            
+        // 출력
+        case .say:
+            world.speechBubble = block.message
+            print("💬 \(block.message)")
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            world.speechBubble = nil
+            return true
+            
+        case .wait:
+            try? await Task.sleep(nanoseconds: UInt64(block.waitSeconds * 1_000_000_000))
+            return true
+            
+        case .printMessage:
+            print("📝 \(block.message)")
+            return true
+        }
+    }
+    
+    private func evaluateBlockCondition(_ condition: ConditionType) -> Bool {
+        switch condition {
+        case .isOnGem:
+            return world.gems.contains { $0.x == world.characterX && $0.z == world.characterZ && !$0.collected }
+        case .isOnSwitch:
+            return world.switches.contains { $0.x == world.characterX && $0.z == world.characterZ }
+        case .isBlocked:
+            let (nx, nz) = world.nextPosition()
+            return !world.canMoveTo(x: nx, z: nz)
+        case .isBlockedLeft:
+            let leftDir = world.characterDirection.left
+            let (nx, nz) = world.positionInDirection(leftDir)
+            return !world.canMoveTo(x: nx, z: nz)
+        case .isBlockedRight:
+            let rightDir = world.characterDirection.right
+            let (nx, nz) = world.positionInDirection(rightDir)
+            return !world.canMoveTo(x: nx, z: nz)
+        case .notBlocked:
+            let (nx, nz) = world.nextPosition()
+            return world.canMoveTo(x: nx, z: nz)
+        }
+    }
+    
     // 새 인터프리터 기반 실행 (for, while, if 지원)
     private func executeWithInterpreter(code: String) {
         executionTask = Task { @MainActor in
@@ -225,6 +416,9 @@ class CommandExecutor: ObservableObject {
         case .jump: return .jump
         case .collectGem: return .collectGem
         case .toggleSwitch: return .toggleSwitch
+        case .setVariable: return .setVariable(name: "x", value: 0)
+        case .changeVariable: return .changeVariable(name: "x", delta: 1)
+        case .randomNumber: return .randomNumber(name: "x", max: 10)
         case .breakLoop: return .moveForward // break는 인터프리터에서 처리
         case .say: return .say("")
         case .wait: return .wait(1.0)
@@ -301,6 +495,14 @@ class CommandExecutor: ObservableObject {
             return await executeCollectGem()
         case .toggleSwitch:
             return await executeToggleSwitch()
+        // 변수 명령어
+        case .setVariable(let name, let value):
+            return executeSetVariable(name: name, value: value)
+        case .changeVariable(let name, let delta):
+            return executeChangeVariable(name: name, delta: delta)
+        case .randomNumber(let name, let max):
+            return executeRandomNumber(name: name, max: max)
+        // 출력
         case .say(let message):
             return await executeSay(message: message)
         case .wait(let seconds):
@@ -386,9 +588,12 @@ class CommandExecutor: ObservableObject {
     
     @MainActor
     private func executeSay(message: String) async -> Bool {
-        // 캐릭터 말풍선 (콘솔 출력으로 대체)
+        // 캐릭터 말풍선
+        world.speechBubble = message
         print("💬 Byte: \(message)")
-        // TODO: 씬에 말풍선 UI 추가
+        // 2초 후 말풍선 제거
+        try? await Task.sleep(nanoseconds: 2_000_000_000)
+        world.speechBubble = nil
         return true
     }
     
@@ -396,6 +601,31 @@ class CommandExecutor: ObservableObject {
     private func executeWait(seconds: Double) async -> Bool {
         // 지정된 시간 대기
         try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+        return true
+    }
+    
+    // MARK: - Variable Commands
+    
+    @MainActor
+    private func executeSetVariable(name: String, value: Int) -> Bool {
+        world.variables[name] = value
+        print("📊 \(name) = \(value)")
+        return true
+    }
+    
+    @MainActor
+    private func executeChangeVariable(name: String, delta: Int) -> Bool {
+        let current = world.variables[name] ?? 0
+        world.variables[name] = current + delta
+        print("📊 \(name) = \(current) + \(delta) = \(world.variables[name]!)")
+        return true
+    }
+    
+    @MainActor
+    private func executeRandomNumber(name: String, max: Int) -> Bool {
+        let value = Int.random(in: 1...max)
+        world.variables[name] = value
+        print("🎲 \(name) = random(1...\(max)) = \(value)")
         return true
     }
     

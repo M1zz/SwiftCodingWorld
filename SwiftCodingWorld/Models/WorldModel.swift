@@ -180,6 +180,13 @@ class WorldModel: ObservableObject {
     @Published var hasError: Bool = false
     @Published var errorMessage: String = ""
     
+    // 변수 시스템 (블록 프로그래밍용)
+    @Published var variables: [String: Int] = [:]
+    @Published var speechBubble: String? = nil  // 캐릭터 말풍선
+    
+    // 함수 저장소 (사용자 정의 함수)
+    var userFunctions: [String: [Any]] = [:]  // 함수명 -> 블록 배열
+    
     // 자원 시스템
     @Published var worldObjects: [WorldObject] = []
     @Published var buildSites: [BuildSite] = []
@@ -267,6 +274,11 @@ class WorldModel: ObservableObject {
         isComplete = false
         hasError = false
         errorMessage = ""
+        
+        // 변수/함수 초기화
+        variables.removeAll()
+        userFunctions.removeAll()
+        speechBubble = nil
         
         for i in gems.indices {
             gems[i].collected = false

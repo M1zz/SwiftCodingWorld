@@ -29,6 +29,10 @@ enum CommandType: String, CaseIterable {
     // 상호작용
     case collectGem = "collectGem"
     case toggleSwitch = "toggleSwitch"
+    // 변수
+    case setVariable = "setVariable"
+    case changeVariable = "changeVariable"
+    case randomNumber = "randomNumber"
     // 제어
     case breakLoop = "break"
     // 출력

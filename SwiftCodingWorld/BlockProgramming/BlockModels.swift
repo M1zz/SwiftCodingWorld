@@ -366,12 +366,11 @@ class CommandBlock: Identifiable, ObservableObject, Equatable {
         case .callFunction:
             return "\(pad)\(functionName)()"
         case .setVariable:
-            return "\(pad)var \(variableName) = \(variableValue)"
+            return "\(pad)setVariable(\"\(variableName)\", \(variableValue))"
         case .changeVariable:
-            let sign = variableValue >= 0 ? "+" : ""
-            return "\(pad)\(variableName) \(sign)= \(variableValue)"
+            return "\(pad)changeVariable(\"\(variableName)\", \(variableValue))"
         case .randomNumber:
-            return "\(pad)Int.random(in: 1...\(repeatCount))"
+            return "\(pad)randomNumber(\"\(variableName)\", \(repeatCount))"
         case .say:
             return "\(pad)say(\"\(message)\")"
         case .wait:

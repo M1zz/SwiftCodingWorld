@@ -369,9 +369,9 @@ struct CreateCustomBlockSheet: View {
             HStack(spacing: 0) {
                 // 왼쪽: 설정
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 24) {
+                    VStack(alignment: .leading, spacing: 32) {
                         // 이름
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 12) {
                             Text("이름")
                                 .font(.system(size: 13, weight: .semibold))
                                 .foregroundColor(.secondary)
@@ -380,16 +380,16 @@ struct CreateCustomBlockSheet: View {
                         }
                         
                         // 아이콘
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 14) {
                             Text("아이콘")
                                 .font(.system(size: 13, weight: .semibold))
                                 .foregroundColor(.secondary)
-                            LazyVGrid(columns: Array(repeating: GridItem(.fixed(44)), count: 5), spacing: 10) {
+                            LazyVGrid(columns: Array(repeating: GridItem(.fixed(48)), count: 5), spacing: 12) {
                                 ForEach(availableIcons, id: \.self) { iconName in
                                     Button(action: { icon = iconName }) {
                                         Image(systemName: iconName)
-                                            .font(.system(size: 18))
-                                            .frame(width: 40, height: 40)
+                                            .font(.system(size: 20))
+                                            .frame(width: 44, height: 44)
                                             .background(icon == iconName ? colorValue.opacity(0.3) : Color.secondary.opacity(0.1))
                                             .cornerRadius(10)
                                     }
@@ -399,17 +399,17 @@ struct CreateCustomBlockSheet: View {
                         }
                         
                         // 색상
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 14) {
                             Text("색상")
                                 .font(.system(size: 13, weight: .semibold))
                                 .foregroundColor(.secondary)
-                            LazyVGrid(columns: Array(repeating: GridItem(.fixed(44)), count: 4), spacing: 10) {
+                            LazyVGrid(columns: Array(repeating: GridItem(.fixed(48)), count: 4), spacing: 12) {
                                 ForEach(availableColors, id: \.self) { colorName in
                                     let c = colorForName(colorName)
                                     Button(action: { color = colorName }) {
                                         Circle()
                                             .fill(c)
-                                            .frame(width: 36, height: 36)
+                                            .frame(width: 40, height: 40)
                                             .overlay(
                                                 Circle()
                                                     .stroke(color == colorName ? Color.primary : Color.clear, lineWidth: 3)
@@ -421,34 +421,34 @@ struct CreateCustomBlockSheet: View {
                         }
                         
                         Divider()
-                            .padding(.vertical, 4)
+                            .padding(.vertical, 8)
                         
                         // 미리보기
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 14) {
                             Text("미리보기")
                                 .font(.system(size: 13, weight: .semibold))
                                 .foregroundColor(.secondary)
                             
-                            HStack(spacing: 12) {
+                            HStack(spacing: 14) {
                                 Image(systemName: icon)
-                                    .font(.system(size: 18, weight: .bold))
+                                    .font(.system(size: 20, weight: .bold))
                                     .foregroundColor(.white)
-                                    .frame(width: 36, height: 36)
+                                    .frame(width: 40, height: 40)
                                     .background(colorValue)
                                     .cornerRadius(10)
                                 
                                 Text(name.isEmpty ? "새 블록" : name)
-                                    .font(.system(size: 16, weight: .semibold))
+                                    .font(.system(size: 17, weight: .semibold))
                             }
-                            .padding(14)
+                            .padding(16)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(colorValue.opacity(0.1))
                             .cornerRadius(12)
                         }
                     }
-                    .padding(20)
+                    .padding(28)
                 }
-                .frame(width: 260)
+                .frame(width: 300)
                 .background(Color(nsColor: .controlBackgroundColor))
                 
                 Divider()
@@ -466,7 +466,7 @@ struct CreateCustomBlockSheet: View {
                 )
             }
         }
-        .frame(width: 750, height: 520)
+        .frame(width: 820, height: 560)
     }
     
     func colorForName(_ name: String) -> Color {

@@ -326,7 +326,7 @@ class TerrainManager {
         case .stonePBR, .woodPBR, .metalTile, .leatherTile:
             return PBRTextureLoader.shared.createPBRMaterial(for: groundType)
 
-        // 🌱 잔디 타일 (6종)
+        // 🌱 잔디 타일 (12종)
         case .grass:
             // 일반 잔디 - 실제 텍스처 (Grass01)
             material.diffuse.contents = NSImage(named: "Grass01")
@@ -411,6 +411,64 @@ class TerrainManager {
                     // 최종 합성 (텍스처 위에 꽃 오버레이)
                     _surface.diffuse.rgb = mix(_surface.diffuse.rgb, flowerColor, isFlower * 0.95);
                     _surface.diffuse.rgb = mix(_surface.diffuse.rgb, coreColor, flowerCore * 0.85);
+                """
+            ]
+
+        case .grassPatchy:
+            // 패치진 잔디 - Grass05
+            material.diffuse.contents = NSImage(named: "Grass05")
+            material.roughness.contents = 0.9
+
+        case .grassJungle:
+            // 정글 잔디 - Grass06 + 채도 증가
+            material.diffuse.contents = NSImage(named: "Grass06")
+            material.roughness.contents = 0.95
+            material.shaderModifiers = [
+                .surface: """
+                    // 진하고 울창한 느낌
+                    _surface.diffuse.rgb *= 0.85;
+                """
+            ]
+
+        case .grassSpring:
+            // 봄 잔디 - Grass07 (밝은 연두색)
+            material.diffuse.contents = NSImage(named: "Grass07")
+            material.roughness.contents = 0.75
+
+        case .grassAutumn:
+            // 가을 잔디 - Grass08 + 붉은 필터
+            material.diffuse.contents = NSImage(named: "Grass08")
+            material.roughness.contents = 0.85
+            material.shaderModifiers = [
+                .surface: """
+                    // 붉은 가을 느낌
+                    _surface.diffuse.r *= 1.1;
+                    _surface.diffuse.g *= 0.9;
+                    _surface.diffuse.b *= 0.7;
+                """
+            ]
+
+        case .grassSwamp:
+            // 늪지 잔디 - Grass09 + 어두운 필터
+            material.diffuse.contents = NSImage(named: "Grass09")
+            material.roughness.contents = 0.95
+            material.metalness.contents = 0.2
+            material.shaderModifiers = [
+                .surface: """
+                    // 어둡고 축축한 느낌
+                    _surface.diffuse.rgb *= 0.6;
+                    _surface.diffuse.g *= 1.1;
+                """
+            ]
+
+        case .grassRocky:
+            // 바위 잔디 - Grass10 + 밝기 조정
+            material.diffuse.contents = NSImage(named: "Grass10")
+            material.roughness.contents = 0.8
+            material.shaderModifiers = [
+                .surface: """
+                    // 성긴 잔디 느낌
+                    _surface.diffuse.rgb *= 0.95;
                 """
             ]
 

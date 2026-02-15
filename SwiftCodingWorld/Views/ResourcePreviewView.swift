@@ -707,31 +707,164 @@ extension TerrainManager {
         case .stonePBR, .woodPBR, .metalTile, .leatherTile:
             return PBRTextureLoader.shared.createPBRMaterial(for: groundType)
 
-        // 🌱 잔디 타일 (6종) - 프리뷰용 간소화 버전
+        // 🌱 잔디 타일 (6종) - 실제 게임과 동일한 셰이더 적용
         case .grass:
             material.diffuse.contents = NSColor(red: 0.35, green: 0.65, blue: 0.3, alpha: 1.0)
             material.roughness.contents = 0.9
+            material.shaderModifiers = [
+                .surface: """
+                    float2 uv = _surface.diffuseTexcoord;
+                    float bigPatch = sin(uv.x * 3.14159 * 4.0) * sin(uv.y * 3.14159 * 3.0);
+                    bigPatch = bigPatch * 0.5 + 0.5;
+                    float midNoise = fract(sin(dot(floor(uv * 20.0), float2(12.9898, 78.233))) * 43758.5453);
+                    float grassClumps = smoothstep(0.3, 0.7, midNoise);
+                    float grassBlades = sin(uv.y * 3.14159 * 60.0 + sin(uv.x * 3.14159 * 10.0) * 2.0) * 0.5 + 0.5;
+                    grassBlades = pow(grassBlades, 3.0);
+                    float fineNoise = fract(sin(dot(uv * 150.0, float2(39.346, 11.135))) * 22345.678);
+                    float3 darkGreen = float3(0.25, 0.5, 0.25);
+                    float3 midGreen = float3(0.35, 0.65, 0.3);
+                    float3 brightGreen = float3(0.45, 0.75, 0.35);
+                    float3 grassColor = mix(darkGreen, midGreen, bigPatch * 0.6 + 0.4);
+                    grassColor = mix(grassColor, brightGreen, grassClumps * 0.3);
+                    grassColor *= 0.85 + grassBlades * 0.15;
+                    grassColor *= 0.95 + fineNoise * 0.1;
+                    _surface.diffuse.rgb = grassColor;
+                """
+            ]
 
         case .grassShort:
             material.diffuse.contents = NSColor(red: 0.45, green: 0.75, blue: 0.35, alpha: 1.0)
             material.roughness.contents = 0.7
+            material.shaderModifiers = [
+                .surface: """
+                    float2 uv = _surface.diffuseTexcoord;
+                    float mowLines = sin(uv.y * 3.14159 * 15.0) * 0.5 + 0.5;
+                    mowLines = smoothstep(0.4, 0.6, mowLines);
+                    float softVariation = sin(uv.x * 3.14159 * 3.0) * sin(uv.y * 3.14159 * 2.0) * 0.5 + 0.5;
+                    float microTexture = fract(sin(dot(uv * 200.0, float2(12.9898, 78.233))) * 43758.5453);
+                    float3 lightGreen = float3(0.5, 0.8, 0.4);
+                    float3 mediumGreen = float3(0.4, 0.7, 0.3);
+                    float3 grassColor = mix(mediumGreen, lightGreen, mowLines * 0.3 + softVariation * 0.2);
+                    grassColor *= 0.95 + microTexture * 0.1;
+                    _surface.diffuse.rgb = grassColor;
+                    _surface.roughness = 0.6;
+                """
+            ]
 
         case .grassLush:
             material.diffuse.contents = NSColor(red: 0.25, green: 0.55, blue: 0.25, alpha: 1.0)
             material.roughness.contents = 0.95
+            material.shaderModifiers = [
+                .surface: """
+                    float2 uv = _surface.diffuseTexcoord;
+                    float bigClumps = fract(sin(dot(floor(uv * 8.0), float2(12.9898, 78.233))) * 43758.5453);
+                    bigClumps = smoothstep(0.2, 0.8, bigClumps);
+                    float2 clumpUV = floor(uv * 8.0);
+                    float angle = fract(sin(dot(clumpUV, float2(39.346, 11.135))) * 22345.678) * 6.28318;
+                    float2 rotatedUV = float2(uv.x * cos(angle) - uv.y * sin(angle), uv.x * sin(angle) + uv.y * cos(angle));
+                    float grassBlades = sin(rotatedUV.y * 3.14159 * 80.0) * 0.5 + 0.5;
+                    grassBlades = pow(grassBlades, 2.0);
+                    float shadow = smoothstep(0.3, 0.7, bigClumps);
+                    float fineNoise = fract(sin(dot(uv * 200.0, float2(73.123, 45.678))) * 12345.678);
+                    float3 veryDarkGreen = float3(0.15, 0.35, 0.15);
+                    float3 darkGreen = float3(0.25, 0.5, 0.25);
+                    float3 mediumGreen = float3(0.35, 0.6, 0.3);
+                    float3 grassColor = mix(veryDarkGreen, darkGreen, shadow);
+                    grassColor = mix(grassColor, mediumGreen, bigClumps * 0.4);
+                    grassColor *= 0.8 + grassBlades * 0.2;
+                    grassColor *= 0.9 + fineNoise * 0.2;
+                    _surface.diffuse.rgb = grassColor;
+                """
+            ]
 
         case .grassDry:
             material.diffuse.contents = NSColor(red: 0.55, green: 0.5, blue: 0.3, alpha: 1.0)
             material.roughness.contents = 0.95
+            material.shaderModifiers = [
+                .surface: """
+                    float2 uv = _surface.diffuseTexcoord;
+                    float deadPatches = fract(sin(dot(floor(uv * 12.0), float2(12.9898, 78.233))) * 43758.5453);
+                    deadPatches = smoothstep(0.3, 0.7, deadPatches);
+                    float sparseGrass = fract(sin(dot(uv * 80.0, float2(39.346, 11.135))) * 22345.678);
+                    sparseGrass = step(0.6, sparseGrass);
+                    float exposedSoil = fract(sin(dot(floor(uv * 25.0), float2(73.123, 45.678))) * 12345.678);
+                    exposedSoil = step(0.7, exposedSoil);
+                    float roughTexture = fract(sin(dot(uv * 150.0, float2(91.234, 67.891))) * 54321.123);
+                    float3 deadYellow = float3(0.65, 0.6, 0.35);
+                    float3 dryBrown = float3(0.5, 0.45, 0.25);
+                    float3 soilBrown = float3(0.4, 0.35, 0.2);
+                    float3 grassColor = mix(dryBrown, deadYellow, deadPatches);
+                    grassColor = mix(grassColor, soilBrown, exposedSoil * 0.5);
+                    grassColor *= 0.85 + sparseGrass * 0.15;
+                    grassColor *= 0.9 + roughTexture * 0.2;
+                    _surface.diffuse.rgb = grassColor;
+                """
+            ]
 
         case .grassMoss:
             material.diffuse.contents = NSColor(red: 0.25, green: 0.55, blue: 0.45, alpha: 1.0)
             material.roughness.contents = 0.85
             material.metalness.contents = 0.1
+            material.shaderModifiers = [
+                .surface: """
+                    float2 uv = _surface.diffuseTexcoord;
+                    float mossClumps = fract(sin(dot(floor(uv * 15.0), float2(12.9898, 78.233))) * 43758.5453);
+                    mossClumps = smoothstep(0.2, 0.8, mossClumps);
+                    float2 spotUV = fract(uv * 20.0);
+                    float spotDist = distance(spotUV, float2(0.5, 0.5));
+                    float mossSpot = smoothstep(0.4, 0.2, spotDist);
+                    mossSpot *= step(0.6, fract(sin(dot(floor(uv * 20.0), float2(39.346, 11.135))) * 22345.678));
+                    float wetness = sin(uv.x * 3.14159 * 5.0) * sin(uv.y * 3.14159 * 3.0) * 0.5 + 0.5;
+                    float microTexture = fract(sin(dot(uv * 100.0, float2(73.123, 45.678))) * 12345.678);
+                    float3 darkMoss = float3(0.2, 0.45, 0.38);
+                    float3 brightMoss = float3(0.3, 0.58, 0.48);
+                    float3 cyanMoss = float3(0.25, 0.6, 0.52);
+                    float3 mossColor = mix(darkMoss, brightMoss, mossClumps);
+                    mossColor = mix(mossColor, cyanMoss, mossSpot * 0.6);
+                    mossColor *= 0.85 + microTexture * 0.15;
+                    _surface.diffuse.rgb = mossColor;
+                    _surface.roughness = mix(0.85, 0.5, wetness * 0.3);
+                    _surface.metalness = 0.05 + wetness * 0.1;
+                """
+            ]
 
         case .grassFlowery:
             material.diffuse.contents = NSColor(red: 0.35, green: 0.65, blue: 0.3, alpha: 1.0)
             material.roughness.contents = 0.9
+            material.shaderModifiers = [
+                .surface: """
+                    float2 uv = _surface.diffuseTexcoord;
+                    float grassPatch = sin(uv.x * 3.14159 * 3.0) * sin(uv.y * 3.14159 * 2.0) * 0.5 + 0.5;
+                    float grassNoise = fract(sin(dot(uv * 80.0, float2(12.9898, 78.233))) * 43758.5453);
+                    float3 darkGreen = float3(0.3, 0.6, 0.28);
+                    float3 brightGreen = float3(0.4, 0.7, 0.32);
+                    float3 grassColor = mix(darkGreen, brightGreen, grassPatch * 0.5 + grassNoise * 0.3);
+                    float2 flowerUV = fract(uv * 18.0);
+                    float flowerDist = distance(flowerUV, float2(0.5, 0.5));
+                    float petalAngle = atan2(flowerUV.y - 0.5, flowerUV.x - 0.5);
+                    float petalPattern = sin(petalAngle * 5.0) * 0.08 + 0.12;
+                    float isFlower = smoothstep(petalPattern + 0.05, petalPattern, flowerDist);
+                    float flowerExists = step(0.4, fract(sin(dot(floor(uv * 18.0), float2(12.9898, 78.233))) * 43758.5453));
+                    isFlower *= flowerExists;
+                    float flowerSeed = fract(sin(dot(floor(uv * 18.0), float2(39.346, 11.135))) * 22345.678);
+                    float3 flowerColor;
+                    if (flowerSeed < 0.25) {
+                        flowerColor = float3(1.0, 0.85, 0.2);
+                    } else if (flowerSeed < 0.5) {
+                        flowerColor = float3(1.0, 0.6, 0.75);
+                    } else if (flowerSeed < 0.75) {
+                        flowerColor = float3(0.95, 0.95, 1.0);
+                    } else {
+                        flowerColor = float3(0.8, 0.5, 0.9);
+                    }
+                    float flowerCore = smoothstep(0.06, 0.03, flowerDist) * flowerExists;
+                    float3 coreColor = float3(0.8, 0.6, 0.2);
+                    float3 finalColor = grassColor;
+                    finalColor = mix(finalColor, flowerColor, isFlower * 0.9);
+                    finalColor = mix(finalColor, coreColor, flowerCore * 0.8);
+                    _surface.diffuse.rgb = finalColor;
+                """
+            ]
 
         case .dirt:
             material.diffuse.contents = NSColor(red: 0.55, green: 0.4, blue: 0.3, alpha: 1.0)

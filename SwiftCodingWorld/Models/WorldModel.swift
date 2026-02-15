@@ -26,8 +26,35 @@ enum GroundType: String, Codable {
     case brickPath    // 벽돌길 - 붉은 벽돌
     case woodPath     // 나무길 - 판자
     
+    // 🆕 PBR 텍스처 기반 고퀄리티 타일
+    case metalTile    // 금속 타일 - PBR 텍스처
+    case leatherTile  // 가죽 타일 - PBR 텍스처
+    case stonePBR     // 돌 타일 (고퀄) - PBR 텍스처
+    case woodPBR      // 나무 타일 (고퀄) - PBR 텍스처
+    
     var isWalkable: Bool {
         self != .water
+    }
+    
+    /// PBR 텍스처 사용 여부
+    var usesPBRTexture: Bool {
+        switch self {
+        case .metalTile, .leatherTile, .stonePBR, .woodPBR:
+            return true
+        default:
+            return false
+        }
+    }
+    
+    /// PBR 텍스처 폴더명
+    var pbrTextureName: String? {
+        switch self {
+        case .metalTile:  return "Metal"
+        case .leatherTile: return "Leather"
+        case .stonePBR:   return "Stone"
+        case .woodPBR:    return "Wood"
+        default: return nil
+        }
     }
     
     var color: NSColor {
@@ -40,6 +67,11 @@ enum GroundType: String, Codable {
         case .cobblestone: return NSColor(red: 0.55, green: 0.52, blue: 0.48, alpha: 1.0)
         case .brickPath: return NSColor(red: 0.65, green: 0.35, blue: 0.25, alpha: 1.0)
         case .woodPath: return NSColor(red: 0.55, green: 0.4, blue: 0.25, alpha: 1.0)
+        // PBR 타일 (폴백 색상)
+        case .metalTile: return NSColor(red: 0.7, green: 0.72, blue: 0.75, alpha: 1.0)
+        case .leatherTile: return NSColor(red: 0.45, green: 0.3, blue: 0.2, alpha: 1.0)
+        case .stonePBR: return NSColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1.0)
+        case .woodPBR: return NSColor(red: 0.55, green: 0.4, blue: 0.28, alpha: 1.0)
         }
     }
 }

@@ -196,6 +196,7 @@ class ChapterManager: ObservableObject {
     // MARK: - All Chapters
     private static func createAllChapters() -> [Chapter] {
         [
+            createDevShowcase(),  // 🛠️ 개발자용 쇼케이스 (첫 번째로 이동)
             createPrologue(),
             createChapter1(),
             createChapter2(),
@@ -205,7 +206,6 @@ class ChapterManager: ObservableObject {
             createChapter6(),
             createChapter7(),
             createEpilogue(),
-            createDevShowcase(),  // 개발자용 쇼케이스
         ]
     }
     

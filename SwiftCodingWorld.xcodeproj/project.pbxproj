@@ -7,6 +7,17 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0B277E4A04A087B9143A341C /* StorySystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1BCF8091A8BB0C32B6D3B05 /* StorySystem.swift */; };
+		2625598F445FC6AC5A30EBA8 /* LessonSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8329FE868FA6936F2B279118 /* LessonSystem.swift */; };
+		7C48DF56ECA1BC377B817D39 /* StoryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C52ADB30A4B5CE400EDD7A2 /* StoryViews.swift */; };
+		9C4C86AF2F41BEDC00DD5AF3 /* SceneRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C4C86AB2F41BEDC00DD5AF3 /* SceneRenderer.swift */; };
+		9C4C86B02F41BEDC00DD5AF3 /* TerrainManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C4C86AD2F41BEDC00DD5AF3 /* TerrainManager.swift */; };
+		9C4C86B12F41BEDC00DD5AF3 /* AnimationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C4C86A52F41BEDC00DD5AF3 /* AnimationController.swift */; };
+		9C4C86B22F41BEDC00DD5AF3 /* GameObjectManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C4C86A92F41BEDC00DD5AF3 /* GameObjectManager.swift */; };
+		9C4C86B32F41BEDC00DD5AF3 /* DecorationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C4C86A72F41BEDC00DD5AF3 /* DecorationManager.swift */; };
+		9C4C86B42F41BEDC00DD5AF3 /* PBRTextureLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C4C86AC2F41BEDC00DD5AF3 /* PBRTextureLoader.swift */; };
+		A9689EA0488C13BFCD91F8E3 /* WorldEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D76C3ED7DC8135F0D5592598 /* WorldEditor.swift */; };
+		D488C93B58718D8096B2DFAC /* LessonViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69EDF216D36649E1E55A64D2 /* LessonViews.swift */; };
 		E80000012B000001 /* SwiftCodingWorldApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000002B000001 /* SwiftCodingWorldApp.swift */; };
 		E80000032B000001 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000022B000001 /* ContentView.swift */; };
 		E80000052B000001 /* WorldModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000042B000001 /* WorldModel.swift */; };
@@ -24,11 +35,6 @@
 		E80000212B000001 /* ChapterSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000202B000001 /* ChapterSystem.swift */; };
 		E80000232B000001 /* ChapterViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000222B000001 /* ChapterViews.swift */; };
 		E80000272B000001 /* Interpreter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000262B000001 /* Interpreter.swift */; };
-		0B277E4A04A087B9143A341C /* StorySystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1BCF8091A8BB0C32B6D3B05 /* StorySystem.swift */; };
-		7C48DF56ECA1BC377B817D39 /* StoryViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C52ADB30A4B5CE400EDD7A2 /* StoryViews.swift */; };
-		A9689EA0488C13BFCD91F8E3 /* WorldEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D76C3ED7DC8135F0D5592598 /* WorldEditor.swift */; };
-		2625598F445FC6AC5A30EBA8 /* LessonSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8329FE868FA6936F2B279118 /* LessonSystem.swift */; };
-		D488C93B58718D8096B2DFAC /* LessonViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69EDF216D36649E1E55A64D2 /* LessonViews.swift */; };
 		E80000292B000001 /* CustomLevelModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000282B000001 /* CustomLevelModel.swift */; };
 		E8B00001 /* BlockModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8B00010 /* BlockModels.swift */; };
 		E8B00002 /* BlockState.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8B00011 /* BlockState.swift */; };
@@ -38,7 +44,17 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		E8000F002B000001 /* SwiftCodingWorld.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwiftCodingWorld.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5C52ADB30A4B5CE400EDD7A2 /* StoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryViews.swift; sourceTree = "<group>"; };
+		69EDF216D36649E1E55A64D2 /* LessonViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonViews.swift; sourceTree = "<group>"; };
+		8329FE868FA6936F2B279118 /* LessonSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonSystem.swift; sourceTree = "<group>"; };
+		9C4C86A52F41BEDC00DD5AF3 /* AnimationController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnimationController.swift; sourceTree = "<group>"; };
+		9C4C86A72F41BEDC00DD5AF3 /* DecorationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecorationManager.swift; sourceTree = "<group>"; };
+		9C4C86A92F41BEDC00DD5AF3 /* GameObjectManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameObjectManager.swift; sourceTree = "<group>"; };
+		9C4C86AB2F41BEDC00DD5AF3 /* SceneRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneRenderer.swift; sourceTree = "<group>"; };
+		9C4C86AC2F41BEDC00DD5AF3 /* PBRTextureLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PBRTextureLoader.swift; sourceTree = "<group>"; };
+		9C4C86AD2F41BEDC00DD5AF3 /* TerrainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerrainManager.swift; sourceTree = "<group>"; };
+		D76C3ED7DC8135F0D5592598 /* WorldEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldEditor.swift; sourceTree = "<group>"; };
+		E1BCF8091A8BB0C32B6D3B05 /* StorySystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorySystem.swift; sourceTree = "<group>"; };
 		E80000002B000001 /* SwiftCodingWorldApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftCodingWorldApp.swift; sourceTree = "<group>"; };
 		E80000022B000001 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		E80000042B000001 /* WorldModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldModel.swift; sourceTree = "<group>"; };
@@ -57,11 +73,7 @@
 		E80000222B000001 /* ChapterViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChapterViews.swift; sourceTree = "<group>"; };
 		E80000262B000001 /* Interpreter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Interpreter.swift; sourceTree = "<group>"; };
 		E80000282B000001 /* CustomLevelModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomLevelModel.swift; sourceTree = "<group>"; };
-		E1BCF8091A8BB0C32B6D3B05 /* StorySystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorySystem.swift; sourceTree = "<group>"; };
-		5C52ADB30A4B5CE400EDD7A2 /* StoryViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryViews.swift; sourceTree = "<group>"; };
-		D76C3ED7DC8135F0D5592598 /* WorldEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldEditor.swift; sourceTree = "<group>"; };
-		8329FE868FA6936F2B279118 /* LessonSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonSystem.swift; sourceTree = "<group>"; };
-		69EDF216D36649E1E55A64D2 /* LessonViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonViews.swift; sourceTree = "<group>"; };
+		E8000F002B000001 /* SwiftCodingWorld.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwiftCodingWorld.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E8B00010 /* BlockModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockModels.swift; sourceTree = "<group>"; };
 		E8B00011 /* BlockState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockState.swift; sourceTree = "<group>"; };
 		E8B00012 /* BlockViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BlockViews.swift; sourceTree = "<group>"; };
@@ -69,7 +81,50 @@
 		E8B00014 /* CustomBlockViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomBlockViews.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
+/* Begin PBXFrameworksBuildPhase section */
+		E8FFFD002B000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
 /* Begin PBXGroup section */
+		9C4C86A62F41BEDC00DD5AF3 /* Animations */ = {
+			isa = PBXGroup;
+			children = (
+				9C4C86A52F41BEDC00DD5AF3 /* AnimationController.swift */,
+			);
+			path = Animations;
+			sourceTree = "<group>";
+		};
+		9C4C86A82F41BEDC00DD5AF3 /* Decorations */ = {
+			isa = PBXGroup;
+			children = (
+				9C4C86A72F41BEDC00DD5AF3 /* DecorationManager.swift */,
+			);
+			path = Decorations;
+			sourceTree = "<group>";
+		};
+		9C4C86AA2F41BEDC00DD5AF3 /* GameObjects */ = {
+			isa = PBXGroup;
+			children = (
+				9C4C86A92F41BEDC00DD5AF3 /* GameObjectManager.swift */,
+			);
+			path = GameObjects;
+			sourceTree = "<group>";
+		};
+		9C4C86AE2F41BEDC00DD5AF3 /* Terrain */ = {
+			isa = PBXGroup;
+			children = (
+				9C4C86AC2F41BEDC00DD5AF3 /* PBRTextureLoader.swift */,
+				9C4C86AD2F41BEDC00DD5AF3 /* TerrainManager.swift */,
+			);
+			path = Terrain;
+			sourceTree = "<group>";
+		};
 		E8FFF0002B000001 = {
 			isa = PBXGroup;
 			children = (
@@ -154,6 +209,11 @@
 		E8G00005 /* Scene */ = {
 			isa = PBXGroup;
 			children = (
+				9C4C86A62F41BEDC00DD5AF3 /* Animations */,
+				9C4C86A82F41BEDC00DD5AF3 /* Decorations */,
+				9C4C86AA2F41BEDC00DD5AF3 /* GameObjects */,
+				9C4C86AB2F41BEDC00DD5AF3 /* SceneRenderer.swift */,
+				9C4C86AE2F41BEDC00DD5AF3 /* Terrain */,
 				E80000082B000001 /* SceneManager.swift */,
 			);
 			path = Scene;
@@ -228,6 +288,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				E80000012B000001 /* SwiftCodingWorldApp.swift in Sources */,
+				9C4C86AF2F41BEDC00DD5AF3 /* SceneRenderer.swift in Sources */,
+				9C4C86B02F41BEDC00DD5AF3 /* TerrainManager.swift in Sources */,
+				9C4C86B12F41BEDC00DD5AF3 /* AnimationController.swift in Sources */,
+				9C4C86B22F41BEDC00DD5AF3 /* GameObjectManager.swift in Sources */,
+				9C4C86B32F41BEDC00DD5AF3 /* DecorationManager.swift in Sources */,
+				9C4C86B42F41BEDC00DD5AF3 /* PBRTextureLoader.swift in Sources */,
 				E80000052B000001 /* WorldModel.swift in Sources */,
 				E80000212B000001 /* ChapterSystem.swift in Sources */,
 				2625598F445FC6AC5A30EBA8 /* LessonSystem.swift in Sources */,
@@ -260,59 +326,27 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
-/* Begin PBXFrameworksBuildPhase section */
-		E8FFFD002B000001 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXFrameworksBuildPhase section */
-
 /* Begin XCBuildConfiguration section */
-		E8FFFA002B000001 /* Debug */ = {
+		E8FFF7002B000001 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = dwarf;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_TESTABILITY = YES;
-				GCC_DYNAMIC_NO_PIC = NO;
-				GCC_OPTIMIZATION_LEVEL = 0;
-				GCC_PREPROCESSOR_DEFINITIONS = (
-					"DEBUG=1",
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
+					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
-				ONLY_ACTIVE_ARCH = YES;
-				SDKROOT = macosx;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
-				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-			};
-			name = Debug;
-		};
-		E8FFF9002B000001 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_NS_ASSERTIONS = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				SDKROOT = macosx;
-				SWIFT_COMPILATION_MODE = wholemodule;
-				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.devplace.SwiftCodingWorld;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
 		};
@@ -339,28 +373,50 @@
 			};
 			name = Debug;
 		};
-		E8FFF7002B000001 /* Release */ = {
+		E8FFF9002B000001 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_STYLE = Automatic;
-				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_ASSET_PATHS = "";
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/../Frameworks",
-				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.devplace.SwiftCodingWorld;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
 			};
 			name = Release;
+		};
+		E8FFFA002B000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
 		};
 /* End XCBuildConfiguration section */
 
@@ -384,7 +440,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
 	};
 	rootObject = E8FFFFF02B000001 /* Project object */;
 }

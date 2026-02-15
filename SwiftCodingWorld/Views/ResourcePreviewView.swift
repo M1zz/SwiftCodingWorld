@@ -150,10 +150,10 @@ struct ResourceCard: View {
             if let scene = scene {
                 SceneView(
                     scene: scene,
-                    options: [.allowsCameraControl, .autoenablesDefaultLighting]
+                    options: [.allowsCameraControl]  // 자동 조명 제거, 수동 조명만 사용
                 )
                 .frame(height: 200)
-                .background(Color.black.opacity(0.05))
+                .background(Color.black.opacity(0.3))
                 .cornerRadius(8)
             } else {
                 Rectangle()
@@ -187,6 +187,9 @@ struct ResourceCard: View {
     private func createScene() {
         let newScene = SCNScene()
 
+        // 다크 배경 설정
+        newScene.background.contents = NSColor(white: 0.15, alpha: 1.0)
+
         // 오브젝트 생성 및 추가
         let node = item.creator()
         newScene.rootNode.addChildNode(node)
@@ -198,17 +201,20 @@ struct ResourceCard: View {
         cameraNode.look(at: SCNVector3Zero)
         newScene.rootNode.addChildNode(cameraNode)
 
-        // 조명 설정
+        // 메인 조명 (밝기 감소)
         let lightNode = SCNNode()
         lightNode.light = SCNLight()
         lightNode.light?.type = .omni
+        lightNode.light?.color = NSColor(white: 1.0, alpha: 1.0)
+        lightNode.light?.intensity = 400  // 기본 1000에서 400으로 감소
         lightNode.position = SCNVector3(x: 3, y: 3, z: 3)
         newScene.rootNode.addChildNode(lightNode)
 
+        // 앰비언트 라이트 (어둡게)
         let ambientLight = SCNNode()
         ambientLight.light = SCNLight()
         ambientLight.light?.type = .ambient
-        ambientLight.light?.color = NSColor(white: 0.3, alpha: 1.0)
+        ambientLight.light?.color = NSColor(white: 0.15, alpha: 1.0)  // 0.3에서 0.15로 감소
         newScene.rootNode.addChildNode(ambientLight)
 
         scene = newScene

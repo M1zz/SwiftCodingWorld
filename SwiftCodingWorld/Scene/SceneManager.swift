@@ -15,6 +15,19 @@ class SceneManager: ObservableObject {
     private let tileHeight: Float = 0.3
     private let waterLevel: Float = -0.5
     
+    // MARK: - PBR 텍스처 캐시
+    private var textureCache: [String: NSImage] = [:]
+    
+    /// PBR 텍스처 세트
+    struct PBRTextureSet {
+        var color: NSImage?
+        var normal: NSImage?
+        var roughness: NSImage?
+        var metalness: NSImage?
+        var ao: NSImage?
+    }
+    private var pbrTextureCache: [String: PBRTextureSet] = [:]
+    
     init(world: WorldModel) {
         self.scene = SCNScene()
         self.world = world
@@ -228,20 +241,39 @@ class SceneManager: ObservableObject {
         setupIslandEdges()
     }
     
-    // 🛠️ 타일 쇼케이스용 - X 좌표에 따라 다른 바닥 타입
+    // 🛠️ 타일 쇼케이스용 - X,Z 좌표에 따라 다른 바닥 타입
     private func getShowcaseTile(x: Int, z: Int) -> Tile {
-        // 열(x)에 따라 다른 GroundType 적용
-        // x=1,2: grass | x=3,4: dirt | x=5,6: stone | x=7,8: path
+        // 열(x)과 행(z)에 따라 다른 GroundType 적용
+        // z=1: 기본 타일 (grass, dirt, stone, path)
+        // z=2: 길 타일 (cobblestone, brickPath, woodPath)
+        // z=3: PBR 타일 (metalTile, leatherTile, stonePBR, woodPBR)
         let groundType: GroundType
-        switch x {
-        case 1, 2:
-            groundType = .grass
-        case 3, 4:
-            groundType = .dirt
-        case 5, 6:
-            groundType = .stone
-        case 7, 8:
-            groundType = .path
+        
+        switch z {
+        case 1: // 기본 타일
+            switch x {
+            case 1: groundType = .grass
+            case 2: groundType = .dirt
+            case 3: groundType = .stone
+            case 4: groundType = .path
+            default: groundType = .grass
+            }
+        case 2: // 길 타일
+            switch x {
+            case 1: groundType = .cobblestone
+            case 2: groundType = .brickPath
+            case 3: groundType = .woodPath
+            case 4: groundType = .path
+            default: groundType = .cobblestone
+            }
+        case 3: // 🆕 PBR 텍스처 타일
+            switch x {
+            case 1: groundType = .metalTile
+            case 2: groundType = .leatherTile
+            case 3: groundType = .stonePBR
+            case 4: groundType = .woodPBR
+            default: groundType = .stonePBR
+            }
         default:
             groundType = .grass
         }
@@ -399,8 +431,146 @@ class SceneManager: ObservableObject {
         scene.rootNode.addChildNode(container)
     }
     
+    // MARK: - PBR 텍스처 로딩 (번들 방식)
+    private func loadPBRTextureSet(named name: String) -> PBRTextureSet {
+        // 캐시 확인
+        if let cached = pbrTextureCache[name] {
+            return cached
+        }
+        
+        var textureSet = PBRTextureSet()
+        let prefix = name.lowercased()
+        
+        // 번들에서 텍스처 로딩
+        // 파일명 형식: {material}-{type}.png (예: stone-color.png)
+        textureSet.color = loadTextureFromBundle(named: "\(prefix)-color")
+        textureSet.normal = loadTextureFromBundle(named: "\(prefix)-normal")
+        textureSet.roughness = loadTextureFromBundle(named: "\(prefix)-roughness")
+        textureSet.metalness = loadTextureFromBundle(named: "\(prefix)-metalness")
+        textureSet.ao = loadTextureFromBundle(named: "\(prefix)-ao")
+        
+        // 캐시에 저장
+        pbrTextureCache[name] = textureSet
+        
+        print("📦 Loaded PBR textures for '\(name)': color=\(textureSet.color != nil), normal=\(textureSet.normal != nil), roughness=\(textureSet.roughness != nil)")
+        
+        return textureSet
+    }
+    
+    /// 번들에서 텍스처 이미지 로딩
+    private func loadTextureFromBundle(named name: String) -> NSImage? {
+        // 1. 먼저 번들에서 찾기
+        if let url = Bundle.main.url(forResource: name, withExtension: "png") {
+            return NSImage(contentsOf: url)
+        }
+        
+        // 2. Textures 서브디렉토리에서 찾기
+        if let url = Bundle.main.url(forResource: name, withExtension: "png", subdirectory: "Textures") {
+            return NSImage(contentsOf: url)
+        }
+        
+        // 3. jpg 확장자 시도
+        if let url = Bundle.main.url(forResource: name, withExtension: "jpg") {
+            return NSImage(contentsOf: url)
+        }
+        
+        return nil
+    }
+    
+    /// PBR 텍스처 기반 재질 생성
+    private func createPBRMaterial(for groundType: GroundType) -> SCNMaterial {
+        let material = SCNMaterial()
+        material.lightingModel = .physicallyBased
+        
+        guard let textureName = groundType.pbrTextureName else {
+            material.diffuse.contents = groundType.color
+            return material
+        }
+        
+        let textureSet = loadPBRTextureSet(named: textureName)
+        
+        // Color (Diffuse/Albedo)
+        if let colorTex = textureSet.color {
+            material.diffuse.contents = colorTex
+            material.diffuse.wrapS = .repeat
+            material.diffuse.wrapT = .repeat
+            // 타일링을 위한 스케일 (작은 타일에 텍스처가 잘 보이도록)
+            material.diffuse.contentsTransform = SCNMatrix4MakeScale(2, 2, 1)
+        } else {
+            material.diffuse.contents = groundType.color
+        }
+        
+        // Normal Map (입체감)
+        if let normalTex = textureSet.normal {
+            material.normal.contents = normalTex
+            material.normal.wrapS = .repeat
+            material.normal.wrapT = .repeat
+            material.normal.contentsTransform = SCNMatrix4MakeScale(2, 2, 1)
+            material.normal.intensity = 1.0
+        }
+        
+        // Roughness (표면 거칠기)
+        if let roughnessTex = textureSet.roughness {
+            material.roughness.contents = roughnessTex
+            material.roughness.wrapS = .repeat
+            material.roughness.wrapT = .repeat
+            material.roughness.contentsTransform = SCNMatrix4MakeScale(2, 2, 1)
+        } else {
+            // 기본값 설정
+            switch groundType {
+            case .metalTile:
+                material.roughness.contents = 0.25  // 금속은 매끈
+            case .leatherTile:
+                material.roughness.contents = 0.65  // 가죽은 약간 거침
+            case .stonePBR:
+                material.roughness.contents = 0.7   // 돌은 거침
+            case .woodPBR:
+                material.roughness.contents = 0.55  // 나무는 중간
+            default:
+                material.roughness.contents = 0.5
+            }
+        }
+        
+        // Metalness (금속성)
+        if let metalnessTex = textureSet.metalness {
+            material.metalness.contents = metalnessTex
+            material.metalness.wrapS = .repeat
+            material.metalness.wrapT = .repeat
+            material.metalness.contentsTransform = SCNMatrix4MakeScale(2, 2, 1)
+        } else {
+            // 기본값 설정
+            switch groundType {
+            case .metalTile:
+                material.metalness.contents = 0.9   // 금속은 높음
+            case .leatherTile:
+                material.metalness.contents = 0.0   // 가죽은 비금속
+            case .stonePBR:
+                material.metalness.contents = 0.05  // 돌은 약간
+            case .woodPBR:
+                material.metalness.contents = 0.0   // 나무는 비금속
+            default:
+                material.metalness.contents = 0.0
+            }
+        }
+        
+        // AO (Ambient Occlusion - 주변광 차폐)
+        if let aoTex = textureSet.ao {
+            material.ambientOcclusion.contents = aoTex
+            material.ambientOcclusion.wrapS = .repeat
+            material.ambientOcclusion.wrapT = .repeat
+            material.ambientOcclusion.contentsTransform = SCNMatrix4MakeScale(2, 2, 1)
+        }
+        
+        return material
+    }
+    
     // MARK: - Ground Materials by Type (Enhanced)
     private func createGroundMaterial(for groundType: GroundType) -> SCNMaterial {
+        // 🆕 PBR 텍스처 타일인 경우
+        if groundType.usesPBRTexture {
+            return createPBRMaterial(for: groundType)
+        }
+        
         let material = SCNMaterial()
         material.lightingModel = .physicallyBased
         
@@ -737,6 +907,14 @@ class SceneManager: ObservableObject {
                     _surface.roughness = 0.7 + grain * 0.15;
                 """
             ]
+            
+        // 🆕 PBR 텍스처 타일들 (실제로는 createPBRMaterial에서 처리됨)
+        case .metalTile, .leatherTile, .stonePBR, .woodPBR:
+            // PBR 텍스처 타일은 상단에서 이미 처리되었으므로 여기 도달하지 않음
+            // 폴백: 기본 색상 사용
+            material.diffuse.contents = groundType.color
+            material.roughness.contents = 0.5
+            material.metalness.contents = groundType == .metalTile ? 0.9 : 0.0
         }
         
         return material
@@ -1472,29 +1650,31 @@ class SceneManager: ObservableObject {
         container.addChildNode(tailNode)
         
         // 텍스트
-        let textGeometry = SCNText(string: text, extrusionDepth: 0.01)
-        textGeometry.font = NSFont.systemFont(ofSize: 0.1, weight: .semibold)
-        textGeometry.flatness = 0.1
+        let textGeometry = SCNText(string: text, extrusionDepth: 0.015)
+        textGeometry.font = NSFont.systemFont(ofSize: 0.1, weight: .bold)
+        textGeometry.flatness = 0.02  // 더 부드럽고 선명하게
         textGeometry.alignmentMode = CATextLayerAlignmentMode.center.rawValue
-        
+
         let textMaterial = SCNMaterial()
-        textMaterial.diffuse.contents = NSColor(red: 0.2, green: 0.2, blue: 0.25, alpha: 1.0)
+        textMaterial.diffuse.contents = NSColor.black  // 검은색으로 더 진하게
         textMaterial.lightingModel = .constant
+        textMaterial.isDoubleSided = true  // 양면 렌더링
         textGeometry.materials = [textMaterial]
-        
+
         let textNode = SCNNode(geometry: textGeometry)
         textNode.name = "bubbleText"
-        
+
         // 텍스트 중앙 정렬
         let (min, max) = textGeometry.boundingBox
-        let textWidth = CGFloat(max.x - min.x)
-        let textHeight = CGFloat(max.y - min.y)
-        textNode.position = SCNVector3(-textWidth / 2, -textHeight / 2, 0.02)
+        let dx = Float(min.x + max.x) * 0.5
+        let dy = Float(min.y + max.y) * 0.5
+        textNode.position = SCNVector3(-dx, -dy, 0.02)
+
         container.addChildNode(textNode)
         
         // 말풍선이 항상 카메라를 향하도록 (Billboard)
         let constraint = SCNBillboardConstraint()
-        constraint.freeAxes = .Y
+        constraint.freeAxes = []  // 모든 축 회전 허용
         container.constraints = [constraint]
         
         return container

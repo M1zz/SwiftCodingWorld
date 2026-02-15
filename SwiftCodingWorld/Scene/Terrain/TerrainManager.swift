@@ -328,251 +328,59 @@ class TerrainManager {
 
         // 🌱 잔디 타일 (6종)
         case .grass:
-            // 일반 잔디 - 개별 풀잎 시뮬레이션 (Voronoi + 방향성 스트로크)
-            material.diffuse.contents = NSColor(red: 0.2, green: 0.45, blue: 0.2, alpha: 1.0)
+            // 일반 잔디 - 실제 텍스처 (Grass01)
+            material.diffuse.contents = NSImage(named: "Grass01")
             material.roughness.contents = 0.85
-            material.shaderModifiers = [
-                .surface: """
-                    float2 uv = _surface.diffuseTexcoord;
-
-                    // === Voronoi 풀 뭉치 ===
-                    float2 gridUV = uv * 8.0;
-                    float2 gridID = floor(gridUV);
-                    float2 gridFract = fract(gridUV);
-
-                    float minDist = 10.0;
-                    float2 clumpCenter;
-                    for (float y = -1.0; y <= 1.0; y++) {
-                        for (float x = -1.0; x <= 1.0; x++) {
-                            float2 neighbor = float2(x, y);
-                            float2 point = fract(sin(dot(gridID + neighbor, float2(127.1, 311.7))) * 43758.5453);
-                            float dist = length(gridFract - neighbor - point);
-                            if (dist < minDist) {
-                                minDist = dist;
-                                clumpCenter = gridID + neighbor + point;
-                            }
-                        }
-                    }
-
-                    float clumpPattern = smoothstep(0.3, 0.0, minDist);
-                    float clumpID = fract(sin(dot(clumpCenter, float2(12.9898, 78.233))) * 43758.5453);
-
-                    // === 개별 풀잎 (방향성 스트로크) ===
-                    float angle = clumpID * 6.28318 + sin(uv.x * 20.0) * 0.5;
-                    float2 rotUV = float2(
-                        cos(angle) * uv.x - sin(angle) * uv.y,
-                        sin(angle) * uv.x + cos(angle) * uv.y
-                    );
-
-                    // 풀잎 스트라이프 (개별 잎처럼)
-                    float bladeFreq = 60.0 + clumpID * 40.0;
-                    float blade = fract(rotUV.y * bladeFreq + sin(rotUV.x * 30.0) * 0.3);
-                    blade = smoothstep(0.3, 0.5, blade) * smoothstep(0.7, 0.5, blade);
-                    blade *= smoothstep(1.0, 0.3, minDist); // 뭉치 경계에서 약해짐
-
-                    // === 그림자 (풀 사이) ===
-                    float shadow = smoothstep(0.4, 0.1, minDist) * 0.4;
-
-                    // === 손그림 느낌 (불규칙 노이즈) ===
-                    float handDrawn = fract(sin(dot(uv * 100.0, float2(39.346, 11.135))) * 22345.678);
-
-                    // === 색상 합성 ===
-                    float3 veryDark = float3(0.12, 0.28, 0.12);   // 그림자
-                    float3 dark = float3(0.20, 0.40, 0.18);       // 어두운 잎
-                    float3 medium = float3(0.26, 0.50, 0.22);     // 중간 잎
-                    float3 bright = float3(0.32, 0.58, 0.26);     // 밝은 잎
-
-                    float3 grassColor = mix(veryDark, dark, clumpPattern);
-                    grassColor = mix(grassColor, medium, blade * 0.8);
-                    grassColor = mix(grassColor, bright, blade * clumpID * 0.5);
-                    grassColor -= shadow;
-                    grassColor *= 0.95 + handDrawn * 0.1;
-
-                    _surface.diffuse.rgb = grassColor;
-
-                    // === 노멀 맵 (입체감) ===
-                    _surface.normal = normalize(_surface.normal + float3(
-                        (blade - 0.5) * 0.4,
-                        1.0,
-                        (clumpPattern - 0.5) * 0.3
-                    ));
-                """
-            ]
 
         case .grassShort:
-            // 짧은 잔디 - CoC 스타일 골프장 (진한 색상)
-            material.diffuse.contents = NSColor(red: 0.28, green: 0.52, blue: 0.25, alpha: 1.0)
+            // 짧은 잔디 - Grass01 + 밝기 증가
+            material.diffuse.contents = NSImage(named: "Grass01")
             material.roughness.contents = 0.7
             material.shaderModifiers = [
                 .surface: """
-                    float2 uv = _surface.diffuseTexcoord;
-
-                    // 잔디깎기 라인 (골프장 느낌)
-                    float mowLines = sin(uv.y * 3.14159 * 12.0) * 0.5 + 0.5;
-                    mowLines = smoothstep(0.35, 0.65, mowLines);
-
-                    // 부드러운 변화
-                    float softWave = sin(uv.x * 3.14159 * 3.0) * sin(uv.y * 3.14159 * 2.5) * 0.5 + 0.5;
-
-                    // 미세 텍스처
-                    float microNoise = fract(sin(dot(uv * 150.0, float2(12.9898, 78.233))) * 43758.5453);
-
-                    // 진한 색상 (CoC 스타일)
-                    float3 darkGreen = float3(0.24, 0.45, 0.22);
-                    float3 mediumGreen = float3(0.30, 0.55, 0.27);
-                    float3 brightGreen = float3(0.36, 0.62, 0.32);
-
-                    // 매끄러운 합성
-                    float3 grassColor = mix(darkGreen, mediumGreen, mowLines);
-                    grassColor = mix(grassColor, brightGreen, softWave * 0.4);
-                    grassColor *= 0.92 + microNoise * 0.08;
-
-                    _surface.diffuse.rgb = grassColor;
-                    _surface.roughness = 0.65;
+                    // 밝기 증가 (골프장 느낌)
+                    _surface.diffuse.rgb *= 1.15;
                 """
             ]
 
         case .grassLush:
-            // 무성한 잔디 - CoC 스타일 진한 숲 색상
-            material.diffuse.contents = NSColor(red: 0.18, green: 0.40, blue: 0.18, alpha: 1.0)
+            // 무성한 잔디 - Grass02 + 어두운 필터
+            material.diffuse.contents = NSImage(named: "Grass02")
             material.roughness.contents = 0.95
             material.shaderModifiers = [
                 .surface: """
-                    float2 uv = _surface.diffuseTexcoord;
-
-                    // 큰 풀 덤불 (매우 명확한 뭉치)
-                    float2 clumpUV = floor(uv * 7.0);
-                    float clumpNoise = fract(sin(dot(clumpUV, float2(12.9898, 78.233))) * 43758.5453);
-                    float clumpSize = smoothstep(0.15, 0.85, clumpNoise);
-
-                    // 풀 방향 (랜덤 회전)
-                    float angle = clumpNoise * 6.28318;
-                    float2 rotUV = float2(
-                        uv.x * cos(angle) - uv.y * sin(angle),
-                        uv.x * sin(angle) + uv.y * cos(angle)
-                    );
-
-                    // 풀잎 스트라이프 (진한 대비)
-                    float bladePattern = sin(rotUV.y * 3.14159 * 70.0) * 0.5 + 0.5;
-                    bladePattern = pow(bladePattern, 3.0);
-
-                    // 덤불 사이 그림자
-                    float shadow = smoothstep(0.25, 0.75, clumpSize);
-
-                    // CoC 스타일: 매우 진한 숲 색상
-                    float3 deepShadow = float3(0.12, 0.28, 0.12);
-                    float3 darkGreen = float3(0.18, 0.38, 0.18);
-                    float3 mediumGreen = float3(0.24, 0.48, 0.22);
-                    float3 brightGreen = float3(0.30, 0.56, 0.26);
-
-                    // 강한 대비 레이어링
-                    float3 grassColor = mix(deepShadow, darkGreen, shadow);
-                    grassColor = mix(grassColor, mediumGreen, clumpSize * 0.6);
-                    grassColor = mix(grassColor, brightGreen, clumpSize * bladePattern * 0.3);
-
-                    _surface.diffuse.rgb = grassColor;
-                    _surface.normal = normalize(_surface.normal + float3(
-                        (clumpSize - 0.5) * 0.5,
-                        1.0,
-                        (shadow - 0.5) * 0.4
-                    ));
+                    // 어두운 필터 (야생 느낌)
+                    _surface.diffuse.rgb *= 0.75;
                 """
             ]
 
         case .grassDry:
-            // 마른 잔디 - CoC 스타일 황갈색
-            material.diffuse.contents = NSColor(red: 0.42, green: 0.38, blue: 0.22, alpha: 1.0)
+            // 마른 잔디 - Grass04 (이미 갈색)
+            material.diffuse.contents = NSImage(named: "Grass04")
             material.roughness.contents = 0.95
-            material.shaderModifiers = [
-                .surface: """
-                    float2 uv = _surface.diffuseTexcoord;
-
-                    // 죽은 풀 패치 (명확한 경계)
-                    float2 patchUV = floor(uv * 10.0);
-                    float patchNoise = fract(sin(dot(patchUV, float2(12.9898, 78.233))) * 43758.5453);
-                    float deadArea = smoothstep(0.25, 0.75, patchNoise);
-
-                    // 드문드문 남은 풀
-                    float sparseGrass = fract(sin(dot(uv * 65.0, float2(39.346, 11.135))) * 22345.678);
-                    sparseGrass = step(0.65, sparseGrass);
-
-                    // 노출된 흙
-                    float soilPattern = fract(sin(dot(floor(uv * 20.0), float2(73.123, 45.678))) * 12345.678);
-                    float soilVisible = step(0.7, soilPattern);
-
-                    // CoC 스타일: 건조한 황갈색
-                    float3 darkSoil = float3(0.32, 0.28, 0.16);
-                    float3 dryBrown = float3(0.42, 0.36, 0.20);
-                    float3 deadYellow = float3(0.48, 0.42, 0.24);
-                    float3 paleYellow = float3(0.54, 0.48, 0.28);
-
-                    // 강한 대비
-                    float3 grassColor = mix(darkSoil, dryBrown, deadArea);
-                    grassColor = mix(grassColor, deadYellow, patchNoise * 0.6);
-                    grassColor = mix(grassColor, paleYellow, sparseGrass * 0.3);
-                    grassColor = mix(grassColor, darkSoil, soilVisible * 0.4);
-
-                    _surface.diffuse.rgb = grassColor;
-                """
-            ]
 
         case .grassMoss:
-            // 이끼 잔디 - CoC 스타일 진한 청록색
-            material.diffuse.contents = NSColor(red: 0.18, green: 0.42, blue: 0.35, alpha: 1.0)
+            // 이끼 잔디 - Grass02 + 청록색 필터
+            material.diffuse.contents = NSImage(named: "Grass02")
             material.roughness.contents = 0.8
             material.metalness.contents = 0.15
             material.shaderModifiers = [
                 .surface: """
-                    float2 uv = _surface.diffuseTexcoord;
-
-                    // 이끼 덩어리 (명확한 스팟)
-                    float2 mossUV = floor(uv * 12.0);
-                    float mossNoise = fract(sin(dot(mossUV, float2(12.9898, 78.233))) * 43758.5453);
-                    float mossArea = smoothstep(0.2, 0.8, mossNoise);
-
-                    // 이끼 스팟 (원형)
-                    float2 cellUV = fract(uv * 15.0);
-                    float spotDist = distance(cellUV, float2(0.5, 0.5));
-                    float spotPattern = smoothstep(0.35, 0.15, spotDist);
-                    float hasSpot = step(0.55, fract(sin(dot(floor(uv * 15.0), float2(39.346, 11.135))) * 22345.678));
-                    spotPattern *= hasSpot;
-
-                    // 습기 (어두운 영역)
-                    float wetness = sin(uv.x * 3.14159 * 4.0) * sin(uv.y * 3.14159 * 3.5) * 0.5 + 0.5;
-
-                    // CoC 스타일: 진한 청록색
-                    float3 deepMoss = float3(0.14, 0.32, 0.28);
-                    float3 darkMoss = float3(0.18, 0.40, 0.34);
-                    float3 mediumMoss = float3(0.22, 0.48, 0.40);
-                    float3 brightCyan = float3(0.26, 0.54, 0.45);
-
-                    // 레이어 합성
-                    float3 mossColor = mix(deepMoss, darkMoss, mossArea);
-                    mossColor = mix(mossColor, mediumMoss, wetness * 0.5);
-                    mossColor = mix(mossColor, brightCyan, spotPattern * 0.7);
-
-                    _surface.diffuse.rgb = mossColor;
-                    _surface.roughness = mix(0.8, 0.5, wetness * 0.4);
-                    _surface.metalness = 0.1 + wetness * 0.15;
+                    // 청록색 필터 (이끼 느낌)
+                    _surface.diffuse.r *= 0.7;
+                    _surface.diffuse.g *= 1.0;
+                    _surface.diffuse.b *= 1.2;
+                    _surface.diffuse.rgb *= 0.8; // 약간 어둡게
                 """
             ]
 
         case .grassFlowery:
-            // 꽃핀 잔디 - CoC 스타일 (진한 초록 + 밝은 꽃)
-            material.diffuse.contents = NSColor(red: 0.22, green: 0.48, blue: 0.20, alpha: 1.0)
+            // 꽃핀 잔디 - Grass01 + 꽃 오버레이
+            material.diffuse.contents = NSImage(named: "Grass01")
             material.roughness.contents = 0.85
             material.shaderModifiers = [
                 .surface: """
                     float2 uv = _surface.diffuseTexcoord;
-
-                    // 잔디 베이스 (CoC 스타일 진한 색)
-                    float grassPatch = sin(uv.x * 3.14159 * 3.5) * sin(uv.y * 3.14159 * 2.5) * 0.5 + 0.5;
-                    float grassNoise = fract(sin(dot(uv * 70.0, float2(12.9898, 78.233))) * 43758.5453);
-                    float3 darkGreen = float3(0.18, 0.40, 0.18);
-                    float3 mediumGreen = float3(0.24, 0.50, 0.22);
-                    float3 brightGreen = float3(0.28, 0.56, 0.24);
-                    float3 grassColor = mix(darkGreen, mediumGreen, grassPatch);
-                    grassColor = mix(grassColor, brightGreen, grassNoise * 0.4);
 
                     // 꽃 패턴
                     float2 flowerUV = fract(uv * 14.0);
@@ -583,29 +391,26 @@ class TerrainManager {
                     float flowerExists = step(0.45, fract(sin(dot(floor(uv * 14.0), float2(12.9898, 78.233))) * 43758.5453));
                     isFlower *= flowerExists;
 
-                    // 꽃 색상 (밝고 선명하게)
+                    // 꽃 색상
                     float flowerSeed = fract(sin(dot(floor(uv * 14.0), float2(39.346, 11.135))) * 22345.678);
                     float3 flowerColor;
                     if (flowerSeed < 0.25) {
-                        flowerColor = float3(0.95, 0.80, 0.15);  // 노란색
+                        flowerColor = float3(0.95, 0.80, 0.15);
                     } else if (flowerSeed < 0.5) {
-                        flowerColor = float3(0.95, 0.50, 0.70);  // 분홍색
+                        flowerColor = float3(0.95, 0.50, 0.70);
                     } else if (flowerSeed < 0.75) {
-                        flowerColor = float3(0.90, 0.90, 0.98);  // 흰색
+                        flowerColor = float3(0.90, 0.90, 0.98);
                     } else {
-                        flowerColor = float3(0.75, 0.45, 0.85);  // 보라색
+                        flowerColor = float3(0.75, 0.45, 0.85);
                     }
 
                     // 꽃 중심부
                     float flowerCore = smoothstep(0.06, 0.02, flowerDist) * flowerExists;
                     float3 coreColor = float3(0.75, 0.55, 0.15);
 
-                    // 최종 합성
-                    float3 finalColor = grassColor;
-                    finalColor = mix(finalColor, flowerColor, isFlower * 0.95);
-                    finalColor = mix(finalColor, coreColor, flowerCore * 0.85);
-
-                    _surface.diffuse.rgb = finalColor;
+                    // 최종 합성 (텍스처 위에 꽃 오버레이)
+                    _surface.diffuse.rgb = mix(_surface.diffuse.rgb, flowerColor, isFlower * 0.95);
+                    _surface.diffuse.rgb = mix(_surface.diffuse.rgb, coreColor, flowerCore * 0.85);
                 """
             ]
 

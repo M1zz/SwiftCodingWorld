@@ -14,6 +14,7 @@ struct MainView: View {
     
     // 관리자 모드
     @State private var showAdminPanel: Bool = false
+    @State private var showResourcePreview: Bool = false
     
     // 챕터 색상
     var chapterColor: Color {
@@ -103,6 +104,10 @@ struct MainView: View {
         .sheet(isPresented: $showAdminPanel) {
             StageBuilderView()
                 .frame(minWidth: 1000, minHeight: 700)
+        }
+        .sheet(isPresented: $showResourcePreview) {
+            ResourcePreviewView()
+                .frame(minWidth: 1200, minHeight: 800)
         }
     }
     
@@ -214,6 +219,22 @@ struct MainView: View {
             }
             .buttonStyle(.plain)
             
+            // Resource Preview Button
+            Button(action: { showResourcePreview = true }) {
+                HStack(spacing: 4) {
+                    Image(systemName: "cube.transparent")
+                    Text("리소스")
+                        .font(.system(size: 13, weight: .medium))
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+                .background(Color.cyan.opacity(0.15))
+                .foregroundColor(.cyan)
+                .cornerRadius(8)
+            }
+            .buttonStyle(.plain)
+            .help("렌더링 가능한 모든 3D 리소스 미리보기")
+
             // Admin Mode Button
             Button(action: { showAdminPanel = true }) {
                 HStack(spacing: 4) {

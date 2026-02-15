@@ -549,36 +549,114 @@ private func createStructurePreview(_ type: StructureType) -> SCNNode {
 // MARK: - Preview Creators (캐릭터)
 
 private func createCharacterPreview() -> SCNNode {
+    // 바이트 (Byte) - 기억의 수호자
+    // 실제 게임의 캐릭터와 동일한 코드 사용
     let container = SCNNode()
 
-    // 몸통
-    let body = SCNBox(width: 0.3, height: 0.4, length: 0.2, chamferRadius: 0.05)
-    let bodyMat = SCNMaterial()
-    bodyMat.diffuse.contents = NSColor(red: 0.3, green: 0.5, blue: 0.8, alpha: 1.0)
-    body.materials = [bodyMat]
+    // 바디 - 고대 유물 느낌의 부드러운 큐브
+    let body = SCNBox(width: 0.28, height: 0.32, length: 0.24, chamferRadius: 0.1)
+    let bodyMaterial = SCNMaterial()
+    bodyMaterial.diffuse.contents = NSColor(red: 0.88, green: 0.85, blue: 0.78, alpha: 1.0)
+    bodyMaterial.roughness.contents = 0.55
+    bodyMaterial.lightingModel = .physicallyBased
+    bodyMaterial.metalness.contents = 0.12
+
+    // 바디에 고대 룬 패턴 셰이더 (간소화 버전 - 프리뷰용)
+    bodyMaterial.shaderModifiers = [
+        .surface: """
+            float time = scn_frame.time;
+            float2 uv = _surface.diffuseTexcoord;
+
+            // 기본 표면 질감
+            float noise = fract(sin(dot(uv * 50.0, float2(12.9898, 78.233))) * 43758.5453);
+            float3 baseColor = float3(0.88, 0.85, 0.78);
+            float3 warmTint = float3(0.92, 0.88, 0.82);
+            baseColor = mix(baseColor, warmTint, noise * 0.15);
+
+            // 룬 패턴
+            float runeH = smoothstep(0.42, 0.5, fract(uv.y * 3.0)) * smoothstep(0.58, 0.5, fract(uv.y * 3.0));
+            float runeV = smoothstep(0.42, 0.5, fract(uv.x * 3.0)) * smoothstep(0.58, 0.5, fract(uv.x * 3.0));
+            float runePattern = max(runeH, runeV);
+
+            // 에너지 흐름
+            float flow = sin(time * 4.0 + uv.x * 6.28 * 2.0) * 0.5 + 0.5;
+            float heartbeat = pow(sin(time * 2.5) * 0.5 + 0.5, 1.5) * 0.5 + 0.5;
+
+            // 룬 색상
+            float3 runeColor = float3(0.25, 0.9, 0.85);
+            float glowIntensity = runePattern * (0.6 + flow * 0.5) * heartbeat;
+
+            _surface.diffuse.rgb = baseColor;
+            _surface.emission.rgb = runeColor * glowIntensity * 1.5;
+        """
+    ]
+    body.materials = [bodyMaterial]
+
     let bodyNode = SCNNode(geometry: body)
-    bodyNode.position.y = 0.4
+    bodyNode.position = SCNVector3(0, 0, 0)
     container.addChildNode(bodyNode)
 
-    // 머리
-    let head = SCNSphere(radius: 0.15)
-    let headMat = SCNMaterial()
-    headMat.diffuse.contents = NSColor(red: 1.0, green: 0.85, blue: 0.7, alpha: 1.0)
-    head.materials = [headMat]
-    let headNode = SCNNode(geometry: head)
-    headNode.position.y = 0.75
-    container.addChildNode(headNode)
+    // 눈 - 빛나는 청록색 눈
+    let eyeGeometry = SCNSphere(radius: 0.048)
+    let eyeMaterial = SCNMaterial()
+    eyeMaterial.diffuse.contents = NSColor(red: 0.08, green: 0.12, blue: 0.15, alpha: 1.0)
+    eyeMaterial.emission.contents = NSColor(red: 0.2, green: 0.75, blue: 0.7, alpha: 1.0)
+    eyeMaterial.lightingModel = .physicallyBased
+    eyeMaterial.shaderModifiers = [
+        .surface: """
+            float time = scn_frame.time;
+            float pulse = sin(time * 2.5) * 0.2 + 0.8;
+            float3 eyeGlow = float3(0.25, 0.95, 0.9);
+            _surface.emission.rgb = eyeGlow * pulse;
+        """
+    ]
+    eyeGeometry.materials = [eyeMaterial]
 
-    // 다리
-    for xOffset: Float in [-0.1, 0.1] {
-        let leg = SCNBox(width: 0.1, height: 0.3, length: 0.1, chamferRadius: 0.02)
-        let legMat = SCNMaterial()
-        legMat.diffuse.contents = NSColor(red: 0.2, green: 0.3, blue: 0.6, alpha: 1.0)
-        leg.materials = [legMat]
-        let legNode = SCNNode(geometry: leg)
-        legNode.position = SCNVector3(xOffset, 0.15, 0)
-        container.addChildNode(legNode)
-    }
+    let leftEye = SCNNode(geometry: eyeGeometry)
+    leftEye.position = SCNVector3(-0.065, 0.05, -0.115)
+    container.addChildNode(leftEye)
+
+    let rightEye = SCNNode(geometry: eyeGeometry)
+    rightEye.position = SCNVector3(0.065, 0.05, -0.115)
+    container.addChildNode(rightEye)
+
+    // 코어 크리스탈 - 머리 위의 빛나는 크리스탈
+    let crystal = SCNPyramid(width: 0.09, height: 0.14, length: 0.09)
+    let crystalMaterial = SCNMaterial()
+    crystalMaterial.diffuse.contents = NSColor(red: 0.25, green: 0.9, blue: 0.85, alpha: 1.0)
+    crystalMaterial.emission.contents = NSColor(red: 0.2, green: 0.7, blue: 0.65, alpha: 1.0)
+    crystalMaterial.transparency = 0.85
+    crystalMaterial.lightingModel = .physicallyBased
+    crystalMaterial.metalness.contents = 0.2
+    crystalMaterial.roughness.contents = 0.05
+    crystalMaterial.shaderModifiers = [
+        .surface: """
+            float time = scn_frame.time;
+            float energy = sin(time * 5.0) * 0.5 + 0.5;
+            float heartbeat = pow(sin(time * 2.0) * 0.5 + 0.5, 1.5) * 0.5 + 0.5;
+            float3 crystalColor = float3(0.2, 0.85, 0.8) * energy * heartbeat;
+            _surface.emission.rgb = crystalColor;
+        """
+    ]
+    crystal.materials = [crystalMaterial]
+
+    let crystalNode = SCNNode(geometry: crystal)
+    crystalNode.position = SCNVector3(0, 0.25, 0)
+    container.addChildNode(crystalNode)
+
+    // 발 - 고대 유물 스타일
+    let footGeometry = SCNBox(width: 0.09, height: 0.05, length: 0.11, chamferRadius: 0.02)
+    let footMaterial = SCNMaterial()
+    footMaterial.diffuse.contents = NSColor(red: 0.7, green: 0.68, blue: 0.6, alpha: 1.0)
+    footGeometry.materials = [footMaterial]
+
+    let leftFoot = SCNNode(geometry: footGeometry)
+    leftFoot.position = SCNVector3(-0.08, -0.2, 0.02)
+    container.addChildNode(leftFoot)
+
+    let rightFoot = SCNNode(geometry: footGeometry)
+    rightFoot.position = SCNVector3(0.08, -0.2, 0.02)
+    container.addChildNode(rightFoot)
 
     return container
 }

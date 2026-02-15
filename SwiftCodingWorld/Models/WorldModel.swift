@@ -240,6 +240,14 @@ struct SwitchState: Identifiable {
     var lightNode: SCNNode?
 }
 
+struct NPCInstance: Identifiable {
+    let id = UUID()
+    let npcId: String  // StorySystem의 NPC id 참조
+    var x: Int
+    var z: Int
+    var node: SCNNode?
+}
+
 // MARK: - World Model
 class WorldModel: ObservableObject {
     @Published var characterX: Int
@@ -247,6 +255,7 @@ class WorldModel: ObservableObject {
     @Published var characterDirection: Direction
     @Published var gems: [GemState]
     @Published var switches: [SwitchState]
+    @Published var npcInstances: [NPCInstance] = []
     @Published var gemsCollected: Int = 0
     @Published var switchesActivated: Int = 0
     @Published var totalGems: Int
@@ -343,6 +352,9 @@ class WorldModel: ObservableObject {
 
         self.totalGems = level.gems.count
         self.totalSwitches = level.switches.count
+
+        // NPC 초기화 (LevelDefinition에는 npcs가 없으므로 빈 배열)
+        // Episode를 통해 초기화하는 경우에만 NPC가 설정됨
     }
     
     func reset() {
@@ -391,6 +403,25 @@ class WorldModel: ObservableObject {
     func positionInDirection(_ direction: Direction, from position: (Int, Int)) -> (Int, Int) {
         let (dx, dz) = direction.vector
         return (position.0 + dx, position.1 + dz)
+    }
+
+    // MARK: - NPC Interaction
+
+    /// 캐릭터 인접 타일에 NPC가 있는지 확인
+    func getNearbyNPC() -> NPCInstance? {
+        let adjacentPositions = [
+            (characterX - 1, characterZ),     // 왼쪽
+            (characterX + 1, characterZ),     // 오른쪽
+            (characterX, characterZ - 1),     // 위
+            (characterX, characterZ + 1),     // 아래
+        ]
+
+        for npc in npcInstances {
+            if adjacentPositions.contains(where: { $0.0 == npc.x && $0.1 == npc.z }) {
+                return npc
+            }
+        }
+        return nil
     }
 }
 

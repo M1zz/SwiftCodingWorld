@@ -10,9 +10,11 @@ struct CodingWorldGameView: View {
     @StateObject private var world: WorldModel
     @StateObject private var executor: CommandExecutor
     @StateObject private var sceneManager: SceneManager
+    @ObservedObject private var storyManager = StoryManager.shared
     @State private var code: String = "moveForward()\n"
     @State private var showHints: Bool = false
     @State private var showCompletion: Bool = false
+    @State private var nearbyNPC: NPCInstance? = nil
 
     init(stage: Stage, onComplete: @escaping () -> Void, onBack: @escaping () -> Void) {
         self.stage = stage
@@ -69,6 +71,12 @@ struct CodingWorldGameView: View {
             if newValue {
                 showCompletion = true
             }
+        }
+        .onChange(of: world.characterX) { _, _ in
+            checkNearbyNPC()
+        }
+        .onChange(of: world.characterZ) { _, _ in
+            checkNearbyNPC()
         }
     }
 
@@ -329,6 +337,52 @@ struct CodingWorldGameView: View {
                 .padding(.bottom, 12)
             }
 
+            // NPC Interaction Button
+            if let npcInstance = nearbyNPC,
+               let npc = storyManager.npcs.first(where: { $0.id == npcInstance.npcId }) {
+                VStack {
+                    Spacer()
+                    Button(action: {
+                        storyManager.startDialogue(with: npcInstance.npcId)
+                    }) {
+                        HStack(spacing: 8) {
+                            Text(npc.emoji)
+                                .font(.system(size: 20))
+                            Text("\(npc.name)와 대화하기")
+                                .font(.system(size: 14, weight: .medium))
+                        }
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 12)
+                        .background(Color.purple)
+                        .foregroundColor(.white)
+                        .cornerRadius(25)
+                        .shadow(radius: 5)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.bottom, 80)
+                }
+            }
+
+            // Dialogue Box Overlay
+            if storyManager.isInDialogue,
+               let currentNPC = storyManager.currentNPC,
+               let dialogue = currentNPC.currentDialogue {
+                DialogueBoxView(
+                    npc: currentNPC,
+                    text: dialogue.text,
+                    choices: dialogue.choices,
+                    onAdvance: {
+                        storyManager.advanceDialogue()
+                    },
+                    onSelectChoice: { choice in
+                        storyManager.selectChoice(choice)
+                    },
+                    onClose: {
+                        storyManager.endDialogue()
+                    }
+                )
+            }
+
             // Completion overlay
             if showCompletion {
                 completionOverlay
@@ -436,6 +490,11 @@ struct CodingWorldGameView: View {
         world.reset()
         sceneManager.resetCharacterPosition()
         code = "moveForward()\n"
+        checkNearbyNPC()
+    }
+
+    func checkNearbyNPC() {
+        nearbyNPC = world.getNearbyNPC()
     }
 
     // MARK: - Stage to Level Conversion

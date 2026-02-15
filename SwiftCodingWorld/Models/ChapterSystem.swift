@@ -32,7 +32,8 @@ struct Episode: Identifiable {
     let startDirection: Direction
     let gems: [(Int, Int)]
     let switches: [(Int, Int)]
-    
+    let npcs: [(String, Int, Int)]  // (npcId, x, z)
+
     // 🛠️ 개발자 쇼케이스 모드
     let showcaseMode: ShowcaseMode
     
@@ -62,6 +63,7 @@ struct Episode: Identifiable {
         startDirection: Direction = .north,
         gems: [(Int, Int)] = [(1, 1)],
         switches: [(Int, Int)] = [],
+        npcs: [(String, Int, Int)] = [],
         showcaseMode: ShowcaseMode = .none,
         groundTypes: [[GroundType]]? = nil,
         isLocked: Bool = false
@@ -85,6 +87,7 @@ struct Episode: Identifiable {
         self.startDirection = startDirection
         self.gems = gems
         self.switches = switches
+        self.npcs = npcs
         self.showcaseMode = showcaseMode
         self.groundTypes = groundTypes
         self.isLocked = isLocked
@@ -492,11 +495,47 @@ class ChapterManager: ObservableObject {
                 ),
                 
                 // ═══════════════════════════════════════════════════════
-                // EP 0-8: 첫 번째 목소리 - 종합 + 스토리 훅
+                // EP 0-8: NPC 만남 테스트 (🆕 NPC 시스템 테스트)
                 // ═══════════════════════════════════════════════════════
                 Episode(
-                    id: "prologue-8",
+                    id: "prologue-8-npc",
                     number: 8,
+                    title: "첫 만남",
+                    subtitle: "촌장 할아버지",
+                    goal: "촌장 할아버지에게 다가가 대화하세요.",
+                    story: "저 멀리... 누군가 서 있다.\n\n한참 기다리고 있었던 것처럼 보인다.",
+                    dialogue: [
+                        DialogueLine(speaker: "바이트", text: "저기 누가 있어!"),
+                        DialogueLine(speaker: "바이트", text: "가까이 가서 말을 걸어봐."),
+                        DialogueLine(speaker: "바이트", text: "인접한 타일까지 이동하면 '대화하기' 버튼이 나타날 거야."),
+                    ],
+                    hints: [
+                        "촌장 할아버지 옆 타일로 이동하세요.",
+                        "'대화하기' 버튼을 클릭하면 대화가 시작됩니다.",
+                    ],
+                    newCommands: [],
+                    conceptsToLearn: ["NPC 상호작용"],
+                    width: 5, depth: 5,
+                    tiles: [
+                        [0, 0, 0, 0, 0],
+                        [0, 1, 1, 1, 0],
+                        [0, 1, 0, 1, 0],
+                        [0, 1, 1, 1, 0],
+                        [0, 0, 0, 0, 0],
+                    ],
+                    startX: 1, startZ: 3, startDirection: .north,
+                    gems: [],
+                    switches: [],
+                    npcs: [("elder", 3, 1)],  // 촌장을 (3, 1)에 배치
+                    isLocked: true
+                ),
+
+                // ═══════════════════════════════════════════════════════
+                // EP 0-9: 첫 번째 목소리 - 종합 + 스토리 훅
+                // ═══════════════════════════════════════════════════════
+                Episode(
+                    id: "prologue-9",
+                    number: 9,
                     title: "첫 번째 목소리",
                     subtitle: "새로운 시작",
                     goal: "모든 기술을 활용해 게이트를 활성화하세요.",
@@ -1324,7 +1363,7 @@ extension Episode {
         let tileTypes: [[TileType]] = tiles.map { row in
             row.map { $0 == 0 ? TileType.empty : TileType.ground }
         }
-        
+
         return LevelDefinition(
             title: title,
             subtitle: subtitle,
@@ -1341,5 +1380,18 @@ extension Episode {
             switches: switches,
             hints: hints
         )
+    }
+
+    /// Episode에서 WorldModel 직접 생성 (NPC 포함)
+    func toWorldModel() -> WorldModel {
+        let levelDef = toLevelDefinition()
+        let world = WorldModel(level: levelDef)
+
+        // NPC 인스턴스 생성
+        world.npcInstances = npcs.map { (npcId, x, z) in
+            NPCInstance(npcId: npcId, x: x, z: z)
+        }
+
+        return world
     }
 }

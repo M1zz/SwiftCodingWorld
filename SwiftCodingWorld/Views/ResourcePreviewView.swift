@@ -123,7 +123,17 @@ struct ResourceGridView: View {
             }
         case .character:
             return [
-                ResourceItem(id: "player", name: "플레이어 캐릭터", category: .character, creator: createCharacterPreview),
+                ResourceItem(id: "player", name: "플레이어 (바이트)", category: .character, creator: createCharacterPreview),
+                ResourceItem(id: "npc_byte", name: "바이트 🤖 (가이드 AI)", category: .character, creator: { createNPCPreview(npcId: "byte", emoji: "🤖") }),
+                ResourceItem(id: "npc_elder", name: "촌장 엘더 👴 (마을 리더)", category: .character, creator: { createNPCPreview(npcId: "elder", emoji: "👴") }),
+                ResourceItem(id: "npc_carpenter", name: "목수 카펜터 👨‍🔧 (건축가)", category: .character, creator: { createNPCPreview(npcId: "carpenter", emoji: "👨‍🔧") }),
+                ResourceItem(id: "npc_farmer", name: "농부 파머 👩‍🌾 (농장 관리자)", category: .character, creator: { createNPCPreview(npcId: "farmer", emoji: "👩‍🌾") }),
+                ResourceItem(id: "npc_explorer", name: "탐험가 익스플로러 🧭 (모험가)", category: .character, creator: { createNPCPreview(npcId: "explorer", emoji: "🧭") }),
+                ResourceItem(id: "npc_sage", name: "현자 세이지 🧙‍♂️ (고대 프로그래머)", category: .character, creator: { createNPCPreview(npcId: "sage", emoji: "🧙‍♂️") }),
+                ResourceItem(id: "npc_librarian", name: "사서 라이브러리안 📚 (도서관 관리자)", category: .character, creator: { createNPCPreview(npcId: "librarian", emoji: "📚") }),
+                ResourceItem(id: "npc_factory", name: "공장장 팩토리 ⚙️ (자동화 전문가)", category: .character, creator: { createNPCPreview(npcId: "factory", emoji: "⚙️") }),
+                ResourceItem(id: "npc_guardian", name: "수호자 가디언 🛡️ (버그 헌터)", category: .character, creator: { createNPCPreview(npcId: "guardian", emoji: "🛡️") }),
+                ResourceItem(id: "npc_architect", name: "설계자 아키텍트 🏛️ (마스터 코더)", category: .character, creator: { createNPCPreview(npcId: "architect", emoji: "🏛️") }),
             ]
         }
     }
@@ -201,20 +211,29 @@ struct ResourceCard: View {
         cameraNode.look(at: SCNVector3Zero)
         newScene.rootNode.addChildNode(cameraNode)
 
-        // 메인 조명 (밝기 감소)
+        // 메인 조명 (앞쪽에서 비추기)
         let lightNode = SCNNode()
         lightNode.light = SCNLight()
         lightNode.light?.type = .omni
         lightNode.light?.color = NSColor(white: 1.0, alpha: 1.0)
-        lightNode.light?.intensity = 400  // 기본 1000에서 400으로 감소
-        lightNode.position = SCNVector3(x: 3, y: 3, z: 3)
+        lightNode.light?.intensity = 1000
+        lightNode.position = SCNVector3(x: 2, y: 3, z: 4)  // 카메라 쪽에서 비추기
         newScene.rootNode.addChildNode(lightNode)
 
-        // 앰비언트 라이트 (어둡게)
+        // 뒤쪽 보조 조명 (림라이트)
+        let backLight = SCNNode()
+        backLight.light = SCNLight()
+        backLight.light?.type = .omni
+        backLight.light?.intensity = 500
+        backLight.light?.color = NSColor(red: 0.8, green: 0.9, blue: 1.0, alpha: 1.0)
+        backLight.position = SCNVector3(x: -2, y: 2, z: -2)
+        newScene.rootNode.addChildNode(backLight)
+
+        // 앰비언트 라이트 (전체적인 밝기)
         let ambientLight = SCNNode()
         ambientLight.light = SCNLight()
         ambientLight.light?.type = .ambient
-        ambientLight.light?.color = NSColor(white: 0.15, alpha: 1.0)  // 0.3에서 0.15로 감소
+        ambientLight.light?.color = NSColor(white: 0.4, alpha: 1.0)
         newScene.rootNode.addChildNode(ambientLight)
 
         scene = newScene
@@ -665,6 +684,581 @@ private func createCharacterPreview() -> SCNNode {
     container.addChildNode(rightFoot)
 
     return container
+}
+
+// MARK: - NPC Preview Creators
+
+private func createNPCPreview(npcId: String, emoji: String) -> SCNNode {
+    // NPC별로 완전히 다른 로봇 형태
+    switch npcId {
+    case "byte":
+        return createByteRobot(emoji: emoji)
+    case "elder":
+        return createElderRobot(emoji: emoji)
+    case "carpenter":
+        return createCarpenterRobot(emoji: emoji)
+    case "farmer":
+        return createFarmerRobot(emoji: emoji)
+    case "explorer":
+        return createExplorerRobot(emoji: emoji)
+    case "sage":
+        return createSageRobot(emoji: emoji)
+    case "librarian":
+        return createLibrarianRobot(emoji: emoji)
+    case "factory":
+        return createFactoryRobot(emoji: emoji)
+    case "guardian":
+        return createGuardianRobot(emoji: emoji)
+    case "architect":
+        return createArchitectRobot(emoji: emoji)
+    default:
+        return createBasicRobot(emoji: emoji, color: .gray)
+    }
+}
+
+// 1. 바이트 - 청록색 AI, 날렵한 형태
+private func createByteRobot(emoji: String) -> SCNNode {
+    let container = SCNNode()
+    let color = NSColor(red: 0.4, green: 0.8, blue: 0.9, alpha: 1.0)
+
+    // 날렵한 역삼각형 바디
+    let body = SCNPyramid(width: 0.3, height: 0.35, length: 0.25)
+    let bodyMat = SCNMaterial()
+    bodyMat.diffuse.contents = color
+    bodyMat.metalness.contents = 0.6
+    bodyMat.roughness.contents = 0.3
+    bodyMat.lightingModel = .physicallyBased
+    body.materials = [bodyMat]
+    let bodyNode = SCNNode(geometry: body)
+    bodyNode.position.y = 0.05
+    bodyNode.eulerAngles.x = .pi  // 뒤집기
+    container.addChildNode(bodyNode)
+
+    // 안테나 (AI 느낌)
+    let antenna = SCNCapsule(capRadius: 0.02, height: 0.2)
+    let antennaMat = SCNMaterial()
+    antennaMat.diffuse.contents = color
+    antennaMat.emission.contents = NSColor(red: 0.3, green: 0.7, blue: 0.8, alpha: 1.0)
+    antenna.materials = [antennaMat]
+    let antennaNode = SCNNode(geometry: antenna)
+    antennaNode.position = SCNVector3(0, 0.3, 0)
+    container.addChildNode(antennaNode)
+
+    // 안테나 끝 구체
+    let tip = SCNSphere(radius: 0.04)
+    tip.materials = [antennaMat]
+    let tipNode = SCNNode(geometry: tip)
+    tipNode.position.y = 0.4
+    container.addChildNode(tipNode)
+
+    addFaceAndBase(to: container, emoji: emoji, faceY: 0.1)
+    return container
+}
+
+// 2. 촌장 엘더 - 갈색, 둥글고 안정적인 형태
+private func createElderRobot(emoji: String) -> SCNNode {
+    let container = SCNNode()
+    let color = NSColor(red: 0.7, green: 0.6, blue: 0.5, alpha: 1.0)
+
+    // 둥근 바디 (안정감)
+    let body = SCNSphere(radius: 0.18)
+    let bodyMat = SCNMaterial()
+    bodyMat.diffuse.contents = color
+    bodyMat.roughness.contents = 0.7
+    bodyMat.lightingModel = .physicallyBased
+    body.materials = [bodyMat]
+    let bodyNode = SCNNode(geometry: body)
+    bodyNode.position.y = 0.1
+    bodyNode.scale = SCNVector3(1.0, 1.2, 0.9)  // 약간 길쭉하게
+    container.addChildNode(bodyNode)
+
+    // 지팡이 (촌장의 상징)
+    let staff = SCNCapsule(capRadius: 0.015, height: 0.4)
+    let staffMat = SCNMaterial()
+    staffMat.diffuse.contents = NSColor(red: 0.5, green: 0.35, blue: 0.2, alpha: 1.0)
+    staff.materials = [staffMat]
+    let staffNode = SCNNode(geometry: staff)
+    staffNode.position = SCNVector3(0.22, 0.05, 0)
+    staffNode.eulerAngles.z = 0.1
+    container.addChildNode(staffNode)
+
+    // 지팡이 손잡이
+    let handle = SCNTorus(ringRadius: 0.04, pipeRadius: 0.012)
+    handle.materials = [staffMat]
+    let handleNode = SCNNode(geometry: handle)
+    handleNode.position = SCNVector3(0.22, 0.25, 0)
+    handleNode.eulerAngles.x = .pi / 2
+    container.addChildNode(handleNode)
+
+    addFaceAndBase(to: container, emoji: emoji, faceY: 0.15)
+    return container
+}
+
+// 3. 목수 카펜터 - 주황색, 각진 형태 + 도구
+private func createCarpenterRobot(emoji: String) -> SCNNode {
+    let container = SCNNode()
+    let color = NSColor(red: 0.8, green: 0.5, blue: 0.3, alpha: 1.0)
+
+    // 각진 바디 (장인 느낌)
+    let body = SCNBox(width: 0.28, height: 0.32, length: 0.24, chamferRadius: 0.03)
+    let bodyMat = SCNMaterial()
+    bodyMat.diffuse.contents = color
+    bodyMat.roughness.contents = 0.8
+    bodyMat.lightingModel = .physicallyBased
+    body.materials = [bodyMat]
+    let bodyNode = SCNNode(geometry: body)
+    bodyNode.position.y = 0.05
+    container.addChildNode(bodyNode)
+
+    // 어깨 패드 (작업복 느낌)
+    for x: CGFloat in [-0.18, 0.18] {
+        let shoulder = SCNBox(width: 0.08, height: 0.06, length: 0.2, chamferRadius: 0.02)
+        shoulder.materials = [bodyMat]
+        let shoulderNode = SCNNode(geometry: shoulder)
+        shoulderNode.position = SCNVector3(x, 0.19, 0)
+        container.addChildNode(shoulderNode)
+    }
+
+    // 공구 벨트
+    let belt = SCNBox(width: 0.32, height: 0.04, length: 0.26, chamferRadius: 0.01)
+    let beltMat = SCNMaterial()
+    beltMat.diffuse.contents = NSColor(red: 0.4, green: 0.3, blue: 0.2, alpha: 1.0)
+    belt.materials = [beltMat]
+    let beltNode = SCNNode(geometry: belt)
+    beltNode.position.y = -0.05
+    container.addChildNode(beltNode)
+
+    addFaceAndBase(to: container, emoji: emoji, faceY: 0.1)
+    return container
+}
+
+// 4. 농부 파머 - 초록색, 둥글둥글한 형태
+private func createFarmerRobot(emoji: String) -> SCNNode {
+    let container = SCNNode()
+    let color = NSColor(red: 0.5, green: 0.7, blue: 0.4, alpha: 1.0)
+
+    // 둥근 바디 (부드러운 느낌)
+    let body = SCNCapsule(capRadius: 0.14, height: 0.2)
+    let bodyMat = SCNMaterial()
+    bodyMat.diffuse.contents = color
+    bodyMat.roughness.contents = 0.75
+    bodyMat.lightingModel = .physicallyBased
+    body.materials = [bodyMat]
+    let bodyNode = SCNNode(geometry: body)
+    bodyNode.position.y = 0.1
+    container.addChildNode(bodyNode)
+
+    // 모자 (농부의 밀짚모자)
+    let hat = SCNCone(topRadius: 0.02, bottomRadius: 0.22, height: 0.1)
+    let hatMat = SCNMaterial()
+    hatMat.diffuse.contents = NSColor(red: 0.85, green: 0.75, blue: 0.5, alpha: 1.0)
+    hat.materials = [hatMat]
+    let hatNode = SCNNode(geometry: hat)
+    hatNode.position.y = 0.25
+    container.addChildNode(hatNode)
+
+    // 앞치마
+    let apron = SCNBox(width: 0.24, height: 0.18, length: 0.02, chamferRadius: 0.01)
+    let apronMat = SCNMaterial()
+    apronMat.diffuse.contents = NSColor(red: 0.9, green: 0.85, blue: 0.7, alpha: 1.0)
+    apron.materials = [apronMat]
+    let apronNode = SCNNode(geometry: apron)
+    apronNode.position = SCNVector3(0, 0.05, -0.13)
+    container.addChildNode(apronNode)
+
+    addFaceAndBase(to: container, emoji: emoji, faceY: 0.15)
+    return container
+}
+
+// 5. 탐험가 익스플로러 - 황금색, 날렵한 형태 + 배낭
+private func createExplorerRobot(emoji: String) -> SCNNode {
+    let container = SCNNode()
+    let color = NSColor(red: 0.9, green: 0.7, blue: 0.3, alpha: 1.0)
+
+    // 날렵한 바디
+    let body = SCNCapsule(capRadius: 0.12, height: 0.28)
+    let bodyMat = SCNMaterial()
+    bodyMat.diffuse.contents = color
+    bodyMat.metalness.contents = 0.4
+    bodyMat.roughness.contents = 0.5
+    bodyMat.lightingModel = .physicallyBased
+    body.materials = [bodyMat]
+    let bodyNode = SCNNode(geometry: body)
+    bodyNode.position.y = 0.08
+    container.addChildNode(bodyNode)
+
+    // 배낭
+    let backpack = SCNBox(width: 0.18, height: 0.22, length: 0.12, chamferRadius: 0.03)
+    let packMat = SCNMaterial()
+    packMat.diffuse.contents = NSColor(red: 0.6, green: 0.5, blue: 0.3, alpha: 1.0)
+    backpack.materials = [packMat]
+    let packNode = SCNNode(geometry: backpack)
+    packNode.position = SCNVector3(0, 0.1, 0.16)
+    container.addChildNode(packNode)
+
+    // 나침반 (가슴에)
+    let compass = SCNCylinder(radius: 0.05, height: 0.02)
+    let compassMat = SCNMaterial()
+    compassMat.diffuse.contents = NSColor(red: 0.7, green: 0.6, blue: 0.4, alpha: 1.0)
+    compassMat.metalness.contents = 0.8
+    compass.materials = [compassMat]
+    let compassNode = SCNNode(geometry: compass)
+    compassNode.position = SCNVector3(0, 0.1, -0.13)
+    compassNode.eulerAngles.x = .pi / 2
+    container.addChildNode(compassNode)
+
+    addFaceAndBase(to: container, emoji: emoji, faceY: 0.18)
+    return container
+}
+
+// 6. 현자 세이지 - 보라색, 높은 형태 + 마법 모자
+private func createSageRobot(emoji: String) -> SCNNode {
+    let container = SCNNode()
+    let color = NSColor(red: 0.6, green: 0.4, blue: 0.8, alpha: 1.0)
+
+    // 긴 바디 (현자의 로브)
+    let body = SCNCone(topRadius: 0.1, bottomRadius: 0.18, height: 0.35)
+    let bodyMat = SCNMaterial()
+    bodyMat.diffuse.contents = color
+    bodyMat.roughness.contents = 0.6
+    bodyMat.lightingModel = .physicallyBased
+    body.materials = [bodyMat]
+    let bodyNode = SCNNode(geometry: body)
+    bodyNode.position.y = 0.075
+    container.addChildNode(bodyNode)
+
+    // 높은 마법사 모자
+    let hat = SCNCone(topRadius: 0.02, bottomRadius: 0.14, height: 0.25)
+    let hatMat = SCNMaterial()
+    hatMat.diffuse.contents = NSColor(red: 0.5, green: 0.3, blue: 0.7, alpha: 1.0)
+    hat.materials = [hatMat]
+    let hatNode = SCNNode(geometry: hat)
+    hatNode.position.y = 0.375
+    container.addChildNode(hatNode)
+
+    // 마법 구슬 (손에)
+    let orb = SCNSphere(radius: 0.06)
+    let orbMat = SCNMaterial()
+    orbMat.diffuse.contents = NSColor(red: 0.7, green: 0.5, blue: 0.9, alpha: 0.8)
+    orbMat.emission.contents = NSColor(red: 0.5, green: 0.3, blue: 0.7, alpha: 1.0)
+    orbMat.transparency = 0.7
+    orb.materials = [orbMat]
+    let orbNode = SCNNode(geometry: orb)
+    orbNode.position = SCNVector3(0.2, 0.05, -0.1)
+    container.addChildNode(orbNode)
+
+    addFaceAndBase(to: container, emoji: emoji, faceY: 0.2)
+    return container
+}
+
+// 7. 사서 라이브러리안 - 회청색, 책 모양 요소
+private func createLibrarianRobot(emoji: String) -> SCNNode {
+    let container = SCNNode()
+    let color = NSColor(red: 0.5, green: 0.5, blue: 0.6, alpha: 1.0)
+
+    // 책처럼 각진 바디
+    let body = SCNBox(width: 0.22, height: 0.32, length: 0.28, chamferRadius: 0.02)
+    let bodyMat = SCNMaterial()
+    bodyMat.diffuse.contents = color
+    bodyMat.roughness.contents = 0.7
+    bodyMat.lightingModel = .physicallyBased
+    body.materials = [bodyMat]
+    let bodyNode = SCNNode(geometry: body)
+    bodyNode.position.y = 0.06
+    container.addChildNode(bodyNode)
+
+    // 책 더미 (손에 들고 있는)
+    for i in 0..<3 {
+        let book = SCNBox(width: 0.12, height: 0.03, length: 0.16, chamferRadius: 0.005)
+        let bookMat = SCNMaterial()
+        let bookColors = [
+            NSColor(red: 0.7, green: 0.3, blue: 0.3, alpha: 1.0),
+            NSColor(red: 0.3, green: 0.6, blue: 0.7, alpha: 1.0),
+            NSColor(red: 0.6, green: 0.7, blue: 0.3, alpha: 1.0)
+        ]
+        bookMat.diffuse.contents = bookColors[i]
+        book.materials = [bookMat]
+        let bookNode = SCNNode(geometry: book)
+        bookNode.position = SCNVector3(-0.18, CGFloat(i) * 0.035 - 0.05, 0)
+        bookNode.eulerAngles.y = CGFloat(i) * 0.1
+        container.addChildNode(bookNode)
+    }
+
+    // 안경
+    let glassFrame = SCNTorus(ringRadius: 0.045, pipeRadius: 0.008)
+    let glassMat = SCNMaterial()
+    glassMat.diffuse.contents = NSColor(white: 0.3, alpha: 1.0)
+    glassMat.metalness.contents = 0.7
+    glassFrame.materials = [glassMat]
+    for x: CGFloat in [-0.06, 0.06] {
+        let lens = SCNNode(geometry: glassFrame)
+        lens.position = SCNVector3(x, 0.12, -0.12)
+        lens.eulerAngles.y = .pi / 2
+        container.addChildNode(lens)
+    }
+
+    addFaceAndBase(to: container, emoji: emoji, faceY: 0.1)
+    return container
+}
+
+// 8. 공장장 팩토리 - 은색, 기계적 형태 + 기어
+private func createFactoryRobot(emoji: String) -> SCNNode {
+    let container = SCNNode()
+    let color = NSColor(red: 0.7, green: 0.7, blue: 0.7, alpha: 1.0)
+
+    // 각진 기계 바디
+    let body = SCNBox(width: 0.3, height: 0.3, length: 0.24, chamferRadius: 0.01)
+    let bodyMat = SCNMaterial()
+    bodyMat.diffuse.contents = color
+    bodyMat.metalness.contents = 0.8
+    bodyMat.roughness.contents = 0.3
+    bodyMat.lightingModel = .physicallyBased
+    body.materials = [bodyMat]
+    let bodyNode = SCNNode(geometry: body)
+    bodyNode.position.y = 0.05
+    container.addChildNode(bodyNode)
+
+    // 회전하는 기어 (어깨에)
+    for x: CGFloat in [-0.18, 0.18] {
+        let gear = createGear()
+        gear.position = SCNVector3(x, 0.18, 0)
+        gear.eulerAngles.y = .pi / 2
+        container.addChildNode(gear)
+    }
+
+    // 배관 (목 부분)
+    let pipe = SCNCylinder(radius: 0.03, height: 0.08)
+    let pipeMat = SCNMaterial()
+    pipeMat.diffuse.contents = NSColor(red: 0.5, green: 0.5, blue: 0.5, alpha: 1.0)
+    pipeMat.metalness.contents = 0.9
+    pipe.materials = [pipeMat]
+    let pipeNode = SCNNode(geometry: pipe)
+    pipeNode.position.y = 0.24
+    container.addChildNode(pipeNode)
+
+    addFaceAndBase(to: container, emoji: emoji, faceY: 0.1)
+    return container
+}
+
+// 9. 수호자 가디언 - 파란색, 각지고 강한 형태 + 방패
+private func createGuardianRobot(emoji: String) -> SCNNode {
+    let container = SCNNode()
+    let color = NSColor(red: 0.3, green: 0.6, blue: 0.8, alpha: 1.0)
+
+    // 강한 육각형 바디
+    let body = SCNCylinder(radius: 0.16, height: 0.32)
+    body.radialSegmentCount = 6  // 육각형
+    let bodyMat = SCNMaterial()
+    bodyMat.diffuse.contents = color
+    bodyMat.metalness.contents = 0.7
+    bodyMat.roughness.contents = 0.4
+    bodyMat.lightingModel = .physicallyBased
+    body.materials = [bodyMat]
+    let bodyNode = SCNNode(geometry: body)
+    bodyNode.position.y = 0.06
+    container.addChildNode(bodyNode)
+
+    // 방패 (왼손에)
+    let shield = SCNBox(width: 0.16, height: 0.22, length: 0.04, chamferRadius: 0.02)
+    let shieldMat = SCNMaterial()
+    shieldMat.diffuse.contents = NSColor(red: 0.4, green: 0.7, blue: 0.9, alpha: 1.0)
+    shieldMat.metalness.contents = 0.6
+    shield.materials = [shieldMat]
+    let shieldNode = SCNNode(geometry: shield)
+    shieldNode.position = SCNVector3(-0.2, 0.05, 0)
+    shieldNode.eulerAngles.y = .pi / 6
+    container.addChildNode(shieldNode)
+
+    // 방패 문양
+    let emblem = SCNCylinder(radius: 0.05, height: 0.01)
+    let emblemMat = SCNMaterial()
+    emblemMat.diffuse.contents = NSColor(red: 0.9, green: 0.8, blue: 0.3, alpha: 1.0)
+    emblemMat.metalness.contents = 0.9
+    emblem.materials = [emblemMat]
+    let emblemNode = SCNNode(geometry: emblem)
+    emblemNode.position = SCNVector3(-0.2, 0.05, -0.025)
+    emblemNode.eulerAngles = SCNVector3(CGFloat.pi / 2, CGFloat.pi / 6, 0)
+    container.addChildNode(emblemNode)
+
+    addFaceAndBase(to: container, emoji: emoji, faceY: 0.15)
+    return container
+}
+
+// 10. 설계자 아키텍트 - 금색, 웅장한 형태 + 왕관
+private func createArchitectRobot(emoji: String) -> SCNNode {
+    let container = SCNNode()
+    let color = NSColor(red: 0.8, green: 0.6, blue: 0.2, alpha: 1.0)
+
+    // 웅장한 바디
+    let body = SCNBox(width: 0.32, height: 0.34, length: 0.28, chamferRadius: 0.05)
+    let bodyMat = SCNMaterial()
+    bodyMat.diffuse.contents = color
+    bodyMat.metalness.contents = 0.8
+    bodyMat.roughness.contents = 0.2
+    bodyMat.lightingModel = .physicallyBased
+    body.materials = [bodyMat]
+    let bodyNode = SCNNode(geometry: body)
+    bodyNode.position.y = 0.07
+    container.addChildNode(bodyNode)
+
+    // 왕관 (위엄)
+    let crownBase = SCNCylinder(radius: 0.14, height: 0.06)
+    let crownMat = SCNMaterial()
+    crownMat.diffuse.contents = NSColor(red: 0.9, green: 0.7, blue: 0.3, alpha: 1.0)
+    crownMat.metalness.contents = 0.9
+    crownMat.emission.contents = NSColor(red: 0.3, green: 0.2, blue: 0.1, alpha: 1.0)
+    crownBase.materials = [crownMat]
+    let crownNode = SCNNode(geometry: crownBase)
+    crownNode.position.y = 0.27
+    container.addChildNode(crownNode)
+
+    // 왕관 뾰족이들
+    for i in 0..<8 {
+        let spike = SCNCone(topRadius: 0.01, bottomRadius: 0.025, height: 0.08)
+        spike.materials = [crownMat]
+        let spikeNode = SCNNode(geometry: spike)
+        let angle = CGFloat(i) * CGFloat.pi / 4
+        let x = cos(angle) * 0.12
+        let z = sin(angle) * 0.12
+        spikeNode.position = SCNVector3(x, 0.34, z)
+        container.addChildNode(spikeNode)
+    }
+
+    // 설계 도면 (손에)
+    let blueprint = SCNBox(width: 0.18, height: 0.02, length: 0.22, chamferRadius: 0.005)
+    let blueprintMat = SCNMaterial()
+    blueprintMat.diffuse.contents = NSColor(red: 0.7, green: 0.8, blue: 0.9, alpha: 1.0)
+    blueprint.materials = [blueprintMat]
+    let blueprintNode = SCNNode(geometry: blueprint)
+    blueprintNode.position = SCNVector3(0.22, 0.05, 0)
+    blueprintNode.eulerAngles.z = .pi / 4
+    container.addChildNode(blueprintNode)
+
+    addFaceAndBase(to: container, emoji: emoji, faceY: 0.12)
+    return container
+}
+
+// 기본 로봇 (폴백용)
+private func createBasicRobot(emoji: String, color: NSColor) -> SCNNode {
+    let container = SCNNode()
+
+    let body = SCNBox(width: 0.24, height: 0.28, length: 0.20, chamferRadius: 0.08)
+    let bodyMat = SCNMaterial()
+    bodyMat.diffuse.contents = color
+    bodyMat.roughness.contents = 0.6
+    bodyMat.lightingModel = .physicallyBased
+    body.materials = [bodyMat]
+    let bodyNode = SCNNode(geometry: body)
+    bodyNode.position.y = 0
+    container.addChildNode(bodyNode)
+
+    addFaceAndBase(to: container, emoji: emoji, faceY: 0.05)
+    return container
+}
+
+// 헬퍼: 얼굴과 베이스 추가
+private func addFaceAndBase(to container: SCNNode, emoji: String, faceY: CGFloat) {
+    // 얼굴
+    let faceGeometry = createEmojiTextureForPreview(emoji: emoji)
+    let faceNode = SCNNode(geometry: faceGeometry)
+    faceNode.position = SCNVector3(0, faceY, -0.14)
+    container.addChildNode(faceNode)
+
+    // 베이스
+    let base = SCNCylinder(radius: 0.18, height: 0.02)
+    let baseMat = SCNMaterial()
+    baseMat.diffuse.contents = NSColor(white: 0.3, alpha: 0.4)
+    baseMat.transparency = 0.6
+    base.materials = [baseMat]
+    let baseNode = SCNNode(geometry: base)
+    baseNode.position.y = -0.18
+    container.addChildNode(baseNode)
+}
+
+// 헬퍼: 기어 생성
+private func createGear() -> SCNNode {
+    let gear = SCNCylinder(radius: 0.08, height: 0.04)
+    gear.radialSegmentCount = 8
+    let gearMat = SCNMaterial()
+    gearMat.diffuse.contents = NSColor(red: 0.6, green: 0.6, blue: 0.6, alpha: 1.0)
+    gearMat.metalness.contents = 0.8
+    gear.materials = [gearMat]
+    let gearNode = SCNNode(geometry: gear)
+
+    // 기어 톱니
+    for i in 0..<8 {
+        let tooth = SCNBox(width: 0.03, height: 0.06, length: 0.02, chamferRadius: 0.005)
+        tooth.materials = [gearMat]
+        let toothNode = SCNNode(geometry: tooth)
+        let angle = CGFloat(i) * CGFloat.pi / 4
+        let x = cos(angle) * 0.09
+        let z = sin(angle) * 0.09
+        toothNode.position = SCNVector3(x, 0, z)
+        gearNode.addChildNode(toothNode)
+    }
+
+    // 회전 애니메이션
+    let rotate = SCNAction.rotateBy(x: 0, y: 0, z: CGFloat.pi * 2, duration: 3.0)
+    gearNode.runAction(SCNAction.repeatForever(rotate))
+
+    return gearNode
+}
+
+private func npcColor(for npcId: String) -> NSColor {
+    switch npcId {
+    case "byte":
+        return NSColor(red: 0.4, green: 0.8, blue: 0.9, alpha: 1.0)  // 청록색 (AI)
+    case "elder":
+        return NSColor(red: 0.7, green: 0.6, blue: 0.5, alpha: 1.0)  // 갈색 (촌장)
+    case "carpenter":
+        return NSColor(red: 0.8, green: 0.5, blue: 0.3, alpha: 1.0)  // 주황색 (목수)
+    case "farmer":
+        return NSColor(red: 0.5, green: 0.7, blue: 0.4, alpha: 1.0)  // 초록색 (농부)
+    case "explorer":
+        return NSColor(red: 0.9, green: 0.7, blue: 0.3, alpha: 1.0)  // 황금색 (탐험가)
+    case "sage":
+        return NSColor(red: 0.6, green: 0.4, blue: 0.8, alpha: 1.0)  // 보라색 (현자)
+    case "librarian":
+        return NSColor(red: 0.5, green: 0.5, blue: 0.6, alpha: 1.0)  // 회청색 (사서)
+    case "factory":
+        return NSColor(red: 0.7, green: 0.7, blue: 0.7, alpha: 1.0)  // 은색 (공장장)
+    case "guardian":
+        return NSColor(red: 0.3, green: 0.6, blue: 0.8, alpha: 1.0)  // 파란색 (수호자)
+    case "architect":
+        return NSColor(red: 0.8, green: 0.6, blue: 0.2, alpha: 1.0)  // 금색 (설계자)
+    default:
+        return NSColor(red: 0.6, green: 0.6, blue: 0.7, alpha: 1.0)  // 기본 회색
+    }
+}
+
+private func createEmojiTextureForPreview(emoji: String) -> SCNPlane {
+    let plane = SCNPlane(width: 0.15, height: 0.15)
+
+    // NSImage로 이모지 렌더링
+    let size = CGSize(width: 128, height: 128)
+    let image = NSImage(size: size)
+
+    image.lockFocus()
+    let attributes: [NSAttributedString.Key: Any] = [
+        .font: NSFont.systemFont(ofSize: 96),
+    ]
+    let textSize = emoji.size(withAttributes: attributes)
+    let textRect = CGRect(
+        x: (size.width - textSize.width) / 2,
+        y: (size.height - textSize.height) / 2,
+        width: textSize.width,
+        height: textSize.height
+    )
+    emoji.draw(in: textRect, withAttributes: attributes)
+    image.unlockFocus()
+
+    let material = SCNMaterial()
+    material.diffuse.contents = image
+    material.isDoubleSided = true
+    material.transparency = 1.0
+    plane.materials = [material]
+
+    return plane
 }
 
 // MARK: - Helper Extensions

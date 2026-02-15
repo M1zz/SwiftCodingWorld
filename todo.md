@@ -87,6 +87,74 @@
 - SwiftCodingWorld/StageSelectionView.swift
 - SwiftCodingWorld/Games/CodingWorld/CodingWorldGameView.swift
 
+## 최근 완료 작업 (2026-02-15)
+
+### ✅ 스토리 아크 및 NPC 10명 완성
+- [x] **스토리 문서 작성**: docs/STORY_ARC.md
+  - 전체 세계관 및 스토리 구조
+  - 8개 챕터 설계 (프롤로그 + 7챕터 + 에필로그)
+  - 10명의 NPC 상세 설정
+  - 각 챕터별 학습 개념 매핑
+- [x] **StorySystem.swift에 NPC 10명 추가**
+  1. 바이트 (Byte) - 가이드 AI
+  2. 촌장 엘더 (Elder) - 마을 리더
+  3. 목수 카펜터 (Carpenter) - 건축가
+  4. 농부 파머 (Farmer) - 농장 관리자
+  5. 탐험가 익스플로러 (Explorer) - 루프 전문가
+  6. 현자 세이지 (Sage) - 조건문 멘토
+  7. 사서 라이브러리안 (Librarian) - 변수 스승
+  8. 공장장 팩토리 (Factory) - 함수 전문가
+  9. 수호자 가디언 (Guardian) - 디버깅 마스터
+  10. 설계자 아키텍트 (Architect) - 최종 보스
+- [x] **퀘스트 8개 추가**
+  - quest-bridge (무너진 다리)
+  - quest-farm (농장 자동화)
+  - quest-forest (끝없는 숲)
+  - quest-truth (진실의 길)
+  - quest-library (잊힌 이름들)
+  - quest-factory (공장 재가동)
+  - quest-debug (늪의 정화)
+  - quest-final (세계의 재부팅)
+- [x] **리소스 프리뷰에 NPC 10명 추가**
+  - ResourcePreviewView.swift 수정
+  - 캐릭터 카테고리에 10명의 NPC 프리뷰 추가
+  - 각 NPC별 고유 색상 및 이모지 표시
+  - 3D 프리뷰로 확인 가능
+
+## 최근 완료 작업 (2026-02-16)
+
+### ✅ NPC 시각적 품질 개선 완료
+- [x] 조명 시스템 수정 (메인 라이트, 백라이트, 앰비언트)
+- [x] 10개 NPC 고유 로봇 디자인 구현
+  - 각 NPC별 특징적인 형태와 액세서리 추가
+  - 다양한 지오메트리 활용 (피라미드, 구, 캡슐, 원뿔, 토러스 등)
+  - 역할에 맞는 시각적 요소 (안테나, 지팡이, 도구벨트, 모자, 백팩, 마법 구슬, 책, 톱니바퀴, 방패, 왕관 등)
+- [x] 빌드 성공 및 검증 완료
+
+### ✅ NPC 시스템 구현 완료 (2026-02-15)
+- [x] Phase 1: 데이터 모델 확장 (WorldModel, ChapterSystem)
+  - NPCInstance 구조체 추가
+  - WorldModel.getNearbyNPC() 메서드
+  - Episode에 npcs 필드 추가
+- [x] Phase 2: NPCManager 생성 (3D 렌더링)
+  - NPCManager.swift 새 파일 생성
+  - NPC 3D 모델 렌더링 (바디 + 이모지 얼굴 + 베이스)
+  - 퀘스트 인디케이터 (!/?로 퀘스트 상태 표시)
+  - Idle 바운싱 애니메이션
+- [x] Phase 3: SceneManager 통합
+  - NPCManager 인스턴스 추가
+  - setupScene에 NPCManager 통합
+  - updateQuestIndicators() 메서드
+- [x] Phase 4: 상호작용 UI (CodingWorldGameView)
+  - nearbyNPC 상태 추가
+  - checkNearbyNPC() 메서드
+  - "대화하기" 버튼 (조건부 표시)
+  - DialogueBoxView 통합
+- [x] Phase 5: 샘플 에피소드 추가
+  - 프롤로그 EP 0-8: 촌장 할아버지 NPC 테스트 에피소드
+- [ ] **Xcode 프로젝트에 파일 추가 필요**
+- [ ] 빌드 및 테스트
+
 ## 다음 단계
 
 ### ⚠️ 즉시 수행 필요: Xcode 프로젝트에 파일 추가

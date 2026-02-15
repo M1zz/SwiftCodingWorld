@@ -23,6 +23,7 @@ class SceneManager: ObservableObject {
     private var terrainManager: TerrainManager!
     private var gameObjectManager: GameObjectManager!
     private var decorationManager: DecorationManager!
+    private var npcManager: NPCManager!
     private var animationController: AnimationController!
 
     // MARK: - Character
@@ -73,10 +74,19 @@ class SceneManager: ObservableObject {
         )
         decorationManager.setupAllDecorations()
 
-        // 5. Character: 캐릭터 설정
+        // 5. NPCManager: NPC 3D 렌더링
+        npcManager = NPCManager(
+            scene: scene,
+            world: world,
+            tileHeight: tileHeight,
+            worldPosition: worldPosition
+        )
+        npcManager.setupNPCs()
+
+        // 6. Character: 캐릭터 설정
         setupCharacter()
 
-        // 6. AnimationController: 애니메이션 및 말풍선 관리
+        // 7. AnimationController: 애니메이션 및 말풍선 관리
         animationController = AnimationController(
             characterNode: characterNode,
             gemNodes: gameObjectManager.getGemNodes(),
@@ -458,5 +468,11 @@ class SceneManager: ObservableObject {
     @MainActor
     func animateBuildComplete(at x: Int, z: Int, type: StructureType) async {
         await gameObjectManager.animateBuildComplete(at: x, z: z, type: type)
+    }
+
+    // MARK: - NPC Management
+
+    func updateQuestIndicators() {
+        npcManager.updateQuestIndicators()
     }
 }

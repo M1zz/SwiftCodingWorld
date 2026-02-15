@@ -18,6 +18,7 @@
 		9C4C86B32F41BEDC00DD5AF3 /* DecorationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C4C86A72F41BEDC00DD5AF3 /* DecorationManager.swift */; };
 		9C4C86B42F41BEDC00DD5AF3 /* PBRTextureLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C4C86AC2F41BEDC00DD5AF3 /* PBRTextureLoader.swift */; };
 		9C4C86B62F41C3F400DD5AF3 /* ResourcePreviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C4C86B52F41C3F400DD5AF3 /* ResourcePreviewView.swift */; };
+		9C4C86BA2F42130400DD5AF3 /* NPCManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C4C86B82F42130400DD5AF3 /* NPCManager.swift */; };
 		A9689EA0488C13BFCD91F8E3 /* WorldEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = D76C3ED7DC8135F0D5592598 /* WorldEditor.swift */; };
 		D488C93B58718D8096B2DFAC /* LessonViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69EDF216D36649E1E55A64D2 /* LessonViews.swift */; };
 		E80000012B000001 /* SwiftCodingWorldApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80000002B000001 /* SwiftCodingWorldApp.swift */; };
@@ -57,6 +58,7 @@
 		9C4C86AD2F41BEDC00DD5AF3 /* TerrainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerrainManager.swift; sourceTree = "<group>"; };
 		9C4C86B52F41C3F400DD5AF3 /* ResourcePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourcePreviewView.swift; sourceTree = "<group>"; };
 		9C4C86B72F41C71D00DD5AF3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		9C4C86B82F42130400DD5AF3 /* NPCManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NPCManager.swift; sourceTree = "<group>"; };
 		D76C3ED7DC8135F0D5592598 /* WorldEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldEditor.swift; sourceTree = "<group>"; };
 		E1BCF8091A8BB0C32B6D3B05 /* StorySystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorySystem.swift; sourceTree = "<group>"; };
 		E80000002B000001 /* SwiftCodingWorldApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftCodingWorldApp.swift; sourceTree = "<group>"; };
@@ -127,6 +129,14 @@
 				9C4C86AD2F41BEDC00DD5AF3 /* TerrainManager.swift */,
 			);
 			path = Terrain;
+			sourceTree = "<group>";
+		};
+		9C4C86B92F42130400DD5AF3 /* NPCs */ = {
+			isa = PBXGroup;
+			children = (
+				9C4C86B82F42130400DD5AF3 /* NPCManager.swift */,
+			);
+			path = NPCs;
 			sourceTree = "<group>";
 		};
 		E8FFF0002B000001 = {
@@ -215,6 +225,7 @@
 		E8G00005 /* Scene */ = {
 			isa = PBXGroup;
 			children = (
+				9C4C86B92F42130400DD5AF3 /* NPCs */,
 				9C4C86A62F41BEDC00DD5AF3 /* Animations */,
 				9C4C86A82F41BEDC00DD5AF3 /* Decorations */,
 				9C4C86AA2F41BEDC00DD5AF3 /* GameObjects */,
@@ -336,6 +347,7 @@
 				E80000272B000001 /* Interpreter.swift in Sources */,
 				E80000072B000001 /* CommandExecutor.swift in Sources */,
 				E80000092B000001 /* SceneManager.swift in Sources */,
+				9C4C86BA2F42130400DD5AF3 /* NPCManager.swift in Sources */,
 				9C4C86B62F41C3F400DD5AF3 /* ResourcePreviewView.swift in Sources */,
 				E800001F2B000001 /* AdminMapSelector.swift in Sources */,
 				A9689EA0488C13BFCD91F8E3 /* WorldEditor.swift in Sources */,

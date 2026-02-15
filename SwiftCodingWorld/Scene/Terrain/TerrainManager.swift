@@ -328,44 +328,73 @@ class TerrainManager {
 
         // 🌱 잔디 타일 (6종)
         case .grass:
-            // 일반 잔디 - Clash of Clans 스타일 (진한 색상 + 강한 대비)
+            // 일반 잔디 - 개별 풀잎 시뮬레이션 (Voronoi + 방향성 스트로크)
             material.diffuse.contents = NSColor(red: 0.2, green: 0.45, blue: 0.2, alpha: 1.0)
             material.roughness.contents = 0.85
             material.shaderModifiers = [
                 .surface: """
                     float2 uv = _surface.diffuseTexcoord;
 
-                    // 큰 풀 뭉치 (명확한 패턴)
-                    float2 clumpUV = floor(uv * 6.0);
-                    float clumpNoise = fract(sin(dot(clumpUV, float2(12.9898, 78.233))) * 43758.5453);
-                    float clumpBrightness = smoothstep(0.2, 0.8, clumpNoise);
+                    // === Voronoi 풀 뭉치 ===
+                    float2 gridUV = uv * 8.0;
+                    float2 gridID = floor(gridUV);
+                    float2 gridFract = fract(gridUV);
 
-                    // 중간 크기 패턴 (풀 방향성)
-                    float midPattern = fract(sin(dot(floor(uv * 18.0), float2(39.346, 11.135))) * 22345.678);
-                    midPattern = smoothstep(0.35, 0.65, midPattern);
+                    float minDist = 10.0;
+                    float2 clumpCenter;
+                    for (float y = -1.0; y <= 1.0; y++) {
+                        for (float x = -1.0; x <= 1.0; x++) {
+                            float2 neighbor = float2(x, y);
+                            float2 point = fract(sin(dot(gridID + neighbor, float2(127.1, 311.7))) * 43758.5453);
+                            float dist = length(gridFract - neighbor - point);
+                            if (dist < minDist) {
+                                minDist = dist;
+                                clumpCenter = gridID + neighbor + point;
+                            }
+                        }
+                    }
 
-                    // 풀잎 디테일 (스트라이프)
-                    float bladePattern = sin(uv.y * 3.14159 * 45.0 + clumpNoise * 10.0);
-                    bladePattern = bladePattern * 0.5 + 0.5;
-                    bladePattern = pow(bladePattern, 2.5);
+                    float clumpPattern = smoothstep(0.3, 0.0, minDist);
+                    float clumpID = fract(sin(dot(clumpCenter, float2(12.9898, 78.233))) * 43758.5453);
 
-                    // Clash of Clans 스타일: 진한 색상 범위
-                    float3 veryDark = float3(0.15, 0.32, 0.15);  // 매우 어두운 초록
-                    float3 dark = float3(0.22, 0.42, 0.22);       // 어두운 초록
-                    float3 medium = float3(0.28, 0.52, 0.25);     // 중간 초록
-                    float3 bright = float3(0.35, 0.60, 0.30);     // 밝은 초록
+                    // === 개별 풀잎 (방향성 스트로크) ===
+                    float angle = clumpID * 6.28318 + sin(uv.x * 20.0) * 0.5;
+                    float2 rotUV = float2(
+                        cos(angle) * uv.x - sin(angle) * uv.y,
+                        sin(angle) * uv.x + cos(angle) * uv.y
+                    );
 
-                    // 레이어 합성 (강한 대비)
-                    float3 grassColor = mix(veryDark, dark, clumpBrightness);
-                    grassColor = mix(grassColor, medium, midPattern * 0.6);
-                    grassColor = mix(grassColor, bright, clumpBrightness * midPattern * 0.4);
-                    grassColor *= 0.8 + bladePattern * 0.2;
+                    // 풀잎 스트라이프 (개별 잎처럼)
+                    float bladeFreq = 60.0 + clumpID * 40.0;
+                    float blade = fract(rotUV.y * bladeFreq + sin(rotUV.x * 30.0) * 0.3);
+                    blade = smoothstep(0.3, 0.5, blade) * smoothstep(0.7, 0.5, blade);
+                    blade *= smoothstep(1.0, 0.3, minDist); // 뭉치 경계에서 약해짐
+
+                    // === 그림자 (풀 사이) ===
+                    float shadow = smoothstep(0.4, 0.1, minDist) * 0.4;
+
+                    // === 손그림 느낌 (불규칙 노이즈) ===
+                    float handDrawn = fract(sin(dot(uv * 100.0, float2(39.346, 11.135))) * 22345.678);
+
+                    // === 색상 합성 ===
+                    float3 veryDark = float3(0.12, 0.28, 0.12);   // 그림자
+                    float3 dark = float3(0.20, 0.40, 0.18);       // 어두운 잎
+                    float3 medium = float3(0.26, 0.50, 0.22);     // 중간 잎
+                    float3 bright = float3(0.32, 0.58, 0.26);     // 밝은 잎
+
+                    float3 grassColor = mix(veryDark, dark, clumpPattern);
+                    grassColor = mix(grassColor, medium, blade * 0.8);
+                    grassColor = mix(grassColor, bright, blade * clumpID * 0.5);
+                    grassColor -= shadow;
+                    grassColor *= 0.95 + handDrawn * 0.1;
 
                     _surface.diffuse.rgb = grassColor;
+
+                    // === 노멀 맵 (입체감) ===
                     _surface.normal = normalize(_surface.normal + float3(
-                        (clumpBrightness - 0.5) * 0.3,
+                        (blade - 0.5) * 0.4,
                         1.0,
-                        (midPattern - 0.5) * 0.3
+                        (clumpPattern - 0.5) * 0.3
                     ));
                 """
             ]

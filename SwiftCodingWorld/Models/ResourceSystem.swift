@@ -73,7 +73,7 @@ struct Recipe: Identifiable {
 }
 
 // MARK: - Structure Types (건축물)
-enum StructureType: String, Codable {
+enum StructureType: String, Codable, CaseIterable {
     case bridge = "다리"
     case house = "집"
     case windmill = "풍차"

@@ -14,7 +14,7 @@ enum TileType: Int, Codable {
 // MARK: - New Type System
 
 /// 바닥 타입 (모두 이동 가능, 시각적 차이만)
-enum GroundType: String, Codable {
+enum GroundType: String, Codable, CaseIterable {
     case grass      // 잔디 - 초록
     case dirt       // 흙 - 갈색
     case stone      // 돌바닥 - 회색

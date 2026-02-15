@@ -604,8 +604,6 @@ extension GroundType {
     }
 }
 
-extension GroundType: CaseIterable {}
-extension StructureType: CaseIterable {}
 
 // MARK: - TerrainManager Static Helper
 

@@ -326,9 +326,118 @@ class TerrainManager {
         case .stonePBR, .woodPBR, .metalTile, .leatherTile:
             return PBRTextureLoader.shared.createPBRMaterial(for: groundType)
 
+        // 🌱 잔디 타일 (6종)
         case .grass:
+            // 일반 잔디 - 기본 초록
             material.diffuse.contents = NSColor(red: 0.35, green: 0.65, blue: 0.3, alpha: 1.0)
             material.roughness.contents = 0.9
+            material.shaderModifiers = [
+                .surface: """
+                    float2 uv = _surface.diffuseTexcoord;
+                    float grassNoise = fract(sin(dot(uv * 100.0, float2(12.9898, 78.233))) * 43758.5453);
+                    _surface.diffuse.rgb *= 0.9 + grassNoise * 0.2;
+                """
+            ]
+
+        case .grassShort:
+            // 짧은 잔디 - 밝은 초록, 골프장 느낌
+            material.diffuse.contents = NSColor(red: 0.45, green: 0.75, blue: 0.35, alpha: 1.0)
+            material.roughness.contents = 0.7
+            material.shaderModifiers = [
+                .surface: """
+                    float2 uv = _surface.diffuseTexcoord;
+                    // 매끄러운 질감
+                    float smoothPattern = sin(uv.x * 80.0) * sin(uv.y * 80.0) * 0.1 + 0.9;
+                    _surface.diffuse.rgb *= smoothPattern;
+                    _surface.roughness = 0.6;
+                """
+            ]
+
+        case .grassLush:
+            // 무성한 잔디 - 진한 초록, 풍성한 텍스처
+            material.diffuse.contents = NSColor(red: 0.25, green: 0.55, blue: 0.25, alpha: 1.0)
+            material.roughness.contents = 0.95
+            material.shaderModifiers = [
+                .surface: """
+                    float2 uv = _surface.diffuseTexcoord;
+                    // 풀잎 텍스처
+                    float bladePattern = fract(sin(dot(uv * 150.0, float2(12.9898, 78.233))) * 43758.5453);
+                    float stripeX = smoothstep(0.45, 0.5, fract(uv.x * 40.0)) * smoothstep(0.55, 0.5, fract(uv.x * 40.0));
+                    float stripeY = smoothstep(0.45, 0.5, fract(uv.y * 40.0)) * smoothstep(0.55, 0.5, fract(uv.y * 40.0));
+                    float grassStripes = max(stripeX, stripeY) * 0.3;
+                    float3 darkGreen = float3(0.2, 0.45, 0.2);
+                    float3 brightGreen = float3(0.3, 0.65, 0.3);
+                    _surface.diffuse.rgb = mix(darkGreen, brightGreen, bladePattern * 0.5 + grassStripes);
+                """
+            ]
+
+        case .grassDry:
+            // 마른 잔디 - 황갈색, 건조한 느낌
+            material.diffuse.contents = NSColor(red: 0.55, green: 0.5, blue: 0.3, alpha: 1.0)
+            material.roughness.contents = 0.95
+            material.shaderModifiers = [
+                .surface: """
+                    float2 uv = _surface.diffuseTexcoord;
+                    // 건조하고 거친 질감
+                    float dryNoise = fract(sin(dot(uv * 120.0, float2(12.9898, 78.233))) * 43758.5453);
+                    float patchiness = step(0.6, fract(sin(dot(uv * 20.0, float2(39.346, 11.135))) * 22345.678));
+                    float3 dryYellow = float3(0.6, 0.55, 0.3);
+                    float3 dryBrown = float3(0.5, 0.45, 0.25);
+                    _surface.diffuse.rgb = mix(dryBrown, dryYellow, dryNoise * 0.5 + patchiness * 0.3);
+                """
+            ]
+
+        case .grassMoss:
+            // 이끼 잔디 - 청록색, 촉촉한 느낌
+            material.diffuse.contents = NSColor(red: 0.25, green: 0.55, blue: 0.45, alpha: 1.0)
+            material.roughness.contents = 0.85
+            material.metalness.contents = 0.1
+            material.shaderModifiers = [
+                .surface: """
+                    float2 uv = _surface.diffuseTexcoord;
+                    // 이끼 패턴
+                    float mossNoise = fract(sin(dot(uv * 80.0, float2(12.9898, 78.233))) * 43758.5453);
+                    float mossSpots = smoothstep(0.3, 0.7, fract(sin(dot(uv * 30.0, float2(39.346, 11.135))) * 22345.678));
+                    float3 mossGreen = float3(0.2, 0.5, 0.4);
+                    float3 mossCyan = float3(0.3, 0.6, 0.5);
+                    _surface.diffuse.rgb = mix(mossGreen, mossCyan, mossNoise * 0.4 + mossSpots * 0.3);
+                    // 약간 촉촉한 반사
+                    _surface.roughness = 0.75;
+                    _surface.metalness = 0.05;
+                """
+            ]
+
+        case .grassFlowery:
+            // 꽃핀 잔디 - 초록 + 작은 꽃들
+            material.diffuse.contents = NSColor(red: 0.35, green: 0.65, blue: 0.3, alpha: 1.0)
+            material.roughness.contents = 0.9
+            material.shaderModifiers = [
+                .surface: """
+                    float2 uv = _surface.diffuseTexcoord;
+                    // 잔디 베이스
+                    float grassBase = fract(sin(dot(uv * 100.0, float2(12.9898, 78.233))) * 43758.5453);
+                    float3 grassColor = float3(0.35, 0.65, 0.3) * (0.9 + grassBase * 0.2);
+
+                    // 작은 꽃 도트
+                    float flowerX = fract(uv.x * 25.0);
+                    float flowerY = fract(uv.y * 25.0);
+                    float flowerDist = distance(float2(flowerX, flowerY), float2(0.5, 0.5));
+                    float isFlower = smoothstep(0.2, 0.15, flowerDist);
+
+                    // 꽃 색상 랜덤
+                    float flowerSeed = fract(sin(dot(floor(uv * 25.0), float2(12.9898, 78.233))) * 43758.5453);
+                    float3 flowerColor;
+                    if (flowerSeed < 0.33) {
+                        flowerColor = float3(1.0, 0.9, 0.3);  // 노란 꽃
+                    } else if (flowerSeed < 0.66) {
+                        flowerColor = float3(1.0, 0.7, 0.8);  // 분홍 꽃
+                    } else {
+                        flowerColor = float3(0.9, 0.9, 1.0);  // 흰 꽃
+                    }
+
+                    _surface.diffuse.rgb = mix(grassColor, flowerColor, isFlower * 0.8);
+                """
+            ]
 
         case .dirt:
             material.diffuse.contents = NSColor(red: 0.55, green: 0.4, blue: 0.3, alpha: 1.0)

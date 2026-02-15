@@ -15,12 +15,20 @@ enum TileType: Int, Codable {
 
 /// 바닥 타입 (모두 이동 가능, 시각적 차이만)
 enum GroundType: String, Codable, CaseIterable {
-    case grass      // 잔디 - 초록
+    // 🌱 잔디 타일 (6종)
+    case grass          // 일반 잔디 - 기본 초록 (기존 호환성)
+    case grassShort     // 짧은 잔디 - 밝은 초록, 골프장 느낌
+    case grassLush      // 무성한 잔디 - 진한 초록, 풍성한 텍스처
+    case grassDry       // 마른 잔디 - 황갈색, 건조한 느낌
+    case grassMoss      // 이끼 잔디 - 청록색, 촉촉한 느낌
+    case grassFlowery   // 꽃핀 잔디 - 초록 + 작은 꽃들
+
+    // 기본 지형
     case dirt       // 흙 - 갈색
     case stone      // 돌바닥 - 회색
     case path       // 포장길 - 밝은 돌 (룬 발광)
     case water      // 물 - 이동 불가 (유일한 예외)
-    
+
     // 🆕 다양한 길 종류
     case cobblestone  // 자갈길 - 둥근 돌들
     case brickPath    // 벽돌길 - 붉은 벽돌
@@ -59,7 +67,15 @@ enum GroundType: String, Codable, CaseIterable {
     
     var color: NSColor {
         switch self {
+        // 🌱 잔디 타일 색상
         case .grass: return NSColor(red: 0.35, green: 0.55, blue: 0.25, alpha: 1.0)
+        case .grassShort: return NSColor(red: 0.45, green: 0.65, blue: 0.35, alpha: 1.0)
+        case .grassLush: return NSColor(red: 0.25, green: 0.45, blue: 0.25, alpha: 1.0)
+        case .grassDry: return NSColor(red: 0.55, green: 0.5, blue: 0.3, alpha: 1.0)
+        case .grassMoss: return NSColor(red: 0.25, green: 0.55, blue: 0.45, alpha: 1.0)
+        case .grassFlowery: return NSColor(red: 0.35, green: 0.6, blue: 0.3, alpha: 1.0)
+
+        // 기본 지형
         case .dirt:  return NSColor(red: 0.45, green: 0.32, blue: 0.2, alpha: 1.0)
         case .stone: return NSColor(red: 0.5, green: 0.5, blue: 0.52, alpha: 1.0)
         case .path:  return NSColor(red: 0.7, green: 0.68, blue: 0.6, alpha: 1.0)

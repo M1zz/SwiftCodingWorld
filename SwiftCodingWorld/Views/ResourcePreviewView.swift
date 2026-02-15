@@ -666,7 +666,15 @@ private func createCharacterPreview() -> SCNNode {
 extension GroundType {
     var displayName: String {
         switch self {
-        case .grass: return "잔디"
+        // 🌱 잔디 타일 (6종)
+        case .grass: return "잔디 (일반)"
+        case .grassShort: return "잔디 (짧은/골프장)"
+        case .grassLush: return "잔디 (무성한)"
+        case .grassDry: return "잔디 (마른)"
+        case .grassMoss: return "잔디 (이끼)"
+        case .grassFlowery: return "잔디 (꽃핀)"
+
+        // 기본 지형
         case .dirt: return "흙"
         case .stone: return "돌바닥"
         case .path: return "포장길"
@@ -693,7 +701,29 @@ extension TerrainManager {
         case .stonePBR, .woodPBR, .metalTile, .leatherTile:
             return PBRTextureLoader.shared.createPBRMaterial(for: groundType)
 
+        // 🌱 잔디 타일 (6종) - 프리뷰용 간소화 버전
         case .grass:
+            material.diffuse.contents = NSColor(red: 0.35, green: 0.65, blue: 0.3, alpha: 1.0)
+            material.roughness.contents = 0.9
+
+        case .grassShort:
+            material.diffuse.contents = NSColor(red: 0.45, green: 0.75, blue: 0.35, alpha: 1.0)
+            material.roughness.contents = 0.7
+
+        case .grassLush:
+            material.diffuse.contents = NSColor(red: 0.25, green: 0.55, blue: 0.25, alpha: 1.0)
+            material.roughness.contents = 0.95
+
+        case .grassDry:
+            material.diffuse.contents = NSColor(red: 0.55, green: 0.5, blue: 0.3, alpha: 1.0)
+            material.roughness.contents = 0.95
+
+        case .grassMoss:
+            material.diffuse.contents = NSColor(red: 0.25, green: 0.55, blue: 0.45, alpha: 1.0)
+            material.roughness.contents = 0.85
+            material.metalness.contents = 0.1
+
+        case .grassFlowery:
             material.diffuse.contents = NSColor(red: 0.35, green: 0.65, blue: 0.3, alpha: 1.0)
             material.roughness.contents = 0.9
 

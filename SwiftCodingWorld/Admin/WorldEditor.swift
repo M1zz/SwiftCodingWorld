@@ -179,16 +179,17 @@ struct WorldEditorView: View {
                 .buttonStyle(.borderless)
             }
             .padding()
-            .background(Color(.controlBackgroundColor))
-            
+            .background(Color.appSurface)
+
             Divider()
-            
+
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     // Tool Selection
                     VStack(alignment: .leading, spacing: 8) {
                         Text("도구")
                             .font(.headline)
+                            .foregroundColor(.appTextPrimary)
                         
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 60))], spacing: 8) {
                             ForEach(EditorTool.allCases, id: \.self) { tool in
@@ -244,7 +245,7 @@ struct WorldEditorView: View {
             }
             .padding()
         }
-        .background(Color(.windowBackgroundColor))
+        .background(Color.appBackground)
     }
     
     // MARK: - Grid Editor
@@ -261,7 +262,7 @@ struct WorldEditorView: View {
             }
             .padding()
         }
-        .background(Color(.textBackgroundColor))
+        .background(Color.appSurface)
     }
     
     func gridCell(x: Int, y: Int) -> some View {
@@ -305,6 +306,7 @@ struct WorldEditorView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("타일 종류")
                 .font(.subheadline.bold())
+                .foregroundColor(.appTextPrimary)
             
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 70))], spacing: 8) {
                 ForEach(EditableTile.TileType.allCases, id: \.self) { type in
@@ -317,11 +319,11 @@ struct WorldEditorView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding(8)
-                        .background(selectedTileType == type ? Color.accentColor.opacity(0.3) : Color.clear)
+                        .background(selectedTileType == type ? Color.appAccent.opacity(0.3) : Color.clear)
                         .cornerRadius(8)
                         .overlay(
                             RoundedRectangle(cornerRadius: 8)
-                                .stroke(selectedTileType == type ? Color.accentColor : Color.clear, lineWidth: 2)
+                                .stroke(selectedTileType == type ? Color.appAccent : Color.clear, lineWidth: 2)
                         )
                     }
                     .buttonStyle(.plain)
@@ -334,6 +336,7 @@ struct WorldEditorView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("오브젝트 종류")
                 .font(.subheadline.bold())
+                .foregroundColor(.appTextPrimary)
             
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 70))], spacing: 8) {
                 ForEach(PlacedObject.ObjectType.allCases, id: \.self) { type in
@@ -346,11 +349,11 @@ struct WorldEditorView: View {
                         }
                         .frame(maxWidth: .infinity)
                         .padding(8)
-                        .background(selectedObjectType == type ? Color.accentColor.opacity(0.3) : Color.clear)
+                        .background(selectedObjectType == type ? Color.appAccent.opacity(0.3) : Color.clear)
                         .cornerRadius(8)
                         .overlay(
                             RoundedRectangle(cornerRadius: 8)
-                                .stroke(selectedObjectType == type ? Color.accentColor : Color.clear, lineWidth: 2)
+                                .stroke(selectedObjectType == type ? Color.appAccent : Color.clear, lineWidth: 2)
                         )
                     }
                     .buttonStyle(.plain)
@@ -363,6 +366,7 @@ struct WorldEditorView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("NPC")
                 .font(.subheadline.bold())
+                .foregroundColor(.appTextPrimary)
             
             ForEach(SampleStory.npcs) { npc in
                 HStack {
@@ -372,7 +376,7 @@ struct WorldEditorView: View {
                 }
                 .padding(8)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color(.controlBackgroundColor))
+                .background(Color.appSurface)
                 .cornerRadius(8)
             }
         }
@@ -382,10 +386,11 @@ struct WorldEditorView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("지우기")
                 .font(.subheadline.bold())
-            
+                .foregroundColor(.appTextPrimary)
+
             Text("타일을 클릭하면 오브젝트/NPC가 삭제됩니다")
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundColor(.appTextSecondary)
         }
     }
     
@@ -393,10 +398,11 @@ struct WorldEditorView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("시작 위치")
                 .font(.subheadline.bold())
-            
+                .foregroundColor(.appTextPrimary)
+
             Text("타일을 클릭해서 플레이어 시작 위치를 설정하세요")
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundColor(.appTextSecondary)
             
             HStack {
                 Text("현재: (\(world.playerStart.x), \(world.playerStart.y))")
@@ -409,6 +415,7 @@ struct WorldEditorView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("월드 정보")
                 .font(.subheadline.bold())
+                .foregroundColor(.appTextPrimary)
             
             HStack {
                 Text("크기:")
@@ -550,8 +557,8 @@ struct ToolButton: View {
             }
             .frame(maxWidth: .infinity)
             .padding(8)
-            .background(isSelected ? Color.accentColor : Color(.controlBackgroundColor))
-            .foregroundColor(isSelected ? .white : .primary)
+            .background(isSelected ? Color.appAccent : Color.appSurface)
+            .foregroundColor(isSelected ? .white : .appTextPrimary)
             .cornerRadius(8)
         }
         .buttonStyle(.plain)

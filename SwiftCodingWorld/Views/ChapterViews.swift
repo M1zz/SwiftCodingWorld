@@ -24,7 +24,7 @@ struct EpisodeListPanel: View {
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 10)
-            .background(Color(nsColor: .controlBackgroundColor))
+            .background(Color.appSurface)
             
             Divider()
             
@@ -48,7 +48,7 @@ struct EpisodeListPanel: View {
                 .padding(10)
             }
         }
-        .background(Color(nsColor: .textBackgroundColor))
+        .background(Color.appBackground)
     }
 }
 
@@ -70,10 +70,10 @@ struct ChapterListPanel: View {
                 Spacer()
             }
             .padding()
-            .background(Color(nsColor: .controlBackgroundColor))
-            
+            .background(Color.appSurface)
+
             Divider()
-            
+
             // Chapter List
             ScrollView {
                 VStack(spacing: 12) {
@@ -170,8 +170,8 @@ struct ChapterCard: View {
                     
                     Text(chapter.title)
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(.primary)
-                    
+                        .foregroundColor(.appTextPrimary)
+
                     Text(chapter.subtitle)
                         .font(.caption)
                         .foregroundColor(.secondary)
@@ -195,7 +195,7 @@ struct ChapterCard: View {
                     .foregroundColor(.secondary)
             }
             .padding(12)
-            .background(isSelected ? chapterColor.opacity(0.1) : Color(nsColor: .controlBackgroundColor))
+            .background(isSelected ? chapterColor.opacity(0.1) : Color.appSurface)
             .cornerRadius(12)
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
@@ -241,8 +241,8 @@ struct EpisodeRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(episode.title)
                         .font(.system(size: 13, weight: .medium))
-                        .foregroundColor(episode.isLocked ? .secondary : .primary)
-                    
+                        .foregroundColor(episode.isLocked ? .appTextSecondary : .appTextPrimary)
+
                     if !episode.newCommands.isEmpty {
                         Text(episode.newCommands.joined(separator: ", "))
                             .font(.system(size: 10, design: .monospaced))
@@ -318,10 +318,10 @@ struct EpisodePreviewView: View {
                         .font(.body)
                         .lineSpacing(4)
                         .padding()
-                        .background(Color(nsColor: .textBackgroundColor))
+                        .background(Color.appSurface)
                         .cornerRadius(12)
                 }
-                
+
                 // Dialogue Preview (if exists)
                 if let dialogue = episode.dialogue, !dialogue.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
@@ -347,11 +347,11 @@ struct EpisodePreviewView: View {
                             }
                         }
                         .padding()
-                        .background(Color.accentColor.opacity(0.05))
+                        .background(Color.appAccent.opacity(0.05))
                         .cornerRadius(12)
                     }
                 }
-                
+
                 // Goal
                 VStack(alignment: .leading, spacing: 12) {
                     Label("목표", systemImage: "target")
@@ -361,10 +361,10 @@ struct EpisodePreviewView: View {
                         .font(.body)
                         .padding()
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.green.opacity(0.1))
+                        .background(Color.appSuccess.opacity(0.1))
                         .cornerRadius(12)
                 }
-                
+
                 // New Commands
                 if !episode.newCommands.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
@@ -377,8 +377,8 @@ struct EpisodePreviewView: View {
                                     .font(.system(size: 13, design: .monospaced))
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 6)
-                                    .background(Color.orange.opacity(0.15))
-                                    .foregroundColor(.orange)
+                                    .background(Color.appWarning.opacity(0.15))
+                                    .foregroundColor(.appWarning)
                                     .cornerRadius(6)
                             }
                         }
@@ -603,8 +603,8 @@ struct EpisodeGamePlayView: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(Color(nsColor: .controlBackgroundColor))
-                
+                .background(Color.appSurface)
+
                 // Hints (collapsible) - 컴팩트
                 if showHints && !episode.hints.isEmpty {
                     VStack(alignment: .leading, spacing: 4) {
@@ -614,7 +614,7 @@ struct EpisodeGamePlayView: View {
                                     .font(.system(size: 10))
                                 Text(hint)
                                     .font(.system(size: 11))
-                                    .foregroundColor(.primary.opacity(0.8))
+                                    .foregroundColor(.appTextPrimary.opacity(0.8))
                             }
                         }
                     }
@@ -670,10 +670,10 @@ struct EpisodeGamePlayView: View {
                     .disabled(isRunning || blockProgram.blocks.isEmpty)
                 }
                 .padding()
-                .background(Color(nsColor: .windowBackgroundColor))
+                .background(Color.appBackground)
             }
             .frame(minWidth: 380, idealWidth: 450, maxHeight: .infinity)
-            
+
             // Right - 3D View
             ZStack {
                 LimitedCameraSceneView(scene: sceneManager.scene)
@@ -857,7 +857,7 @@ struct DialogueBox: View {
             }
         }
         .padding()
-        .background(Color(nsColor: .windowBackgroundColor).opacity(0.95))
+        .background(Color.appBackground.opacity(0.95))
         .cornerRadius(12)
         .shadow(radius: 10)
         .frame(maxWidth: 400)
@@ -880,30 +880,30 @@ struct EpisodeCompleteOverlay: View {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 64))
                     .foregroundColor(.green)
-                
+
                 Text("에피소드 완료!")
                     .font(.largeTitle.bold())
-                    .foregroundColor(.white)
-                
+                    .foregroundColor(.appTextPrimary)
+
                 Text("\"\(episode.title)\"")
                     .font(.title2)
-                    .foregroundColor(.white.opacity(0.8))
+                    .foregroundColor(.appTextSecondary)
                 
                 if !episode.conceptsToLearn.isEmpty {
                     VStack(spacing: 8) {
                         Text("배운 것:")
                             .font(.subheadline)
-                            .foregroundColor(.white.opacity(0.6))
-                        
+                            .foregroundColor(.appTextSecondary)
+
                         HStack {
                             ForEach(episode.conceptsToLearn, id: \.self) { concept in
                                 Text(concept)
                                     .font(.caption)
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 4)
-                                    .background(Color.white.opacity(0.2))
+                                    .background(Color.appAccent.opacity(0.2))
                                     .cornerRadius(12)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(.appTextPrimary)
                             }
                         }
                     }
@@ -914,8 +914,7 @@ struct EpisodeCompleteOverlay: View {
                         onClose()
                     }
                     .buttonStyle(.bordered)
-                    .foregroundColor(.white)
-                    
+
                     if let next = nextEpisode {
                         Button("다음 에피소드: \(next.title)") {
                             onNextEpisode()
@@ -974,10 +973,10 @@ struct EpisodeInfoSheet: View {
                 .buttonStyle(.bordered)
             }
             .padding()
-            .background(Color(nsColor: .controlBackgroundColor))
-            
+            .background(Color.appSurface)
+
             Divider()
-            
+
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     // Episode Title
@@ -1014,10 +1013,10 @@ struct EpisodeInfoSheet: View {
                             .font(.body)
                             .lineSpacing(4)
                             .padding()
-                            .background(Color(nsColor: .textBackgroundColor))
+                            .background(Color.appSurface)
                             .cornerRadius(12)
                     }
-                    
+
                     // Dialogue Preview
                     if let dialogue = episode.dialogue, !dialogue.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
@@ -1044,11 +1043,11 @@ struct EpisodeInfoSheet: View {
                                 }
                             }
                             .padding()
-                            .background(Color.accentColor.opacity(0.05))
+                            .background(Color.appAccent.opacity(0.05))
                             .cornerRadius(12)
                         }
                     }
-                    
+
                     // Goal
                     VStack(alignment: .leading, spacing: 12) {
                         Label("목표", systemImage: "target")
@@ -1058,10 +1057,10 @@ struct EpisodeInfoSheet: View {
                             .font(.body)
                             .padding()
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(Color.green.opacity(0.1))
+                            .background(Color.appSuccess.opacity(0.1))
                             .cornerRadius(12)
                     }
-                    
+
                     // New Commands
                     if !episode.newCommands.isEmpty {
                         VStack(alignment: .leading, spacing: 12) {
@@ -1074,8 +1073,8 @@ struct EpisodeInfoSheet: View {
                                         .font(.system(size: 13, design: .monospaced))
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 6)
-                                        .background(Color.orange.opacity(0.15))
-                                        .foregroundColor(.orange)
+                                        .background(Color.appWarning.opacity(0.15))
+                                        .foregroundColor(.appWarning)
                                         .cornerRadius(6)
                                 }
                             }
@@ -1304,13 +1303,13 @@ struct EnhancedDialogueBox: View {
         .background(
             Group {
                 if isFlashbackTrigger {
-                    Color(nsColor: .windowBackgroundColor).opacity(0.95)
+                    Color.appBackground.opacity(0.95)
                         .overlay(
                             RoundedRectangle(cornerRadius: 12)
                                 .stroke(Color.cyan.opacity(0.5), lineWidth: 1)
                         )
                 } else {
-                    Color(nsColor: .windowBackgroundColor).opacity(0.95)
+                    Color.appBackground.opacity(0.95)
                 }
             }
         )

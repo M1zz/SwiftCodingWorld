@@ -43,19 +43,19 @@ struct AdminMapSelectorView: View {
                         .foregroundColor(.secondary)
                 }
                 .padding()
-                .background(Color(nsColor: .controlBackgroundColor))
-                
+                .background(Color.appSurface)
+
                 Divider()
-                
+
                 // Search
                 HStack {
                     Image(systemName: "magnifyingglass")
-                        .foregroundColor(.secondary)
+                        .foregroundColor(.appTextSecondary)
                     TextField("검색...", text: $searchText)
                         .textFieldStyle(.plain)
                 }
                 .padding(8)
-                .background(Color(nsColor: .textBackgroundColor))
+                .background(Color.appBackground)
                 .cornerRadius(6)
                 .padding(.horizontal)
                 .padding(.vertical, 8)
@@ -86,9 +86,9 @@ struct AdminMapSelectorView: View {
                     .padding(.horizontal)
                 }
                 .padding(.bottom, 8)
-                
+
                 Divider()
-                
+
                 // Template List
                 ScrollView {
                     LazyVStack(spacing: 8) {
@@ -105,6 +105,7 @@ struct AdminMapSelectorView: View {
                 }
             }
             .frame(minWidth: 300, idealWidth: 350, maxWidth: 400)
+            .background(Color.appBackground)
             
             // Right: Preview
             VStack(spacing: 0) {
@@ -120,12 +121,12 @@ struct AdminMapSelectorView: View {
                             }
                             Text(template.description)
                                 .font(.subheadline)
-                                .foregroundColor(.secondary)
+                                .foregroundColor(.appTextSecondary)
                         }
                         Spacer()
                     }
                     .padding()
-                    .background(Color(nsColor: .controlBackgroundColor))
+                    .background(Color.appSurface)
                     
                     Divider()
                     
@@ -162,23 +163,23 @@ struct AdminMapSelectorView: View {
                         }
                     }
                     .padding()
-                    .background(Color(nsColor: .controlBackgroundColor))
+                    .background(Color.appSurface)
                 } else {
                     // Empty State
                     VStack(spacing: 16) {
                         Image(systemName: "map")
                             .font(.system(size: 48))
-                            .foregroundColor(.secondary.opacity(0.5))
+                            .foregroundColor(.appTextSecondary.opacity(0.5))
                         Text("템플릿을 선택하세요")
                             .font(.title3)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(.appTextSecondary)
                         Text("왼쪽 목록에서 맵 템플릿을 선택하면\n미리보기가 표시됩니다")
                             .font(.subheadline)
-                            .foregroundColor(.secondary.opacity(0.7))
+                            .foregroundColor(.appTextSecondary.opacity(0.7))
                             .multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color(nsColor: .windowBackgroundColor))
+                    .background(Color.appBackground)
                 }
             }
         }
@@ -204,8 +205,8 @@ struct CategoryChip: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .background(isSelected ? color.opacity(0.2) : Color.gray.opacity(0.1))
-            .foregroundColor(isSelected ? color : .secondary)
+            .background(isSelected ? color.opacity(0.2) : Color.appSurface)
+            .foregroundColor(isSelected ? color : .appTextSecondary)
             .cornerRadius(16)
             .overlay(
                 RoundedRectangle(cornerRadius: 16)
@@ -228,7 +229,7 @@ struct TemplateRow: View {
                 // Mini Grid Preview
                 MiniGridView(template: template)
                     .frame(width: 48, height: 48)
-                    .background(Color(nsColor: .textBackgroundColor))
+                    .background(Color.appSurface)
                     .cornerRadius(6)
                 
                 // Info
@@ -239,9 +240,9 @@ struct TemplateRow: View {
                         Spacer()
                         Text(template.size)
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundColor(.appTextSecondary)
                     }
-                    
+
                     HStack(spacing: 8) {
                         Label(template.category.rawValue, systemImage: template.category.icon)
                             .font(.caption)
@@ -261,11 +262,11 @@ struct TemplateRow: View {
                 }
             }
             .padding(10)
-            .background(isSelected ? Color.accentColor.opacity(0.15) : Color(nsColor: .controlBackgroundColor))
+            .background(isSelected ? Color.appAccent.opacity(0.15) : Color.appSurface)
             .cornerRadius(8)
             .overlay(
                 RoundedRectangle(cornerRadius: 8)
-                    .stroke(isSelected ? Color.accentColor : Color.clear, lineWidth: 2)
+                    .stroke(isSelected ? Color.appAccent : Color.clear, lineWidth: 2)
             )
         }
         .buttonStyle(.plain)
@@ -375,11 +376,11 @@ struct StatBadge: View {
         HStack(spacing: 6) {
             Image(systemName: icon)
                 .font(.caption)
-                .foregroundColor(.secondary)
+                .foregroundColor(.appTextSecondary)
             VStack(alignment: .leading, spacing: 0) {
                 Text(label)
                     .font(.system(size: 10))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(.appTextSecondary)
                 Text(value)
                     .font(.system(size: 13, weight: .semibold))
             }
@@ -447,15 +448,15 @@ struct StageBuilderView: View {
                             HStack {
                                 MiniGridView(template: template)
                                     .frame(width: 60, height: 60)
-                                    .background(Color(nsColor: .textBackgroundColor))
+                                    .background(Color.appSurface)
                                     .cornerRadius(8)
-                                
+
                                 VStack(alignment: .leading) {
                                     Text(template.name)
                                         .font(.headline)
                                     Text("\(template.size) • \(template.category.rawValue)")
                                         .font(.caption)
-                                        .foregroundColor(.secondary)
+                                        .foregroundColor(.appTextSecondary)
                                 }
                                 
                                 Spacer()
@@ -658,7 +659,7 @@ struct StageBuilderView: View {
                                 .cornerRadius(8)
                             }
                             .buttonStyle(.plain)
-                            .foregroundColor(placementMode == mode ? mode.color : .secondary)
+                            .foregroundColor(placementMode == mode ? mode.color : .appTextSecondary)
                         }
                         
                         Spacer()
@@ -676,10 +677,10 @@ struct StageBuilderView: View {
                         }
                     }
                     .padding()
-                    .background(Color(nsColor: .controlBackgroundColor))
-                    
+                    .background(Color.appSurface)
+
                     Divider()
-                    
+
                     // Interactive Grid
                     InteractiveMapGrid(
                         template: template,
@@ -710,15 +711,15 @@ struct StageBuilderView: View {
                         .buttonStyle(.borderedProminent)
                     }
                     .padding()
-                    .background(Color(nsColor: .controlBackgroundColor))
+                    .background(Color.appSurface)
                 }
             } else {
                 VStack {
                     Image(systemName: "square.grid.3x3.topleft.filled")
                         .font(.system(size: 48))
-                        .foregroundColor(.secondary.opacity(0.5))
+                        .foregroundColor(.appTextSecondary.opacity(0.5))
                     Text("먼저 맵 템플릿을 선택하세요")
-                        .foregroundColor(.secondary)
+                        .foregroundColor(.appTextSecondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }

@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4FECD1E7C3140FB996690FBE /* Color+Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACAAE895879143C7AA449140 /* Color+Theme.swift */; };
+		B616B4F1C3154A5EAFBDEB5D /* ColorSystemDemoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 268FFDA3175D42B29763DF3B /* ColorSystemDemoView.swift */; };
 		0B277E4A04A087B9143A341C /* StorySystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1BCF8091A8BB0C32B6D3B05 /* StorySystem.swift */; };
 		2625598F445FC6AC5A30EBA8 /* LessonSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8329FE868FA6936F2B279118 /* LessonSystem.swift */; };
 		334D954844C4C5E9E76BFE76 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 9C4C86B72F41C71D00DD5AF3 /* Assets.xcassets */; };
@@ -57,6 +59,8 @@
 		9C4C86AC2F41BEDC00DD5AF3 /* PBRTextureLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PBRTextureLoader.swift; sourceTree = "<group>"; };
 		9C4C86AD2F41BEDC00DD5AF3 /* TerrainManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TerrainManager.swift; sourceTree = "<group>"; };
 		9C4C86B52F41C3F400DD5AF3 /* ResourcePreviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResourcePreviewView.swift; sourceTree = "<group>"; };
+		ACAAE895879143C7AA449140 /* Color+Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Theme.swift"; sourceTree = "<group>"; };
+		268FFDA3175D42B29763DF3B /* ColorSystemDemoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorSystemDemoView.swift; sourceTree = "<group>"; };
 		9C4C86B72F41C71D00DD5AF3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		9C4C86B82F42130400DD5AF3 /* NPCManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NPCManager.swift; sourceTree = "<group>"; };
 		D76C3ED7DC8135F0D5592598 /* WorldEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorldEditor.swift; sourceTree = "<group>"; };
@@ -196,6 +200,8 @@
 			isa = PBXGroup;
 			children = (
 				9C4C86B52F41C3F400DD5AF3 /* ResourcePreviewView.swift */,
+				ACAAE895879143C7AA449140 /* Color+Theme.swift */,
+				268FFDA3175D42B29763DF3B /* ColorSystemDemoView.swift */,
 				E80000162B000001 /* MainView.swift */,
 				E80000022B000001 /* ContentView.swift */,
 				E800000C2B000001 /* ProjectsHomeView.swift */,
@@ -349,6 +355,8 @@
 				E80000092B000001 /* SceneManager.swift in Sources */,
 				9C4C86BA2F42130400DD5AF3 /* NPCManager.swift in Sources */,
 				9C4C86B62F41C3F400DD5AF3 /* ResourcePreviewView.swift in Sources */,
+				4FECD1E7C3140FB996690FBE /* Color+Theme.swift in Sources */,
+				B616B4F1C3154A5EAFBDEB5D /* ColorSystemDemoView.swift in Sources */,
 				E800001F2B000001 /* AdminMapSelector.swift in Sources */,
 				A9689EA0488C13BFCD91F8E3 /* WorldEditor.swift in Sources */,
 				E800001D2B000001 /* MapTemplate.swift in Sources */,

@@ -15,12 +15,12 @@ struct BlockPaletteV2: View {
             HStack {
                 Text("블록")
                     .font(.system(size: 12, weight: .bold))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(.appTextSecondary)
                 Spacer()
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .background(Color(nsColor: .controlBackgroundColor))
+            .background(Color.appSurface)
             
             Divider()
             
@@ -44,7 +44,7 @@ struct BlockPaletteV2: View {
                         if store.definitions.isEmpty {
                             Text("블록을 조합해 나만의 블록을 만들어보세요")
                                 .font(.system(size: 11))
-                                .foregroundColor(.secondary)
+                                .foregroundColor(.appTextSecondary)
                                 .padding(.vertical, 8)
                         } else {
                             ForEach(store.definitions) { definition in
@@ -109,7 +109,7 @@ struct BlockPaletteV2: View {
                 }
                 .padding(10)
             }
-            .background(Color(nsColor: .textBackgroundColor))
+            .background(Color.appBackground)
         }
     }
 }

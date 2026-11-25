@@ -93,7 +93,7 @@ struct MainView: View {
                 }
             }
         }
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(Color.appBackground)
         .onAppear {
             // 첫 실행 시 첫 챕터 선택
             if selectedChapter == nil, let firstChapter = chapterManager.chapters.first {
@@ -169,14 +169,15 @@ struct MainView: View {
                     
                     Text(selectedChapter.map { chapterDisplayName($0) } ?? "챕터 선택")
                         .font(.system(size: 15, weight: .semibold))
-                    
+                        .foregroundColor(.appTextPrimary)
+
                     Image(systemName: "chevron.down")
                         .font(.system(size: 11, weight: .medium))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(.appTextSecondary)
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(Color(nsColor: .controlBackgroundColor))
+                .background(Color.appSurface)
                 .cornerRadius(8)
             }
             .menuStyle(.borderlessButton)
@@ -184,13 +185,13 @@ struct MainView: View {
             if let chapter = selectedChapter {
                 Text(chapter.subtitle)
                     .font(.system(size: 13))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(.appTextSecondary)
                 
                 // Progress
                 HStack(spacing: 4) {
                     Text("\(chapter.completedEpisodes)/\(chapter.totalEpisodes)")
                         .font(.system(size: 12, design: .monospaced))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(.appTextSecondary)
                     
                     ProgressView(value: chapter.progress)
                         .frame(width: 60)
@@ -209,8 +210,8 @@ struct MainView: View {
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
-                .background(isCustomMode ? Color.orange.opacity(0.15) : Color(nsColor: .controlBackgroundColor))
-                .foregroundColor(isCustomMode ? .orange : .primary)
+                .background(isCustomMode ? Color.orange.opacity(0.15) : Color.appSurface)
+                .foregroundColor(isCustomMode ? .orange : .appTextPrimary)
                 .cornerRadius(8)
                 .overlay(
                     RoundedRectangle(cornerRadius: 8)
@@ -253,7 +254,7 @@ struct MainView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(Color.appSurface)
     }
     
 }
@@ -294,11 +295,11 @@ struct LessonStageRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(stage.title)
                         .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(stage.isLocked ? .secondary : .primary)
+                        .foregroundColor(stage.isLocked ? .appTextSecondary : .appTextPrimary)
                     
                     Text(stageTypeLabel)
                         .font(.system(size: 10))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(.appTextSecondary)
                 }
                 
                 Spacer()
@@ -338,18 +339,18 @@ struct SelectLessonPrompt: View {
         VStack(spacing: 16) {
             Image(systemName: "book.circle")
                 .font(.system(size: 48))
-                .foregroundColor(.secondary)
-            
+                .foregroundColor(.appTextSecondary)
+
             Text("왼쪽에서 단원을 선택하세요")
                 .font(.system(size: 16))
-                .foregroundColor(.secondary)
-            
+                .foregroundColor(.appTextSecondary)
+
             Text("각 단원에서 프로그래밍 개념을 배워요!")
                 .font(.system(size: 13))
-                .foregroundColor(.secondary)
+                .foregroundColor(.appTextSecondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(nsColor: .textBackgroundColor))
+        .background(Color.appBackground)
     }
 }
 
@@ -367,7 +368,7 @@ struct LessonStagePreviewView: View {
                 HStack {
                     Text("📚 \(lesson.unitNumber)단원: \(lesson.title)")
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundColor(.appTextSecondary)
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(Color.accentColor.opacity(0.1))
@@ -398,6 +399,7 @@ struct LessonStagePreviewView: View {
                             .font(.system(size: 13, weight: .bold))
                         Text(stage.goal)
                             .font(.system(size: 14))
+                            .foregroundColor(.appTextPrimary)
                     }
                 }
                 .padding(14)
@@ -406,15 +408,16 @@ struct LessonStagePreviewView: View {
                 .cornerRadius(10)
             }
             .padding(24)
-            .background(Color(nsColor: .controlBackgroundColor))
-            
+            .background(Color.appSurface)
+
             Divider()
-            
+
             // Description & Concepts
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Text(stage.description)
                         .font(.system(size: 14))
+                        .foregroundColor(.appTextPrimary)
                         .lineSpacing(5)
                     
                     // 새 명령어
@@ -452,6 +455,7 @@ struct LessonStagePreviewView: View {
                                     }
                                     Text(concept.title)
                                         .font(.system(size: 13, weight: .medium))
+                                        .foregroundColor(.appTextPrimary)
                                 }
                                 .padding(10)
                                 .background(Color.purple.opacity(0.1))
@@ -562,9 +566,10 @@ struct LessonGamePlayView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("\(lesson.unitNumber)단원")
                             .font(.system(size: 10))
-                            .foregroundColor(.secondary)
+                            .foregroundColor(.appTextSecondary)
                         Text(stage.title)
                             .font(.system(size: 14, weight: .bold))
+                            .foregroundColor(.appTextPrimary)
                     }
                     
                     Spacer()
@@ -588,6 +593,7 @@ struct LessonGamePlayView: View {
                         .foregroundColor(.orange)
                     Text(stage.goal)
                         .font(.system(size: 13))
+                        .foregroundColor(.appTextPrimary)
                     Spacer()
                 }
                 .padding(12)
@@ -634,10 +640,10 @@ struct LessonGamePlayView: View {
                 if world.hasError {
                     HStack(spacing: 6) {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundColor(.red)
+                            .foregroundColor(.appError)
                         Text(world.errorMessage)
                             .font(.system(size: 12))
-                            .foregroundColor(.red)
+                            .foregroundColor(.appError)
                     }
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -908,6 +914,7 @@ struct StagePreviewView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     Text(stage.description)
                         .font(.system(size: 14))
+                        .foregroundColor(.appTextPrimary)
                         .lineSpacing(5)
                     
                     if !stage.hints.isEmpty {
@@ -1113,7 +1120,8 @@ struct GamePlayView: View {
                     
                     Text(stage.title)
                         .font(.system(size: 14, weight: .bold))
-                    
+                        .foregroundColor(.appTextPrimary)
+
                     Spacer()
                     
                     // Score
@@ -1141,6 +1149,7 @@ struct GamePlayView: View {
                         .foregroundColor(.orange)
                     Text(stage.goal)
                         .font(.system(size: 13))
+                        .foregroundColor(.appTextPrimary)
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1158,10 +1167,10 @@ struct GamePlayView: View {
                 if world.hasError {
                     HStack(spacing: 6) {
                         Image(systemName: "exclamationmark.triangle.fill")
-                            .foregroundColor(.red)
+                            .foregroundColor(.appError)
                         Text(world.errorMessage)
                             .font(.system(size: 12))
-                            .foregroundColor(.red)
+                            .foregroundColor(.appError)
                     }
                     .padding(10)
                     .frame(maxWidth: .infinity, alignment: .leading)

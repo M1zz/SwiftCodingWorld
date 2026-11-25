@@ -41,7 +41,7 @@ struct LessonIntroView: View {
                 startButton
             }
             .frame(maxWidth: 600, maxHeight: 700)
-            .background(Color(.windowBackgroundColor))
+            .background(Color.appBackground)
             .cornerRadius(20)
             .shadow(radius: 20)
         }
@@ -188,8 +188,8 @@ struct ConceptCard: View {
                 
                 Text(concept.title)
                     .font(.headline)
-                    .foregroundColor(.primary)
-                
+                    .foregroundColor(.appTextPrimary)
+
                 if !isPreview {
                     Text(concept.explanation.prefix(100) + "...")
                         .font(.caption)
@@ -302,7 +302,7 @@ struct ConceptPopupView: View {
                 .padding()
             }
             .frame(maxWidth: 500, maxHeight: 600)
-            .background(Color(.windowBackgroundColor))
+            .background(Color.appBackground)
             .cornerRadius(16)
             .shadow(radius: 20)
         }
@@ -388,7 +388,7 @@ struct LessonCompleteView: View {
             }
             .padding(32)
             .frame(maxWidth: 500)
-            .background(Color(.windowBackgroundColor))
+            .background(Color.appBackground)
             .cornerRadius(20)
             .shadow(radius: 20)
             .onAppear {
@@ -624,8 +624,8 @@ struct LessonListItem: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(lesson.title)
                         .font(.headline)
-                        .foregroundColor(isLocked ? .gray : .primary)
-                    
+                        .foregroundColor(isLocked ? .gray : .appTextPrimary)
+
                     Text(lesson.subtitle)
                         .font(.subheadline)
                         .foregroundColor(.secondary)
@@ -645,7 +645,7 @@ struct LessonListItem: View {
                     .foregroundColor(isLocked ? .gray.opacity(0.5) : .secondary)
             }
             .padding()
-            .background(isLocked ? Color.gray.opacity(0.05) : Color(.controlBackgroundColor))
+            .background(isLocked ? Color.gray.opacity(0.05) : Color.appSurface)
             .cornerRadius(12)
         }
         .buttonStyle(.plain)

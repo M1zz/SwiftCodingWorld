@@ -30,7 +30,7 @@ struct DropTargetArea: View {
                             Text(label)
                                 .font(.system(size: 12, weight: .medium))
                         }
-                        .foregroundColor(isTargeted ? .accentColor : .secondary)
+                        .foregroundColor(isTargeted ? .accentColor : .appTextSecondary)
                     )
                     .frame(height: 50)
                     .padding(.horizontal, 4)
@@ -261,7 +261,7 @@ struct ControlBlockView: View {
                 if block.children.isEmpty && !dragState.isDragging {
                     Text("블록을 여기에 드래그하세요")
                         .font(.system(size: 11))
-                        .foregroundColor(.secondary)
+                        .foregroundColor(.appTextSecondary)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 12)
                 }
@@ -314,7 +314,7 @@ struct ControlBlockView: View {
                     if block.elseChildren.isEmpty && !dragState.isDragging {
                         Text("블록을 여기에 드래그하세요")
                             .font(.system(size: 11))
-                            .foregroundColor(.secondary)
+                            .foregroundColor(.appTextSecondary)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
                     }
@@ -395,7 +395,7 @@ struct CategoryHeader: View {
                 .frame(width: 8, height: 8)
             Text(title)
                 .font(.system(size: 11, weight: .bold))
-                .foregroundColor(.secondary)
+                .foregroundColor(.appTextSecondary)
         }
     }
 }
@@ -419,7 +419,7 @@ struct PaletteBlockV2: View {
             
             Text(kind.displayName)
                 .font(.system(size: 13, weight: .medium))
-                .foregroundColor(.primary)
+                .foregroundColor(.appTextPrimary)
             
             Spacer()
             
@@ -461,13 +461,13 @@ struct CustomBlockPaletteItem: View {
             
             Text(definition.name)
                 .font(.system(size: 13, weight: .medium))
-                .foregroundColor(.primary)
+                .foregroundColor(.appTextPrimary)
             
             Spacer()
             
             Text("\(definition.blocks.count)")
                 .font(.system(size: 10))
-                .foregroundColor(.secondary)
+                .foregroundColor(.appTextSecondary)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 2)
                 .background(Color.secondary.opacity(0.2))

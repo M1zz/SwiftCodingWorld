@@ -66,7 +66,7 @@ struct CodingWorldGameView: View {
             rightPanel
                 .frame(minWidth: 500, idealWidth: 700)
         }
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(Color.appBackground)
         .onChange(of: world.isComplete) { _, newValue in
             if newValue {
                 showCompletion = true
@@ -107,7 +107,7 @@ struct CodingWorldGameView: View {
             // Bottom command bar
             commandBar
         }
-        .background(Color(nsColor: .textBackgroundColor))
+        .background(Color.appSurface)
     }
 
     var headerView: some View {
@@ -125,16 +125,17 @@ struct CodingWorldGameView: View {
 
             Text(stage.number == 0 ? "테스트" : "Stage \(stage.number)")
                 .font(.system(size: 14, weight: .bold))
+                .foregroundColor(.appTextPrimary)
 
             Text(stage.title)
                 .font(.system(size: 12))
-                .foregroundColor(.secondary)
+                .foregroundColor(.appTextSecondary)
 
             Spacer()
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(Color(nsColor: .controlBackgroundColor))
+        .background(Color.appBackground)
     }
 
     var instructionsView: some View {
@@ -143,15 +144,17 @@ struct CodingWorldGameView: View {
             HStack(alignment: .top, spacing: 4) {
                 Text("목표:")
                     .font(.system(size: 14, weight: .bold))
+                    .foregroundColor(.appTextPrimary)
                 Text(stage.goal)
                     .font(.system(size: 14))
+                    .foregroundColor(.appTextPrimary)
             }
             .padding(.top, 16)
 
             // Description
             Text(stage.description)
                 .font(.system(size: 13))
-                .foregroundColor(.primary)
+                .foregroundColor(.appTextPrimary)
                 .lineSpacing(4)
 
             // Switch info box (for stages with switches)
@@ -166,11 +169,11 @@ struct CodingWorldGameView: View {
                         HStack(alignment: .top, spacing: 8) {
                             Text("\(index + 1)")
                                 .font(.system(size: 12, weight: .bold))
-                                .foregroundColor(.secondary)
+                                .foregroundColor(.appTextSecondary)
                                 .frame(width: 20, alignment: .trailing)
                             Text(hint)
                                 .font(.system(size: 13))
-                                .foregroundColor(.primary)
+                                .foregroundColor(.appTextPrimary)
                         }
                     }
                 }
@@ -183,10 +186,11 @@ struct CodingWorldGameView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("스위치")
                 .font(.system(size: 12, weight: .medium))
-                .foregroundColor(.secondary)
+                .foregroundColor(.appTextSecondary)
 
             Text("스위치를 켜면 **열림** 또는 **닫힘** 상태가 됩니다.")
                 .font(.system(size: 13))
+                .foregroundColor(.appTextPrimary)
 
             HStack(spacing: 8) {
                 Circle()
@@ -194,18 +198,20 @@ struct CodingWorldGameView: View {
                     .frame(width: 16, height: 16)
                 Text("**닫힘** 스위치가 **꺼져 있고** 활성화 대기 중입니다.")
                     .font(.system(size: 12))
+                    .foregroundColor(.appTextPrimary)
             }
 
             HStack(spacing: 8) {
                 Circle()
-                    .fill(Color.green)
+                    .fill(Color.appSuccess)
                     .frame(width: 16, height: 16)
                 Text("**열림** 스위치가 **켜져 있고** 내부에 불빛이 있습니다.")
                     .font(.system(size: 12))
+                    .foregroundColor(.appTextPrimary)
             }
         }
         .padding(12)
-        .background(Color(nsColor: .controlBackgroundColor))
+        .background(Color.appBackground)
         .cornerRadius(8)
     }
 
@@ -215,10 +221,10 @@ struct CodingWorldGameView: View {
                 .font(.system(size: 14, design: .monospaced))
                 .frame(minHeight: 200)
                 .padding(8)
-                .background(Color(nsColor: .textBackgroundColor))
+                .background(Color.appBackground)
                 .overlay(
                     RoundedRectangle(cornerRadius: 6)
-                        .stroke(Color.gray.opacity(0.2), lineWidth: 1)
+                        .stroke(Color.appTextSecondary.opacity(0.3), lineWidth: 1)
                 )
                 .disabled(world.isRunning)
 
@@ -226,11 +232,11 @@ struct CodingWorldGameView: View {
             if world.hasError {
                 HStack(spacing: 6) {
                     Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundColor(.red)
+                        .foregroundColor(.appError)
                         .font(.system(size: 12))
                     Text(world.errorMessage)
                         .font(.system(size: 12))
-                        .foregroundColor(.red)
+                        .foregroundColor(.appError)
                 }
                 .padding(.top, 8)
             }
@@ -249,15 +255,16 @@ struct CodingWorldGameView: View {
                     }) {
                         Text(cmd)
                             .font(.system(size: 12, design: .monospaced))
+                            .foregroundColor(.appTextPrimary)
                             .padding(.horizontal, 10)
                             .padding(.vertical, 6)
                     }
                     .buttonStyle(.plain)
-                    .background(Color(nsColor: .controlBackgroundColor))
+                    .background(Color.appBackground)
                     .cornerRadius(6)
                     .overlay(
                         RoundedRectangle(cornerRadius: 6)
-                            .stroke(Color.gray.opacity(0.3), lineWidth: 1)
+                            .stroke(Color.appTextSecondary.opacity(0.3), lineWidth: 1)
                     )
                     .disabled(world.isRunning)
                 }
@@ -266,7 +273,7 @@ struct CodingWorldGameView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .background(Color(nsColor: .windowBackgroundColor))
+            .background(Color.appSurface)
         }
     }
 
@@ -305,7 +312,7 @@ struct CodingWorldGameView: View {
                         }
                         .padding(.horizontal, 16)
                         .padding(.vertical, 8)
-                        .background(world.isRunning ? Color.red : Color.accentColor)
+                        .background(world.isRunning ? Color.appError : Color.appAccent)
                         .foregroundColor(.white)
                         .cornerRadius(8)
                     }
@@ -353,7 +360,7 @@ struct CodingWorldGameView: View {
                         }
                         .padding(.horizontal, 20)
                         .padding(.vertical, 12)
-                        .background(Color.purple)
+                        .background(Color.appAccent)
                         .foregroundColor(.white)
                         .cornerRadius(25)
                         .shadow(radius: 5)
@@ -395,7 +402,7 @@ struct CodingWorldGameView: View {
             // Gems score
             HStack(spacing: 4) {
                 Image(systemName: "diamond.fill")
-                    .foregroundColor(.red)
+                    .foregroundColor(.appError)
                     .font(.system(size: 14))
                 Text("\(world.gemsCollected)/\(world.totalGems)")
                     .font(.system(size: 14, weight: .bold, design: .monospaced))
@@ -406,7 +413,7 @@ struct CodingWorldGameView: View {
             if world.totalSwitches > 0 {
                 HStack(spacing: 4) {
                     Image(systemName: "switch.2")
-                        .foregroundColor(.green)
+                        .foregroundColor(.appSuccess)
                         .font(.system(size: 14))
                     Text("\(world.switchesActivated)/\(world.totalSwitches)")
                         .font(.system(size: 14, weight: .bold, design: .monospaced))
@@ -416,7 +423,7 @@ struct CodingWorldGameView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
-        .background(Color.black.opacity(0.5))
+        .background(Color.black.opacity(0.7))
         .cornerRadius(20)
     }
 
@@ -456,14 +463,17 @@ struct CodingWorldGameView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("💡 힌트")
                 .font(.system(size: 14, weight: .bold))
+                .foregroundColor(.appTextPrimary)
 
             ForEach(Array(stage.hints.enumerated()), id: \.0) { _, hint in
                 Text(hint)
                     .font(.system(size: 13))
+                    .foregroundColor(.appTextPrimary)
             }
         }
         .padding()
         .frame(width: 300)
+        .background(Color.appSurface)
     }
 
     // MARK: - Actions

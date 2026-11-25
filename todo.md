@@ -123,6 +123,140 @@
 
 ## 최근 완료 작업 (2026-02-16)
 
+### ✅ Color Extension 생성 완료 (2026-02-16)
+- [x] Color+Theme.swift 파일 생성 (기존 ColorExtensions.swift에서 이름 변경)
+- [x] ColorSystemDemoView.swift 파일 생성 (데모 뷰)
+- [x] Assets.xcassets/Colors/ 색상 세트 확인
+  - Background, Surface (배경색)
+  - TextPrimary, TextSecondary (텍스트 색상)
+  - AccentColor, Success, Warning, Error (시맨틱 색상)
+- [x] Color Extension 구현
+  - `Color.appBackground`, `Color.appSurface`
+  - `Color.appTextPrimary`, `Color.appTextSecondary`
+  - `Color.appAccent`, `Color.appSuccess`, `Color.appWarning`, `Color.appError`
+- [x] Xcode 프로젝트에 파일 추가
+- [x] 빌드 성공 및 검증 완료
+
+**파일 위치**:
+- SwiftCodingWorld/Views/Color+Theme.swift (113줄)
+- SwiftCodingWorld/Views/ColorSystemDemoView.swift (302줄)
+
+### ✅ ChapterViews 및 LessonViews 다크모드 적용 완료 (2026-02-16)
+- [x] ChapterViews.swift 다크모드 적용
+  - 하드코딩된 배경색 → `Color.appBackground`, `Color.appSurface`로 교체
+  - 하드코딩된 텍스트 색상 → `Color.appTextPrimary`, `Color.appTextSecondary`로 교체
+  - 시맨틱 색상 → `Color.appAccent`, `Color.appSuccess`, `Color.appWarning` 사용
+  - 총 24개 색상 참조 업데이트
+- [x] LessonViews.swift 다크모드 적용
+  - `Color(.windowBackgroundColor)` → `Color.appBackground`
+  - `Color(.controlBackgroundColor)` → `Color.appSurface`
+  - `.foregroundColor(.primary)` → `.foregroundColor(.appTextPrimary)`
+  - 총 6개 색상 참조 업데이트
+
+**변경 사항 요약**:
+- ChapterViews.swift: 24개 색상 참조 업데이트
+- LessonViews.swift: 6개 색상 참조 업데이트
+- 모든 주요 화면이 다크모드를 지원하도록 변경됨
+
+### ✅ BlockEditorView 다크모드 적용 완료 (2026-02-16)
+- [x] BlockEditorView.swift 다크모드 색상 적용
+  - `Color(nsColor: .controlBackgroundColor)` → `Color.appSurface`
+  - `Color(nsColor: .textBackgroundColor)` → `Color.appBackground`
+  - `.foregroundColor(.secondary)` → `.foregroundColor(.appTextSecondary)`
+  - `.foregroundColor(.primary)` → `.foregroundColor(.appTextPrimary)`
+
+### ✅ Admin 화면 다크모드 적용 완료 (2026-02-16)
+- [x] AdminMapSelector.swift 다크모드 색상 적용
+  - 배경색: `Color(nsColor: .controlBackgroundColor)` → `Color.appSurface`
+  - 배경색: `Color(nsColor: .textBackgroundColor)` → `Color.appBackground`
+
+### ✅ MainView 다크모드 적용 완료 (2026-02-16)
+- [x] MainView.swift 다크모드 색상 적용
+  - 배경색 변경:
+    - `Color(nsColor: .windowBackgroundColor)` → `Color.appBackground`
+    - `Color(nsColor: .controlBackgroundColor)` → `Color.appSurface`
+    - `Color(nsColor: .textBackgroundColor)` → `Color.appBackground`
+  - 텍스트 색상 변경:
+    - `.foregroundColor(.secondary)` → `.foregroundColor(.appTextSecondary)`
+    - `.foregroundColor(.primary)` → `.foregroundColor(.appTextPrimary)`
+  - 에러 색상 변경:
+    - `.foregroundColor(.red)` → `.foregroundColor(.appError)`
+- [x] 빌드 성공 및 검증 완료
+
+**적용된 뷰 컴포넌트**:
+- MainView (메인 레이아웃)
+- LessonStageRow (레슨 스테이지 행)
+- SelectLessonPrompt (레슨 선택 프롬프트)
+- LessonStagePreviewView (레슨 프리뷰)
+- LessonGamePlayView (레슨 게임 플레이)
+- StageRow (스테이지 행)
+- StagePreviewView (스테이지 프리뷰)
+- SelectStagePrompt (스테이지 선택 프롬프트)
+- CustomModeView (커스텀 모드)
+- GamePlayView (게임 플레이)
+  - 배경색: `Color(nsColor: .windowBackgroundColor)` → `Color.appBackground`
+  - 텍스트: `.foregroundColor(.secondary)` → `.foregroundColor(.appTextSecondary)`
+  - 액센트: `Color.accentColor` → `Color.appAccent`
+- [x] WorldEditor.swift 다크모드 색상 적용
+  - 배경색: `Color(.controlBackgroundColor)` → `Color.appSurface`
+  - 배경색: `Color(.windowBackgroundColor)` → `Color.appBackground`
+  - 배경색: `Color(.textBackgroundColor)` → `Color.appSurface`
+  - 텍스트: `.foregroundColor(.secondary)` → `.foregroundColor(.appTextSecondary)`
+  - 텍스트: `.foregroundColor(.primary)` → `.foregroundColor(.appTextPrimary)`
+  - 액센트: `Color.accentColor` → `Color.appAccent`
+- [x] 빌드 성공 및 검증 완료
+
+**수정된 파일**:
+- SwiftCodingWorld/Admin/AdminMapSelector.swift (918줄)
+- SwiftCodingWorld/Admin/WorldEditor.swift (603줄)
+- [x] BlockViews.swift 다크모드 색상 적용
+  - 드롭 타겟 영역 텍스트 색상 변경
+  - 빈 블록 영역 안내 텍스트 색상 변경
+  - 카테고리 헤더 텍스트 색상 변경
+  - 팔레트 블록 텍스트 색상 변경
+  - 커스텀 블록 팔레트 아이템 텍스트 색상 변경
+- [x] 빌드 성공 및 검증 완료
+
+**변경된 파일**:
+- SwiftCodingWorld/BlockProgramming/BlockEditorView.swift
+- SwiftCodingWorld/BlockProgramming/BlockViews.swift
+
+**적용된 테마 색상**:
+- `Color.appBackground` - 메인 배경색 (다크모드 대응)
+- `Color.appSurface` - 카드/패널 배경색 (다크모드 대응)
+- `Color.appTextPrimary` - 주요 텍스트 색상 (다크모드 대응)
+- `Color.appTextSecondary` - 보조 텍스트 색상 (다크모드 대응)
+
+### ✅ CodingWorldGameView 다크모드 적용 완료 (2026-02-16)
+- [x] 게임 뷰의 모든 UI 요소에 테마 색상 적용
+- [x] leftPanel 배경색: `Color.appSurface`
+- [x] headerView:
+  - 배경색: `Color.appBackground`
+  - 스테이지 번호: `Color.appTextPrimary`
+  - 스테이지 제목: `Color.appTextSecondary`
+- [x] instructionsView:
+  - 목표 및 설명: `Color.appTextPrimary`
+  - 힌트 번호: `Color.appTextSecondary`
+  - 스위치 정보 박스: `Color.appBackground` (배경), `Color.appSuccess` (열림 상태)
+- [x] codeEditorView:
+  - 배경색: `Color.appBackground`
+  - 테두리: `Color.appTextSecondary.opacity(0.3)`
+  - 에러 메시지: `Color.appError`
+- [x] commandBar:
+  - 배경색: `Color.appSurface`
+  - 버튼 배경: `Color.appBackground`
+  - 버튼 텍스트: `Color.appTextPrimary`
+  - 버튼 테두리: `Color.appTextSecondary.opacity(0.3)`
+- [x] rightPanel 오버레이:
+  - 점수 오버레이: 보석 (`Color.appError`), 스위치 (`Color.appSuccess`)
+  - 실행 버튼: 실행 (`Color.appAccent`), 중지 (`Color.appError`)
+  - NPC 대화 버튼: `Color.appAccent`
+  - 힌트 팝오버: `Color.appSurface` (배경), `Color.appTextPrimary` (텍스트)
+- [x] 코드 변경 완료 및 검증
+
+**변경된 파일**:
+- SwiftCodingWorld/Views/CodingWorldGameView.swift (508줄)
+
 ### ✅ NPC 시각적 품질 개선 완료
 - [x] 조명 시스템 수정 (메인 라이트, 백라이트, 앰비언트)
 - [x] 10개 NPC 고유 로봇 디자인 구현

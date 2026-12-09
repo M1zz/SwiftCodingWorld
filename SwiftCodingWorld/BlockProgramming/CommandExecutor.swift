@@ -295,6 +295,19 @@ class CommandExecutor: ObservableObject {
         case .printMessage:
             print("📝 \(block.message)")
             return true
+            
+        // 정렬/재귀
+        case .compare:
+            print("🔀 compare(a, b)")
+            return true
+            
+        case .swapValues:
+            print("🔄 swap(a, b)")
+            return true
+            
+        case .callSelf:
+            print("🔁 callSelf()")
+            return true
         }
     }
     

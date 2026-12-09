@@ -36,6 +36,11 @@ enum BlockKind: String, CaseIterable, Codable {
     case wait             // 대기 (n초)
     case printMessage     // 콘솔 출력 (디버깅)
     
+    // 정렬/재귀 (Sorting & Recursion)
+    case compare          // 두 값 비교
+    case swapValues       // 두 값 교환
+    case callSelf         // 재귀 호출 (자기 자신 호출)
+    
     var displayName: String {
         switch self {
         case .moveForward: return "앞으로 가기"
@@ -58,6 +63,9 @@ enum BlockKind: String, CaseIterable, Codable {
         case .say: return "말하기"
         case .wait: return "기다리기"
         case .printMessage: return "출력하기"
+        case .compare: return "비교하기"
+        case .swapValues: return "교환하기"
+        case .callSelf: return "자기 호출"
         }
     }
     
@@ -83,6 +91,9 @@ enum BlockKind: String, CaseIterable, Codable {
         case .say: return "bubble.left.fill"
         case .wait: return "clock"
         case .printMessage: return "text.bubble"
+        case .compare: return "arrow.left.arrow.right"
+        case .swapValues: return "arrow.triangle.swap"
+        case .callSelf: return "arrow.uturn.backward"
         }
     }
     
@@ -109,6 +120,9 @@ enum BlockKind: String, CaseIterable, Codable {
         case .say: return .teal
         case .wait: return .yellow
         case .printMessage: return .mint
+        // 정렬/재귀
+        case .compare, .swapValues: return .orange
+        case .callSelf: return .pink
         }
     }
     
@@ -139,6 +153,10 @@ enum BlockKind: String, CaseIterable, Codable {
             return .variable
         case .say, .wait, .printMessage:
             return .utility
+        case .compare, .swapValues:
+            return .action
+        case .callSelf:
+            return .function
         }
     }
 }
@@ -372,6 +390,12 @@ class CommandBlock: Identifiable, ObservableObject, Equatable {
             return "\(pad)wait(\(waitSeconds))"
         case .printMessage:
             return "\(pad)print(\"\(message)\")"
+        case .compare:
+            return "\(pad)compare(a, b)"
+        case .swapValues:
+            return "\(pad)swap(a, b)"
+        case .callSelf:
+            return "\(pad)callSelf()"
         }
     }
 }

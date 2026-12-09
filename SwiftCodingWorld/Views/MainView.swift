@@ -1322,7 +1322,9 @@ struct LimitedCameraSceneView: NSViewRepresentable {
         scnView.allowsCameraControl = true
         scnView.autoenablesDefaultLighting = true
         scnView.backgroundColor = NSColor(red: 0.75, green: 0.88, blue: 0.95, alpha: 1.0)
-        
+        scnView.isJitteringEnabled = false
+        scnView.isTemporalAntialiasingEnabled = false
+
         // 카메라 컨트롤러 설정 - 수직 각도 제한 (위에서만 내려다보게)
         let cameraController = scnView.defaultCameraController
         cameraController.minimumVerticalAngle = 20   // 최소 20도 위에서

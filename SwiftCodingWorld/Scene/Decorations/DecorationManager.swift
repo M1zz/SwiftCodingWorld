@@ -37,7 +37,6 @@ class DecorationManager {
         setupCrystals()
         setupWaterPlants()
         setupAncientRunes()
-        setupParticles()
     }
 
     // MARK: - Floating Islands
@@ -629,18 +628,10 @@ class DecorationManager {
             mat.diffuse.contents = color
             mat.emission.contents = color.withAlphaComponent(0.4)
             mat.transparency = 0.7
-            mat.lightingModel = .physicallyBased
-            mat.metalness.contents = 0.2
-            mat.roughness.contents = 0.1
-            mat.fresnelExponent = 2.0
-
-            mat.shaderModifiers = [
-                .surface: """
-                    float time = scn_frame.time;
-                    float sparkle = sin(time * 3.0 + _surface.position.y * 20.0) * 0.5 + 0.5;
-                    _surface.emission.rgb += float3(0.3, 0.3, 0.3) * sparkle * 0.3;
-                """
-            ]
+            mat.lightingModel = .blinn
+            mat.metalness.contents = 0.0
+            mat.roughness.contents = 0.8
+            mat.fresnelExponent = 0.0
 
             crystal.materials = [mat]
 
@@ -865,54 +856,4 @@ class DecorationManager {
 
     // MARK: - Particles
 
-    private func setupParticles() {
-        guard let scene = scene else { return }
-
-        let particle = SCNParticleSystem()
-        particle.particleSize = 0.025
-        particle.birthRate = 2
-        particle.particleLifeSpan = 8
-        particle.particleColor = NSColor(red: 1.0, green: 0.95, blue: 0.7, alpha: 0.4)
-        particle.particleColorVariation = SCNVector4(0.1, 0.1, 0.05, 0.2)
-        particle.emitterShape = SCNBox(
-            width: CGFloat(world.width),
-            height: 1.5,
-            length: CGFloat(world.depth),
-            chamferRadius: 0
-        )
-        particle.spreadingAngle = 0
-        particle.particleVelocity = 0
-        particle.particleVelocityVariation = 0
-        particle.blendMode = .additive
-        particle.isAffectedByGravity = false
-        particle.particleImage = createSparkleImage()
-
-        particle.particleIntensity = 0.6
-        particle.particleIntensityVariation = 0.3
-
-        let particleNode = SCNNode()
-        particleNode.addParticleSystem(particle)
-        particleNode.position = SCNVector3(Float(world.width) / 2, 0.8, Float(world.depth) / 2)
-        scene.rootNode.addChildNode(particleNode)
-    }
-
-    private func createSparkleImage() -> NSImage {
-        let size: CGFloat = 32
-        let image = NSImage(size: NSSize(width: size, height: size))
-
-        image.lockFocus()
-
-        let gradient = NSGradient(colors: [
-            NSColor(white: 1.0, alpha: 1.0),
-            NSColor(white: 1.0, alpha: 0.5),
-            NSColor(white: 1.0, alpha: 0.0)
-        ])
-
-        let rect = NSRect(origin: .zero, size: NSSize(width: size, height: size))
-        let path = NSBezierPath(ovalIn: rect)
-        gradient?.draw(in: path, relativeCenterPosition: .zero)
-
-        image.unlockFocus()
-        return image
-    }
 }

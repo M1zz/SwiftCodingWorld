@@ -20,7 +20,6 @@ class SceneRenderer {
 
     func setupSceneEnvironment() {
         setupSkyGradient()
-        setupFog()
         setupCamera()
         setupLighting()
     }
@@ -30,21 +29,8 @@ class SceneRenderer {
     private func setupSkyGradient() {
         guard let scene = scene else { return }
 
-        let skySize: CGFloat = 512
-        let skyImage = NSImage(size: NSSize(width: skySize, height: skySize))
-
-        skyImage.lockFocus()
-        // 새벽녘 하늘 그라데이션 - 청록/금색/보라
-        let gradient = NSGradient(colors: [
-            NSColor(red: 0.15, green: 0.2, blue: 0.35, alpha: 1.0),   // 상단: 깊은 남색
-            NSColor(red: 0.25, green: 0.4, blue: 0.5, alpha: 1.0),   // 중상단: 청록
-            NSColor(red: 0.5, green: 0.45, blue: 0.4, alpha: 1.0),   // 중간: 따뜻한 회색
-            NSColor(red: 0.7, green: 0.55, blue: 0.4, alpha: 1.0),   // 하단: 새벽 금빛
-        ])
-        gradient?.draw(in: NSRect(origin: .zero, size: NSSize(width: skySize, height: skySize)), angle: 90)
-        skyImage.unlockFocus()
-
-        scene.background.contents = skyImage
+        // 단색 하늘 배경
+        scene.background.contents = NSColor(red: 0.75, green: 0.88, blue: 0.95, alpha: 1.0)
     }
 
     // MARK: - Fog
@@ -71,6 +57,12 @@ class SceneRenderer {
         cameraNode.camera?.zNear = 0.1
         cameraNode.camera?.zFar = 100
 
+        // 보케/블룸 효과 비활성화
+        cameraNode.camera?.wantsHDR = false
+        cameraNode.camera?.bloomIntensity = 0
+        cameraNode.camera?.bloomThreshold = 1.0
+        cameraNode.camera?.wantsDepthOfField = false
+
         // 더 위에서 내려다보는 각도 (수평선 아래로 안 보이게)
         let distance: Float = 12.0
         cameraNode.position = SCNVector3(distance * 0.5, distance * 1.2, distance * 0.5)
@@ -94,7 +86,7 @@ class SceneRenderer {
         mainLight.shadowRadius = 3.0
         mainLight.shadowSampleCount = 16
         mainLight.shadowMapSize = CGSize(width: 2048, height: 2048)
-        mainLight.shadowMode = .deferred
+        mainLight.shadowMode = .forward
 
         let mainLightNode = SCNNode()
         mainLightNode.light = mainLight

@@ -51,9 +51,9 @@ class TerrainManager {
         waterMaterial.diffuse.contents = NSColor(red: 0.15, green: 0.35, blue: 0.55, alpha: 0.8)
         waterMaterial.emission.contents = NSColor(red: 0.05, green: 0.15, blue: 0.25, alpha: 1.0)
         waterMaterial.transparency = 0.75
-        waterMaterial.lightingModel = .physicallyBased
-        waterMaterial.metalness.contents = 0.1
-        waterMaterial.roughness.contents = 0.2
+        waterMaterial.lightingModel = .constant
+        waterMaterial.metalness.contents = 0.0
+        waterMaterial.roughness.contents = 1.0
 
         waterMaterial.shaderModifiers = [
             .surface: """
@@ -67,11 +67,6 @@ class TerrainManager {
 
                 float displacement = wave1 + wave2 + wave3;
                 _surface.position.y += displacement;
-
-                // 반짝임
-                float sparkle = sin(uv.x * 30.0 + time * 3.0) * sin(uv.y * 25.0 - time * 2.5);
-                sparkle = smoothstep(0.85, 0.95, sparkle);
-                _surface.emission.rgb += float3(0.15, 0.25, 0.35) * sparkle;
 
                 // 물 색상 변화 (깊이감)
                 float depth = sin(uv.x * 4.0 + time * 0.3) * sin(uv.y * 5.0 + time * 0.4) * 0.5 + 0.5;
